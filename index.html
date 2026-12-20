@@ -114,7 +114,12 @@ select.ib{appearance:none;padding-inline-end:12px}
 #catSeg{flex-wrap:wrap}
 #fallC{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .prog{height:6px;background:var(--line)}
+.prog{position:relative}
 .prog i{display:block;height:100%;width:0;background:var(--sun)}
+.prog b{position:absolute;top:-3px;height:12px;background:rgba(124,92,255,.45);border-inline:3px solid #7c5cff;border-radius:3px;pointer-events:none}
+#staffC{touch-action:none}
+#loopBtn.on{background:#7c5cff;color:#fff}
+.seekhint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(20,26,51,.85);color:#fff;padding:6px 14px;border-radius:20px;font-size:14px;pointer-events:none;z-index:5}
 .ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(10,14,32,.55);color:#fff;text-align:center}
 .ov .box{background:var(--card);color:var(--ink);border-radius:24px;padding:24px;max-width:460px;width:100%;display:grid;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .ov h3{font-size:30px}
@@ -228,10 +233,12 @@ select.ib{appearance:none;padding-inline-end:12px}
     <button class="ib" id="metroBtn">메트로놈 켜짐</button>
     <button class="ib" id="fsBtn" aria-label="전체 화면">전체 화면</button>
     <span class="hudt" id="hud" hidden></span>
+    <button class="ib" id="backBarBtn" hidden aria-label="한 마디 앞으로 돌아가기">⏮ 한 마디 뒤로</button>
+    <button class="ib" id="loopBtn" hidden>🔁 구간 반복</button>
     <button class="ib go2" id="pauseBtn" hidden>멈춤</button>
   </div>
-  <div class="prog"><i id="progI"></i></div>
-  <div class="area">
+  <div class="prog"><i id="progI"></i><b id="loopI" hidden></b></div>
+  <div class="area" style="position:relative"><div class="seekhint" id="seekHint" hidden></div>
     <canvas id="staffC"></canvas>
     <div class="stage" id="stage">
       <canvas id="fallC"></canvas>
@@ -413,6 +420,10 @@ LV.push({name:'5단계 · 명곡 완주 (전체 버전)',age:'6개월 이상 · 
  ]});
 // 자유곡 라이브러리에만 있는 곡
 const FREE=[
+ {id:'m1',t:'아리랑',by:'한국 전래 민요',c:'민요',bpm:96,bar:3,rh:'G4/1.5 A/.5 G/.5 A/.5 | C5/1.5 D/.5 C/.5 D/.5 | E/1 D/.5 C/.5 A4/.5 C5/.5 | A4/.5 G/2.5 | G/.5 A/.5 G/.5 A/.5 C5/.5 D/.5 | C/1.5 D/.5 C/.5 A4/.5 | G/1 A/.5 C5/.5 A4/.5 G/.5 | G/3 | E5/1.5 G/.5 E/.5 D/.5 | C/1.5 D/.5 C/.5 A4/.5 | C5/1 D/.5 C/.5 A4/.5 C5/.5 | A4/.5 G/2.5 | G/.5 A/.5 G/.5 A/.5 C5/.5 D/.5 | C/1.5 D/.5 C/.5 A4/.5 | G/1 A/.5 C5/.5 A4/.5 G/.5 | G/3',
+  lh:'C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3',goal:'세마치 장단(덩-덩 덕쿵)처럼 3박자로 흔들며 쳐요.',tip:'왼손은 도와 솔을 함께 길게 눌러 북소리처럼 받쳐 줘요.'},
+ {id:'m2',t:'도라지 타령',by:'한국 전래 민요',c:'민요',bpm:100,bar:3,rh:'G4/1.5 A/.5 C5/1 | A4/1.5 G/.5 E/1 | G/1 A/.5 G/.5 E/.5 D/.5 | C/3 | C5/1.5 C/.5 A4/1 | C5/1 D/.5 C/.5 A4/1 | G/1 A/.5 G/.5 E/.5 G/.5 | A/3 | C5/1.5 D/.5 E/1 | D/1 C/.5 A4/.5 G/1 | E/1 G/.5 A/.5 G/.5 E/.5 | D/3 | G4/1.5 A/.5 C5/1 | A4/1.5 G/.5 E/1 | G/1 A/.5 G/.5 E/.5 D/.5 | C/3',
+  lh:'C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | F2+C3/3 | F2+C3/3 | C3+G3/3 | F2+C3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | G2+D3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3',goal:'흥겨운 3박자 민요예요. 첫 박을 조금 세게 쳐요.',tip:'오른손이 솔에서 도까지 넓게 움직여요. 엄지 자리를 잘 봐요.'},
  {id:'g1',t:'오리 가족',by:'독일 민요 (Alle meine Entchen)',c:'동요',bpm:88,bar:4,fr:'C4',rh:'C4/1 D E F | G/2 G | A/1 A A A | G/4 | A/1 A A A | G/4 | F/1 F F F | E/2 E | D/1 D D D | C/4',
   goal:'도레미파솔 계단을 오르고 내려와요.',tip:'라는 새끼손가락을 살짝 뻗어 쳐요.'},
  {id:'g2',t:'달빛 아래서',by:'프랑스 민요 (Au clair de la lune)',c:'동요',bpm:84,bar:4,fr:'C4',rh:'C4/1 C C D | E/2 D | C/1 E D D | C/4 | C/1 C C D | E/2 D | C/1 E D D | C/4 | D/1 D D D | A3/2 A | D4/1 C B3 A | G/4 | C4/1 C C D | E/2 D | C/1 E D D | C/4',
@@ -542,7 +553,7 @@ function renderHome(){
   renderLib();
 }
 let libCat='전체';
-const CATS=['전체','동요','클래식','크리스마스','연습곡'];
+const CATS=['전체','동요','민요','클래식','크리스마스','연습곡'];
 const DIFF=['쉬움','보통','어려움'];
 const diff=L=>L.lv>=0?(L.lv<=1?0:L.lv===2?1:2):(L.lh?1:0);
 function renderLib(){
@@ -722,6 +733,7 @@ $('#back').onclick=closePlay;
 function prepare(){
   const L=P.L;
   P.run=false;P.wrong=0;P.hits=0;P.wi=0;P.ai=0;P.prev=new Set();P.done=false;P.lastBeat=null;
+  $('#loopBtn').hidden=$('#backBarBtn').hidden=!L;loopUI();
   if(!L){P.notes=[];setRange(48,84);$('#freeNote').hidden=false;$('#freeNote').innerHTML='<small>건반을 눌러 보세요</small>';$('#hud').hidden=true;return}
   $('#freeNote').hidden=true;
   P.notes=[...L.rn,...L.ln].map(n=>({...n})).sort((a,b)=>a.t-b.t||a.n-b.n);
@@ -811,7 +823,7 @@ function showStart(){
   </div>`;
   $('#goBtn').onclick=()=>{ov.hidden=true;begin()};
 }
-function begin(){prepare();P.run=true;$('#pauseBtn').hidden=false;$('#pauseBtn').textContent='멈춤';ac()}
+function begin(){prepare();if(P.loop&&P.loop.b!=null){P.loop.n=0;seek(P.loop.a-1);loopUI()}P.run=true;P.paused=false;$('#pauseBtn').hidden=false;$('#pauseBtn').textContent='멈춤';ac()}
 function togglePause(){
   if(!P||!P.L||P.done||!$('#ov').hidden&&!P.paused)return;
   if(P.run){P.run=false;P.paused=true;$('#pauseBtn').textContent='계속';}
@@ -860,6 +872,7 @@ function step(dt){
   }
   if(P.mode==='rhythm')for(const x of P.req)if(!x.ok&&!x.miss&&P.now>x.t+WIN)x.miss=true;
   addTime(dt);
+  if(P.loop&&P.loop.b!=null&&P.now>=Math.min(P.loop.b,P.end)-.01){P.loop.n++;seek(P.loop.a-(P.mode==='rhythm'?L.bar:1));loopUI();return}
   if(P.mode==='wait'?(P.wi>=P.groups.length&&P.now>=P.end-.01):P.now>=P.end+.6)finish();
   $('#progI').style.width=Math.max(0,Math.min(100,P.now/P.end*100))+'%';
   hud();
@@ -916,7 +929,7 @@ function drawFall(){
   if(!W||!H)return;
   x.setTransform(dpr,0,0,dpr,0,0);
   x.fillStyle='#141a33';x.fillRect(0,0,W,H);
-  const full=!!P.L&&V.layout==='staff',G=keyGeom(W,H,full),now=P.now,look=(P.L&&P.L.bar===3?4.5:5)/((P.L&&P.L.zoom)||1),pxb=G.top/look,tnow=performance.now();
+  const full=!!P.L&&V.layout==='staff',G=keyGeom(W,H,full),now=P.now,look=(P.L&&P.L.bar===3?4.5:5)/((P.L&&P.L.zoom)||1),pxb=P.pxb=G.top/look,tnow=performance.now();
   // 건반 세로선 (흰 건반 경계)
   x.fillStyle='rgba(255,255,255,.04)';
   P.whites.forEach((n,i)=>{if(n%12===0)x.fillRect(i*G.ww,0,1,G.top)});
@@ -1017,7 +1030,7 @@ function drawStaff(){
   x.fillStyle=bg;x.fillRect(0,0,W,H);
   const gp=Math.max(7,Math.min(V.layout==='score'?22:16,H/26)),tT=H*.5-gp*8.5,bT=tT+gp*9;
   const yT=s=>tT+(38-s)*gp/2,yB=s=>bT+(26-s)*gp/2;
-  const pxs=Math.max(44,Math.min(gp*7,W/9))*(P.L.zoom||1),CW=Math.max(62,gp*6.4),PH=Math.max(CW+gp*2.6,Math.min(150,W*.22)),now=P.now,L=P.L;
+  const pxs=P.pxs=Math.max(44,Math.min(gp*7,W/9))*(P.L.zoom||1),CW=Math.max(62,gp*6.4),PH=Math.max(CW+gp*2.6,Math.min(150,W*.22)),now=P.now,L=P.L;
   x.strokeStyle=ink;x.globalAlpha=.75;x.lineWidth=1;
   for(let i=0;i<5;i++){for(const t of [tT,bT]){x.beginPath();x.moveTo(8,t+i*gp);x.lineTo(W-8,t+i*gp);x.stroke()}}
   x.globalAlpha=1;
@@ -1080,6 +1093,65 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* ---------- 되감기 · 구간 반복 ---------- */
+const barStart=t=>{const L=P.L,pk=L.pk||0;return pk+Math.floor((t-pk)/L.bar+1e-6)*L.bar};
+const barNo=t=>Math.max(1,Math.floor((t-(P.L.pk||0))/P.L.bar+1e-6)+((P.L.pk||0)>0?2:1));
+function seek(t){
+  if(!P||!P.L||!P.notes)return;
+  t=Math.max(-1,Math.min(t,P.end-.01));P.now=t;
+  for(const n of P.notes)if(n.t>=t-1e-6){n.ok=false;n.miss=false}
+  P.wi=P.groups.findIndex(g=>g.t>=t-1e-6);if(P.wi<0)P.wi=P.groups.length;
+  P.ai=P.auto.findIndex(n=>n.t>=t-1e-6);if(P.ai<0)P.ai=P.auto.length;
+  P.prev=new Set();P.hits=P.req.filter(x=>x.ok).length;
+  if(P.done||!$('#ov').hidden){P.done=false;$('#ov').hidden=true;P.run=false;P.paused=true;$('#pauseBtn').hidden=false;$('#pauseBtn').textContent='계속'}
+  $('#progI').style.width=Math.max(0,Math.min(100,P.now/P.end*100))+'%';hud();
+}
+let hintT=0;
+function seekHint(txt){const h=$('#seekHint');h.textContent=txt;h.hidden=false;clearTimeout(hintT);hintT=setTimeout(()=>h.hidden=true,1200)}
+function backBar(){
+  if(!P.L)return;let b=barStart(P.now);if(P.now-b<.5)b-=P.L.bar;
+  seek(Math.max(-1,b));seekHint(`${barNo(Math.max(0,b))}마디부터`);
+}
+$('#backBarBtn').onclick=backBar;
+const rng=lp=>{const x=barNo(lp.a),y=barNo(lp.b-.01);return x===y?x:x+'~'+y};
+function loopUI(){
+  const b=$('#loopBtn'),i=$('#loopI'),lp=P&&P.loop;
+  b.classList.toggle('on',!!lp);
+  b.textContent=!lp?'🔁 구간 반복':lp.b==null?'🔁 끝 마디에서 누르기':`🔁 ${rng(lp)}마디${lp.n?' · '+lp.n+'번':''} (끄기)`;
+  i.hidden=!lp;if(lp&&P.end){const e=lp.b==null?P.now:lp.b;i.style.left=Math.max(0,lp.a/P.end*100)+'%';i.style.width=Math.max(.5,(Math.min(e,P.end)-lp.a)/P.end*100)+'%'}
+}
+$('#loopBtn').onclick=()=>{
+  if(!P.L)return;
+  if(!P.loop){P.loop={a:Math.max(0,barStart(Math.max(0,P.now+.05))),b:null,n:0};seekHint('시작 마디를 정했어요. 끝 마디에서 한 번 더 눌러요')}
+  else if(P.loop.b==null){P.loop.b=Math.min(P.end,Math.max(P.loop.a+P.L.bar,barStart(P.now+.05)+P.L.bar));P.loop.n=0;seek(P.loop.a-1);seekHint(`${rng(P.loop)}마디를 반복해요`)}
+  else{P.loop=null;seekHint('구간 반복을 껐어요')}
+  loopUI();
+};
+// 악보·음표 화면을 밀어서 앞뒤로 이동, 두 번 톡톡 치면 한 마디 뒤로
+function scrubber(cv,axis){
+  let d=null,lastTap=0;
+  cv.addEventListener('pointerdown',e=>{
+    if(!P||!P.L)return;
+    const r=cv.getBoundingClientRect(),y=e.clientY-r.top;
+    if(cv===fallC&&(V.layout==='staff'||!KBG.top||y>=KBG.top-4))return;
+    d={id:e.pointerId,x:e.clientX,y:e.clientY,t0:P.now,drag:false};cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!d||e.pointerId!==d.id)return;
+    const dx=e.clientX-d.x,dy=e.clientY-d.y,dist=axis==='x'?dx:dy;
+    if(!d.drag&&Math.abs(dist)>10){d.drag=true;if(P.run)togglePause()}
+    if(d.drag){const px=axis==='x'?(P.pxs||60):(P.pxb||60);seek(axis==='x'?d.t0-dx/px:d.t0+dy/px);seekHint(`${barNo(Math.max(0,P.now))}마디 · 손을 떼고 '계속'을 눌러요`)}
+  });
+  const end=e=>{
+    if(!d||e.pointerId!==d.id)return;
+    const drag=d.drag;d=null;if(drag){loopUI();return}
+    const now=performance.now();if(now-lastTap<350){lastTap=0;backBar()}else lastTap=now;
+  };
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+}
+scrubber(staffC,'x');scrubber(fallC,'y');
+window.__P=()=>P;
 
 /* ---------- 화면 건반 터치 ---------- */
 const ptr=new Map();
