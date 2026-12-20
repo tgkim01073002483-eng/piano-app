@@ -212,6 +212,7 @@ select.ib{appearance:none;padding-inline-end:12px}
       <p class="lvd">커리큘럼과 상관없이 아무 곡이나 골라 연습해요. 모두 저작권이 끝난 전래곡과 클래식이에요. <b>자유 연주</b>에서 “● 녹음”을 누르면 피아노로 친 곡을 <b>내 곡</b>으로 저장할 수 있어요.</p>
       <div class="libbar">
         <input id="libQ" type="search" placeholder="곡 이름이나 작곡가 검색" aria-label="곡 검색">
+        <button class="ghost" id="codeBtn">📋 곡 코드 붙여넣기</button>
         <div class="seg" id="catSeg"></div>
       </div>
       <div class="grid" id="libG"></div>
@@ -342,11 +343,11 @@ function parse(src,oct,h){
     const [p,du]=tok.split('/');
     if(du)d=parseFloat(du);
     if(p!=='R')for(const q of p.split('+')){
-      const m=q.match(/^([A-G])(#|b)?(\d)?$/);
+      const m=q.match(/^([A-G])(#|b)?(\d)?(?:@([1-5]))?$/);
       if(!m)throw new Error('악보 표기 오류: '+tok);
       if(m[3])oct=+m[3];
       const li=LET.indexOf(m[1]),acc=m[2]==='#'?1:m[2]==='b'?-1:0;
-      out.push({t,d,h,n:12*(oct+1)+SEMI[li]+acc,s:oct*7+li,acc});
+      out.push({t,d,h,n:12*(oct+1)+SEMI[li]+acc,s:oct*7+li,acc,fx:m[4]?+m[4]:0});
     }
     t+=d;
   }
@@ -738,6 +739,8 @@ addEventListener('keyup',e=>{const i=KB.indexOf(e.key.toLowerCase());if(i>=0)not
 let view='home',P=null;
 const WIN=.38;
 const nm=n=>(V.sys==='en'?EN:KO)[((n%12)+12)%12];
+const KOF=['도','레♭','레','미♭','미','파','솔♭','솔','라♭','라','시♭','시'],ENF=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const nmS=o=>o.acc<0?(V.sys==='en'?ENF:KOF)[((o.n%12)+12)%12]:nm(o.n);
 
 /* 전체 버전 곡은 songs/ID.json 에서 불러와요: [시작박, 길이, MIDI 음, 손(0=오른손 1=왼손)] */
 const SH=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]],FL=[[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
@@ -875,9 +878,10 @@ function showStart(){
     <p>${esc(L.goal)}</p>
     <div class="tip"><b>도움말</b> · ${esc(L.tip)}</div>
     <p class="lbl">${esc(mt)}</p>
-    <div class="row">${L.mine?'<button class="ghost" id="delMine">곡 지우기</button>':''}<button class="go" id="goBtn">${P.mode==='listen'?'들어 보기':'시작하기'}</button></div>
+    <div class="row">${L.mine?'<button class="ghost" id="delMine">곡 지우기</button>':''}${L.mine&&mineOf(L.id)&&mineOf(L.id).src?'<button class="ghost" id="copyMine">코드 복사</button>':''}<button class="go" id="goBtn">${P.mode==='listen'?'들어 보기':'시작하기'}</button></div>
   </div>`;
   if(L.mine)$('#delMine').onclick=()=>delMine(L.id);
+  if($('#copyMine'))$('#copyMine').onclick=()=>{const t=codeOf(mineOf(L.id));(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>{$('#copyMine').textContent='복사했어요 ✓'}).catch(()=>prompt('아래 코드를 길게 눌러 복사하세요',t))};
   $('#goBtn').onclick=()=>{ov.hidden=true;begin()};
 }
 function begin(){prepare();if(P.loop&&P.loop.b!=null){P.loop.n=0;P.loop.e0=0;seek(P.loop.a-1);loopUI()}P.run=true;P.paused=false;$('#pauseBtn').hidden=false;$('#pauseBtn').textContent='멈춤';ac()}
@@ -1032,7 +1036,7 @@ function drawFall(){
       if(y1-y0>22&&main){
         const cx=k.x+k.w/2,fs=Math.max(11,Math.min(16,k.w*.5));
         x.fillStyle='#fff';x.font=`${fs}px Jua, sans-serif`;x.textAlign='center';x.textBaseline='alphabetic';
-        if(V.fallNames&&k.w>16)x.fillText(nm(n.n),cx,y1-6);
+        if(V.fallNames&&k.w>16)x.fillText(nmS(n),cx,y1-6);
         if(V.fingers&&n.f&&y1-y0>44){x.beginPath();x.arc(cx,y1-fs-16,fs*.72,0,7);x.fillStyle=n.h==='R'?'#2c56e0':'#e0701b';x.fill();x.fillStyle='#fff';x.fillText(n.f,cx,y1-fs-16+fs*.35)}
       }
     }
@@ -1145,7 +1149,7 @@ function drawStaff(){
   for(let i=0;i<5;i++){for(const t of [tT,bT]){x.beginPath();x.moveTo(8,t+i*gp);x.lineTo(W-8,t+i*gp);x.stroke()}}
   x.globalAlpha=1;
   // 마디선
-  for(let k=Math.max(1,Math.ceil((now-PH/pxs-L.pk)/L.bar));L.pk+k*L.bar<=now+(W-PH)/pxs;k++){
+  for(let k=Math.max(0,Math.ceil((now-PH/pxs-L.pk)/L.bar));L.pk+k*L.bar<=now+(W-PH)/pxs;k++){
     const b=L.pk+k*L.bar;if(b<=0||b>P.end)continue;
     const X=PH+(b-now)*pxs-Math.min(pxs*.3,gp*1.6);if(X<CW+8)continue;
     x.globalAlpha=.6;x.fillStyle=ink;x.fillRect(X,tT,1.2,bT+4*gp-tT);x.globalAlpha=1;
@@ -1178,7 +1182,7 @@ function drawStaff(){
     if([1.5,3,.75].includes(n.d)){x.beginPath();x.arc(X+gp*1.1,y-(n.s%2?0:gp/2),1.8,0,7);x.fill()}
     if(n.acc){x.font=`${gp*1.6}px "Noto Music",sans-serif`;x.textAlign='center';x.fillText(n.acc>0?'♯':'♭',X-gp*1.6,y+gp*.55)}
     if(V.fingers&&n.f&&(n.req||P.mode==='listen')){const fy=tr?(up?y+gp*1.8:y-gp*1.5):(up?y+gp*1.9:y+gp*4.6);x.save();x.globalAlpha=Math.min(x.globalAlpha,1);x.font=`${Math.max(11,gp*1.15)}px Jua,sans-serif`;x.textAlign='center';x.fillStyle=n.h==='R'?'#2c56e0':'#e0701b';x.fillText(n.f,X,fy+gp*.4);x.restore()}
-    const t=V.staffNames?nm(n.n):'';
+    const t=V.staffNames?nmS(n):'';
     if(t&&(n.req||P.mode==='listen')){x.font=`${Math.max(11,gp*1.2)}px Jua,sans-serif`;x.textAlign='center';x.globalAlpha*=.85;x.fillText(t,X,tr?tT-gp*2.8-(n.s>=40?(n.s-38)*gp/2:0):bT+gp*8.6+(n.s<=16?(18-n.s)*gp/2:0))}
     x.globalAlpha=1;
   }
@@ -1293,8 +1297,11 @@ const dynName=v=>v<.42?'여리게 (p)':v<.7?'보통 (mf)':'세게 (f)';
 /* ---------- 내 곡 만들기 (녹음) ---------- */
 function mkMine(m){
   const L={id:m.id,t:m.t,by:'내가 만든 곡',c:'내 곡',bpm:m.bpm,bar:m.bar,pk:0,lv:-1,mine:true,goal:'피아노로 직접 녹음한 곡이에요.',tip:'녹음할 때처럼 천천히, 박자를 세며 쳐 봐요.',rn:[],ln:[]};
-  for(const [t,d,n,h] of m.n){const o={t,d,h:h?'L':'R',...spell(n)};(h?L.ln:L.rn).push(o)}
+  if(m.src){L.by='교재에서 옮긴 곡';L.goal=m.goal||'교재 악보를 옮긴 곡이에요.';L.tip=m.tip||'처음에는 기다리기 모드로 천천히 쳐 봐요.';L.ts=m.ts;L.pk=m.pk||0;
+    L.rn=parse(m.src.rh,4,'R');L.ln=parse(m.src.lh,3,'L');}
+  else for(const [t,d,n,h] of m.n){const o={t,d,h:h?'L':'R',...spell(n)};(h?L.ln:L.rn).push(o)}
   autoFinger(L.rn,'R',null,L);autoFinger(L.ln,'L',null,L);
+  for(const n of [...L.rn,...L.ln])if(n.fx)n.f=n.fx;
   L.rh=L.rn.length?'1':'';L.lh=L.ln.length?'1':'';L.hands=L.rh&&L.lh?'B':L.rh?'R':'L';
   return L;
 }
@@ -1351,6 +1358,61 @@ function recStop(silent){
     m.hidden=true;openPlay(mm.id);
   };
 }
+/* ---------- 곡 코드 붙여넣기 (교재 사진을 옮긴 곡) ---------- */
+const mineOf=id=>S.mine.find(m=>m.id===id);
+const KEYS={'제목':'t','박자':'ts','빠르기':'bpm','못갖춘마디':'pk','오른손':'rh','왼손':'lh','목표':'goal','도움말':'tip'};
+function readCode(txt){
+  const o={};let cur=null;
+  for(let line of txt.replace(/\r/g,'').split('\n')){
+    line=line.trim();if(!line||/^\[.*\]$/.test(line)||line.startsWith('//'))continue;
+    const m=line.match(/^([가-힣]+)\s*[:：]\s*(.*)$/);
+    if(m&&KEYS[m[1]]){cur=KEYS[m[1]];o[cur]=m[2].trim();}
+    else if(cur==='rh'||cur==='lh')o[cur]+=' '+line;
+    else throw new Error('알 수 없는 줄이에요: '+line.slice(0,30));
+  }
+  if(!o.rh&&!o.lh)throw new Error('“오른손:” 또는 “왼손:” 줄이 필요해요');
+  const ts=(o.ts||'4/4').match(/^(\d+)\s*\/\s*(\d+)$/);if(!ts)throw new Error('박자는 4/4처럼 적어요');
+  const bar=+ts[1]*4/+ts[2],bpm=Math.max(30,Math.min(200,parseInt(o.bpm)||90)),pk=parseFloat(o.pk)||0;
+  const m={id:'c'+Date.now(),t:(o.t||'교재 곡').slice(0,30),ts:ts[1]+'/'+ts[2],bar,bpm,pk,src:{rh:o.rh||'',lh:o.lh||''},goal:o.goal,tip:o.tip};
+  // 마디 길이 검사
+  const warn=[];
+  for(const [k,nm2] of [['rh','오른손'],['lh','왼손']]){if(!m.src[k])continue;
+    const ns=parse(m.src[k],k==='rh'?4:3,'');
+    let d=1;const bars=m.src[k].split('|').map(b=>{let sum=0;for(const tok of b.trim().split(/\s+/).filter(Boolean)){const du=tok.split('/')[1];if(du)d=parseFloat(du);sum+=d}return sum});
+    bars.forEach((v,i)=>{const want=i===0&&pk?pk:bar;if(Math.abs(v-want)>1e-6&&!(i===bars.length-1&&v<want))warn.push(`${nm2} ${i+1}번째 마디가 ${v}박이에요 (${want}박이어야 해요)`)});
+    if(!ns.length)throw new Error(nm2+'에 음표가 없어요');
+  }
+  return {m,warn};
+}
+function codeOf(m){
+  const o=[`[건반친구 곡]`,`제목: ${m.t}`,`박자: ${m.ts||m.bar+'/4'}`,`빠르기: ${m.bpm}`];
+  if(m.pk)o.push(`못갖춘마디: ${m.pk}`);if(m.src.rh)o.push(`오른손: ${m.src.rh}`);if(m.src.lh)o.push(`왼손: ${m.src.lh}`);
+  if(m.goal)o.push(`목표: ${m.goal}`);if(m.tip)o.push(`도움말: ${m.tip}`);return o.join('\n');
+}
+$('#codeBtn').onclick=()=>{
+  const md=$('#modal');md.hidden=false;
+  md.innerHTML=`<form id="codeF" style="max-width:560px">
+    <h2 style="font-size:26px">곡 코드 붙여넣기</h2>
+    <p class="lbl" style="margin:0">Claude에게 교재 사진을 보내고 받은 코드를 아래에 붙여넣어요. 이 태블릿의 <b>내 곡</b>에만 저장되고 인터넷에 올라가지 않아요.</p>
+    <textarea id="codeT" rows="9" style="font:14px/1.5 ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:10px;resize:vertical" placeholder="[건반친구 곡]
+제목: 작은 별
+박자: 4/4
+빠르기: 90
+오른손: C4@1/1 C G@5 G | A A G/2
+왼손: C3/4 | F/2 C/2"></textarea>
+    <div id="codeMsg" class="lbl" role="status"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="ghost" id="codeCancel">취소</button><button type="button" class="ghost" id="codeTry">확인해 보기</button><button class="go">저장하고 열기</button></div>
+  </form>`;
+  const msg=$('#codeMsg'),chk=()=>{try{const r=readCode($('#codeT').value);const L=mkMine(r.m);
+      msg.innerHTML=`✅ <b>${esc(r.m.t)}</b> · ${r.m.ts} · 빠르기 ${r.m.bpm} · 음표 ${L.rn.length+L.ln.length}개 (${L.hands==='B'?'양손':L.hands==='R'?'오른손':'왼손'})`+(r.warn.length?`<br>⚠️ ${r.warn.slice(0,4).map(esc).join('<br>⚠️ ')}`:'');return r}
+    catch(e){msg.innerHTML='❌ '+esc(e.message);return null}};
+  $('#codeCancel').onclick=()=>{md.hidden=true};
+  $('#codeTry').onclick=chk;
+  $('#codeF').onsubmit=e=>{e.preventDefault();const r=chk();if(!r)return;
+    S.mine.push(r.m);save();LIB.push(mkMine(r.m));md.hidden=true;libCat='내 곡';renderLib();
+    if(!prof()){openAdd(r.m.id);return}openPlay(r.m.id)};
+};
+
 function delMine(id){
   if(!confirm('이 곡을 지울까요?'))return;
   S.mine=S.mine.filter(m=>m.id!==id);const i=LIB.findIndex(L=>L.id===id);if(i>=0)LIB.splice(i,1);save();closePlay();
