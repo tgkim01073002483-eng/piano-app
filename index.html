@@ -801,7 +801,7 @@ function resize(){
 new ResizeObserver(()=>{if(view==='play')resize()}).observe($('#stage'));
 
 function keyGeom(W,H,full){
-  const kbH=full?H-4:Math.max(110,Math.min(H*.32,220)),top=H-kbH,ww=W/P.whites.length,bw=ww*.62,bh=kbH*.62;
+  const kbH=full?H-16:Math.max(110,Math.min(H*.32,220)),top=H-kbH,ww=W/P.whites.length,bw=ww*.62,bh=kbH*.62;
   const pos=new Map();
   P.whites.forEach((n,i)=>pos.set(n,{x:i*ww,w:ww,b:false}));
   for(let n=P.lo;n<=P.hi;n++)if(isB(n)){const l=pos.get(n-1);if(l)pos.set(n,{x:l.x+ww-bw/2,w:bw,b:true})}
@@ -858,13 +858,35 @@ function drawFall(){
   if(L&&P.mode==='listen'&&P.run)for(const n of P.notes)if(now>=n.t&&now<n.t+n.d)target.set(n.n,n);
   const drawKey=(n,k)=>{
     const pc=((n%12)+12)%12,c=COL[pc],h=k.b?G.bh:G.kbH;
-    let fill=k.b?'#1d2133':'#fdfdfb';
-    if(lit.get(n)>tnow)fill=shade(c,.45);
-    if(target.has(n))fill=shade(c,.45+.5*(.5+.5*Math.sin(tnow/160)));
-    if(held.has(n))fill=c;
-    if(flashBad.get(n)>tnow)fill='#ff3b3b';
-    x.fillStyle=fill;
-    rr(x,k.x+(k.b?0:1),G.top-4,k.w-(k.b?0:2),h+4,k.b?4:7);x.fill();
+    const down=held.has(n);let tint=null,ta=0;
+    if(lit.get(n)>tnow){tint=c;ta=.5}
+    if(target.has(n)){tint=c;ta=.4+.45*(.5+.5*Math.sin(tnow/160))}
+    if(down){tint=c;ta=.9}
+    if(flashBad.get(n)>tnow){tint='#ff3b3b';ta=.95}
+    const X=k.x+(k.b?0:1),Y=G.top-4,w=k.w-(k.b?0:2),hh=h+4;
+    if(!k.b){
+      // 상아색 흰 건반: 위는 살짝 어둡고 가운데는 밝은 광택
+      const gr=x.createLinearGradient(0,Y,0,Y+hh);
+      gr.addColorStop(0,'#dcd7cc');gr.addColorStop(.06,'#f7f5ef');gr.addColorStop(.7,'#ffffff');gr.addColorStop(1,'#f1eee7');
+      x.fillStyle=gr;rr(x,X,Y,w,hh,6);x.fill();
+      if(tint){x.save();x.globalAlpha=ta;const tg=x.createLinearGradient(0,Y,0,Y+hh);tg.addColorStop(0,tint);tg.addColorStop(1,shade(tint,.75));x.fillStyle=tg;rr(x,X,Y,w,hh,6);x.fill();x.restore()}
+      const lip=down?3:9;
+      const lg=x.createLinearGradient(0,Y+hh-lip,0,Y+hh);lg.addColorStop(0,'rgba(0,0,0,.04)');lg.addColorStop(1,'rgba(0,0,0,.16)');
+      x.fillStyle=lg;rr(x,X+1,Y+hh-lip,w-2,lip,5);x.fill();
+      if(down){const sg=x.createLinearGradient(0,Y,0,Y+18);sg.addColorStop(0,'rgba(0,0,0,.22)');sg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sg;x.fillRect(X,Y,w,18)}
+      x.fillStyle='rgba(60,50,40,.18)';x.fillRect(X+w,Y,1,hh);
+    }else{
+      // 검은 건반: 그림자 + 광택 + 앞쪽 경사면
+      x.fillStyle='rgba(0,0,0,.32)';rr(x,X+2,Y,w+3,hh+(down?3:7),5);x.fill();
+      const gr=x.createLinearGradient(0,Y,0,Y+hh);gr.addColorStop(0,'#0d0e13');gr.addColorStop(1,'#2a2c37');
+      x.fillStyle=gr;rr(x,X,Y,w,hh,4);x.fill();
+      if(tint){x.save();x.globalAlpha=ta;x.fillStyle=tint;rr(x,X,Y,w,hh,4);x.fill();x.restore()}
+      const fh=hh-(down?6:13);
+      const g2=x.createLinearGradient(X,0,X+w,0);g2.addColorStop(0,'rgba(255,255,255,.05)');g2.addColorStop(.45,'rgba(255,255,255,.2)');g2.addColorStop(1,'rgba(255,255,255,.03)');
+      x.fillStyle=g2;rr(x,X+2.5,Y,w-5,fh,3);x.fill();
+      const g3=x.createLinearGradient(0,Y+fh,0,Y+hh);g3.addColorStop(0,'rgba(255,255,255,.22)');g3.addColorStop(1,'rgba(255,255,255,.05)');
+      x.fillStyle=g3;rr(x,X+1.5,Y+fh,w-3,hh-fh-1.5,3);x.fill();
+    }
     if(!k.b){
       x.textAlign='center';
       const on=held.has(n)||target.has(n);
@@ -882,7 +904,10 @@ function drawFall(){
   };
   for(const [n,k] of G.pos)if(!k.b)drawKey(n,k);
   for(const [n,k] of G.pos)if(k.b)drawKey(n,k);
-  x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,G.top-4,W,3);
+  // 건반 뚜껑 쪽 검은 래커 + 붉은 펠트
+  const lq=x.createLinearGradient(0,G.top-14,0,G.top-4);lq.addColorStop(0,'#05060a');lq.addColorStop(1,'#20222c');
+  x.fillStyle=lq;x.fillRect(0,G.top-14,W,10);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(0,G.top-14,W,1);
+  x.fillStyle='#8c1d2c';x.fillRect(0,G.top-5,W,3);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,G.top-2,W,2);
 }
 
 function drawStaff(){
