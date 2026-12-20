@@ -89,8 +89,23 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
 .seg button.on{background:var(--blue);color:#fff}
 .seg button:disabled{opacity:.35}
 select.ib{appearance:none;padding-inline-end:12px}
-#staffC{display:block;width:100%;height:190px;background:var(--card);border-bottom:1px solid var(--line)}
-.stage{position:relative;flex:1}
+.area{flex:1;display:flex;flex-direction:column;position:relative;min-height:0}
+#staffC{display:block;width:100%;height:190px;flex:none;background:var(--card);border-bottom:1px solid var(--line)}
+.stage{position:relative;flex:1;min-height:0}
+#play[data-layout=staff] #staffC{flex:1;height:auto;min-height:0}
+#play[data-layout=staff] .stage{flex:none;height:clamp(150px,30vh,240px)}
+.hudt{font-family:Jua;font-size:18px;padding:0 8px}
+.go2{background:var(--sun);color:#18203a;font-family:Jua;font-size:18px}
+.vpanel{position:absolute;top:8px;inset-inline-end:8px;width:min(380px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;background:var(--card);border-radius:20px;padding:18px;display:grid;gap:10px;box-shadow:0 16px 40px rgba(0,0,0,.35);z-index:3}
+.vpanel h3{font-size:18px;margin-top:4px}
+.seg.wide{display:flex}.seg.wide button{flex:1}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;flex-wrap:wrap}
+.chk input{width:22px;height:22px;flex:none}
+.fdot{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-family:Jua;font-size:14px}
+.fdot.r{background:#2c56e0}.fdot.l{background:#e0701b}
+.libbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+.libbar input{flex:1 1 220px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+#catSeg{flex-wrap:wrap}
 #fallC{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .prog{height:6px;background:var(--line)}
 .prog i{display:block;height:100%;width:0;background:var(--sun)}
@@ -102,8 +117,6 @@ select.ib{appearance:none;padding-inline-end:12px}
 .ov .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .big-stars{display:flex;justify-content:center;gap:8px}
 .big-stars svg{width:62px;height:62px}
-.pause{position:absolute;top:10px;inset-inline-end:10px;border:0;border-radius:14px;min-height:48px;min-width:48px;background:rgba(255,255,255,.14);color:#fff;font-family:Jua;font-size:18px;padding:0 16px}
-.hud{position:absolute;top:10px;inset-inline-start:10px;color:#fff;font-family:Jua;font-size:20px;background:rgba(255,255,255,.12);border-radius:14px;padding:8px 14px;pointer-events:none}
 .freenote{position:absolute;top:18%;left:0;right:0;text-align:center;color:#fff;font-family:Jua;font-size:clamp(48px,12vw,110px);pointer-events:none}
 .freenote small{display:block;font-size:20px;opacity:.7;font-family:"Gowun Dodum"}
 
@@ -139,6 +152,15 @@ select.ib{appearance:none;padding-inline-end:12px}
   <div class="wrap">
     <section class="today" id="today"></section>
     <main id="cur"></main>
+    <section class="lv" id="libS">
+      <div class="lvh"><h2>자유곡 라이브러리</h2><span class="tag" id="libCount"></span></div>
+      <p class="lvd">커리큘럼과 상관없이 아무 곡이나 골라 연습해요. 모두 저작권이 끝난 전래곡과 클래식이에요.</p>
+      <div class="libbar">
+        <input id="libQ" type="search" placeholder="곡 이름이나 작곡가 검색" aria-label="곡 검색">
+        <div class="seg" id="catSeg"></div>
+      </div>
+      <div class="grid" id="libG"></div>
+    </section>
 
     <section class="guide">
       <div>
@@ -185,22 +207,36 @@ select.ib{appearance:none;padding-inline-end:12px}
     <select class="ib" id="tempo" aria-label="빠르기">
       <option value="0.5">빠르기 50%</option><option value="0.7">빠르기 70%</option><option value="0.85">빠르기 85%</option><option value="1" selected>빠르기 100%</option><option value="1.2">빠르기 120%</option>
     </select>
-    <select class="ib" id="names" aria-label="음 이름">
-      <option value="ko">도레미</option><option value="en">CDE</option><option value="off">이름 끄기</option>
-    </select>
-    <button class="ib" id="staffBtn">악보 보기</button>
+    <button class="ib" id="viewBtn" aria-expanded="false">보기 설정</button>
     <button class="ib" id="soundBtn">앱 소리 켜짐</button>
     <button class="ib" id="metroBtn">메트로놈 켜짐</button>
     <button class="ib" id="fsBtn" aria-label="전체 화면">전체 화면</button>
+    <span class="hudt" id="hud" hidden></span>
+    <button class="ib go2" id="pauseBtn" hidden>멈춤</button>
   </div>
   <div class="prog"><i id="progI"></i></div>
-  <canvas id="staffC"></canvas>
-  <div class="stage" id="stage">
-    <canvas id="fallC"></canvas>
-    <div class="hud" id="hud" hidden></div>
-    <div class="freenote" id="freeNote" hidden></div>
-    <button class="pause" id="pauseBtn" hidden>멈춤</button>
+  <div class="area">
+    <canvas id="staffC"></canvas>
+    <div class="stage" id="stage">
+      <canvas id="fallC"></canvas>
+      <div class="freenote" id="freeNote" hidden></div>
+    </div>
     <div class="ov" id="ov" hidden></div>
+    <div class="vpanel" id="vpanel" hidden>
+      <h3>화면 구성</h3>
+      <div class="seg wide" id="laySeg"><button data-l="both">악보+음표+건반</button><button data-l="staff">악보+건반</button><button data-l="fall">음표+건반</button></div>
+      <p class="lbl" style="margin:0">“악보+건반”은 악보 읽기 연습용이에요. 떨어지는 음표 없이 악보만 보고 쳐요.</p>
+      <h3>계이름 표기</h3>
+      <div class="seg wide" id="sysSeg"><button data-s="ko">도레미</button><button data-s="en">CDE</button></div>
+      <h3>보이기 / 숨기기</h3>
+      <label class="chk"><input type="checkbox" id="vStaffNames"> 악보 위 계이름</label>
+      <label class="chk"><input type="checkbox" id="vFallNames"> 떨어지는 음표의 계이름</label>
+      <label class="chk"><input type="checkbox" id="vKeyNames"> 건반 위 계이름</label>
+      <label class="chk"><input type="checkbox" id="vFingers"> 손가락 번호 <span class="fdot r">1</span>오른손 <span class="fdot l">1</span>왼손</label>
+      <label class="chk"><input type="checkbox" id="vHint"> 칠 건반에 불 켜기 (힌트)</label>
+      <p class="lbl" style="margin:0">손가락 번호: 엄지 1 · 검지 2 · 중지 3 · 약지 4 · 새끼 5</p>
+      <button class="go" id="vClose" style="font-size:18px;min-height:48px">닫기</button>
+    </div>
   </div>
 </div>
 
@@ -295,12 +331,94 @@ const LV=[
    goal:'미-레#-미-레#… 가장 유명한 피아노 곡의 첫 부분이에요.',tip:'오른손과 왼손이 번갈아 가며 물결처럼 이어지게 쳐요. 처음엔 빠르기 50%로!'}
  ]}
 ];
+/* ---------- 추가 곡 (모두 저작권 만료: 전래곡이거나 작곡가 사후 70년 이상) ---------- */
+// 바흐 프렐류드 C장조 (BWV 846) 앞부분: 마디마다 5음 화음을 펼쳐 쳐요
+const PRE=[['C4','E4','G4','C5','E5'],['C4','D4','A4','D5','F5'],['B3','D4','G4','D5','F5'],['C4','E4','G4','C5','E5'],['C4','E4','A4','E5','A5'],['C4','D4','F#4','A4','D5'],['B3','D4','G4','D5','G5'],['B3','C4','E4','G4','C5'],['A3','C4','E4','G4','C5'],['D3','A3','D4','F#4','C5'],['G3','B3','D4','G4','B4']];
+const preR=PRE.map(([a,b,c,d,e])=>{const h=`R/.5 ${c}/.25 ${d} ${e} ${c} ${d} ${e}`;return h+' | '+h}).join(' | ')+' | C5/4';
+const preL=PRE.map(([a,b])=>{const h=`${a}/.25 ${b} R/1.5`;return h+' | '+h}).join(' | ')+' | C3+C4/4';
+const NEW=[
+ ['b2',1,{id:'b7',ts:'6/8',t:'노를 저어라',by:'미국 전래동요 (1852)',c:'동요',bpm:90,bar:3,fr:'C4',rh:'C4/1.5 C | C/1 D/.5 E/1.5 | E/1 D/.5 E/1 F/.5 | G/3 | C5/.5 C C G4 G G | E E E C C C | G/1 F/.5 E/1 D/.5 | C/3',
+   goal:'“노를 저어라, 노를 저어라” 흔들리는 리듬을 느껴요.',tip:'빠른 “도도도 솔솔솔 미미미 도도도”는 손목을 부드럽게 해요.'}],
+ ['b3',1,{id:'b8',t:'올드 맥도날드',by:'미국 전래동요',c:'동요',bpm:96,bar:4,rh:'C4/1 C C G3 | A A G/2 | E4/1 E D D | C/3 G3/1 | C4/1 C C G3 | A A G/2 | E4/1 E D D | C/4',
+   goal:'가운데 도 아래의 솔·라까지 손을 넓혀요.',tip:'엄지를 솔(G)에 두면 솔-라-시-도-레-미가 손 안에 들어와요.'}],
+ ['c2',2,{id:'c6',t:'젓가락 행진곡',by:'E. 앨런 (1877) · 쉬운 편곡',c:'동요',bpm:132,bar:3,fing:2,rh:'G4/1 G G G G G | G G G G G G | B B B B B B | C5 C C | C B4 A | G G G G G G | G G G G G G | B B B B B B | C5 C C | C/3',lh:'F4/1 F F F F F | E E E E E E | D D D D D D | C C C | C D E | F F F F F F | E E E E E E | D D D D D D | C C C | C/3',
+   goal:'왼손 검지와 오른손 검지, 젓가락 두 개로 쳐요!',tip:'두 손가락을 동시에 눌러요. 처음엔 빠르기 70%로 시작해요.'}],
+ ['c3',2,{id:'c7',t:'양키 두들',by:'미국 전래동요',c:'동요',bpm:100,bar:4,fr:'C4',fl:'C3',rh:'C4/1 C D E | C E D G3 | C4 C D E | C/2 B3 | C4/1 C D E | F E D C | B3 G A B | C4/2 C',lh:'C3/4 | C/2 G | C/4 | G/2 G | C/4 | F/2 C | G/4 | C/4',
+   goal:'오른손이 빠르게 움직이는 동안 왼손은 천천히 받쳐 줘요.',tip:'왼손 파(F)는 2번, 솔(G)은 1번 손가락이에요.'}],
+ ['c7',2,{id:'c8',t:'오! 수재너',by:'S. 포스터 (1848)',c:'동요',bpm:100,bar:4,pk:1,fr:'C4',fl:'C3',rh:'C4/.5 D | E/1 G G/1.5 A/.5 | G/1 E C/1.5 D/.5 | E/1 E D C | D/3 C/.5 D | E/1 G G/1.5 A/.5 | G/1 E C/1.5 D/.5 | E/1 E D D | C/4',lh:'R/1 | C3/4 | C/4 | C/4 | G/4 | C/4 | C/4 | G/4 | C/4',
+   goal:'점음표와 못갖춘마디(시작 전 두 음)가 나와요.',tip:'첫 “도레”는 마디 앞에 붙은 음이에요. 왼손은 그다음 “미”와 함께 눌러요.'}],
+ ['c8',2,{id:'c9',t:'성자들의 행진',by:'미국 전래곡',c:'동요',bpm:108,bar:4,fr:'C4',fl:'C3',rh:'R/1 C4 E F | G/4 | R/1 C E F | G/4 | R/1 C E F | G/2 E | C E | D/4 | R/1 E E D | C/3 C/1 | E/2 G/1 G | F/4 | R/1 C E F | G/2 E | C D | C/4',lh:'R/4 | C3/4 | R/4 | C/4 | R/4 | C/4 | C/4 | G/4 | R/4 | C/4 | C/4 | F/4 | R/4 | C/4 | G/4 | C/4',
+   goal:'쉼표에서 기다렸다가 “도미파 솔~” 하고 들어가요.',tip:'긴 음(온음표)은 넷까지 세면서 꾹 누르고 있어요.'}],
+ ['c5',2,{id:'c10',t:'생일 축하합니다',by:'M. & P. 힐 (1893)',c:'동요',bpm:96,bar:3,pk:1,rh:'G4/.75 G/.25 | A/1 G C5 | B4/2 G/.75 G/.25 | A/1 G D5 | C5/2 G4/.75 G/.25 | G5/1 E C | B4 A F5/.75 F/.25 | E5/1 C D | C/3',lh:'R/1 | C3/3 | G/3 | G/3 | C/3 | C/3 | F/3 | G/3 | C/3',
+   goal:'가족 생일에 직접 쳐 줄 수 있는 곡이에요!',tip:'높은 솔(G5)까지 손을 크게 옮겨요. 미리 손을 옮겨 두면 쉬워요.'}],
+ ['c10',2,{id:'c11',t:'고향 가는 길 (신세계 교향곡)',by:'A. 드보르자크',c:'클래식',bpm:66,bar:4,fr:'C4',fl:'C3',rh:'E4/1 G G/2 | E/1 D C/2 | D/1 E G E | D/4 | E/1 G G/2 | E/1 D C/2 | D/1 E D C | C/4',lh:'C3/4 | C/4 | G/4 | G/4 | C/4 | C/4 | G/4 | C/4',
+   goal:'느리고 따뜻한 노래예요. 소리를 길게 이어요.',tip:'건반을 세게 치지 말고 천천히 눌러서 부드러운 소리를 내요.'}],
+ ['d1',3,{id:'d5',t:'그린슬리브스',by:'영국 전래곡',c:'클래식',bpm:84,bar:3,pk:1,rh:'A4/1 | C5/2 D/1 | E/1.5 F/.5 E/1 | D/2 B4/1 | G/1.5 A/.5 B/1 | C5/2 A4/1 | A/1.5 G#/.5 A/1 | B/2 G#/1 | E/2 A/1 | C5/2 D/1 | E/1.5 F/.5 E/1 | D/2 B4/1 | G/1.5 A/.5 B/1 | C5/1.5 B4/.5 A/1 | G#/1.5 F#/.5 G#/1 | A/3',
+   lh:'R/1 | A2+E3/3 | C3+G3/3 | G2+D3/3 | E2+B2/3 | A2+E3/3 | A2+E3/3 | E2+B2/3 | E2+B2/3 | A2+E3/3 | C3+G3/3 | G2+D3/3 | E2+B2/3 | A2+E3/3 | E2+B2/3 | A2+E3/3',
+   goal:'단조(슬픈 느낌)의 곡이에요. 솔#이 나와요.',tip:'왼손은 두 음을 동시에 누르는 화음이에요. 오른손부터 따로 연습해요.'}],
+ ['d5',3,{id:'d6',t:'캐논',by:'J. 파헬벨 · 다장조 쉬운 편곡',c:'클래식',bpm:72,bar:4,rh:'E5/2 D C B4 | A G A B | C5 B4 A G | F E F D | C4/1 E G F | E C E D | C A3 C4 G | F A G F',lh:'C3/2 G2 | A E2 | F C2 | F G | C3 G2 | A E2 | F C2 | F G | C3 G2 | A E2 | F C2 | F G',
+   goal:'결혼식에서 자주 듣는 그 곡! 왼손 베이스가 계속 반복돼요.',tip:'왼손 8개 음(도-솔-라-미-파-도-파-솔)을 먼저 외워요.'}],
+ ['d3',3,{id:'d7',t:'아이네 클라이네 나흐트무지크',by:'W. A. 모차르트',c:'클래식',bpm:100,bar:4,rh:'G4/1 R/.5 D/.5 G/1 R/.5 D/.5 | G/.5 D G B D5/2 | C5/1 R/.5 A4/.5 C5/1 R/.5 A4/.5 | C5/.5 A4 F# A D/2',lh:'G3/4 | G/4 | D/4 | D/4',
+   goal:'짧게 끊어 치는 스타카토로 씩씩하게!',tip:'쉼표가 있는 곳은 손을 살짝 들어 소리를 끊어요.'}],
+ ['d7',3,{id:'d8',t:'프렐류드 C장조 (앞부분)',by:'J. S. 바흐',c:'클래식',bpm:56,bar:4,rh:preR,lh:preL,
+   goal:'같은 손 모양을 마디마다 바꿔 가며 화음을 펼쳐 쳐요.',tip:'마디마다 새 화음 5음을 먼저 한꺼번에 눌러 보고, 그다음 펼쳐 쳐요.'}],
+ ['d4',3,{id:'d9',t:'터키 행진곡 (주제)',by:'W. A. 모차르트',c:'클래식',bpm:80,bar:2,pk:1,rh:'B4/.25 A G# A | C5/1 D/.25 C B4 C5 | E/1 F/.25 E D# E | B5 A G# A B A G# A | C6/2',
+   goal:'빠른 16분음표를 고르게 쳐요. 6개월 이상 배운 친구의 도전 곡!',tip:'빠르기 50%로 시작해서 별 3개를 받으면 조금씩 올려요.'}]
+];
+for(const [after,lv,o] of NEW){const ls=LV[lv].ls;ls.splice(ls.findIndex(x=>x.id===after)+1,0,o)}
+// 자유곡 라이브러리에만 있는 곡
+const FREE=[
+ {id:'f1',ts:'6/8',t:'고요한 밤 거룩한 밤',by:'F. 그루버 (1818)',c:'크리스마스',bpm:72,bar:3,rh:'G4/1.5 A/.5 G/1 E/3 | G/1.5 A/.5 G/1 E/3 | D5/2 D/1 B4/3 | C5/2 C/1 G4/3 | A/2 A/1 C5/1.5 B4/.5 A/1 | G/1.5 A/.5 G/1 E/3 | A/2 A/1 C5/1.5 B4/.5 A/1 | G/1.5 A/.5 G/1 E/3 | D5/2 D/1 F/1.5 D/.5 B4/1 | C5/3 E/3 | C/1.5 G4/.5 E/1 G/1.5 F/.5 D/1 | C/6',
+  lh:'C3/6 | C/6 | G/6 | C/6 | F/6 | C/6 | F/6 | C/6 | G/6 | C/6 | C/3 G/3 | C/6',goal:'조용하고 부드럽게 노래하듯 쳐요.',tip:'흔들리는 3박자(6/8) 느낌이에요.'},
+ {id:'f2',t:'우리 모두 메리 크리스마스',by:'영국 전래 캐럴',c:'크리스마스',bpm:104,bar:3,pk:1,rh:'G4/1 | C5/1 C/.5 D C B4 | A/1 A A | D5/1 D/.5 E D C | B4/1 G G | E5/1 E/.5 F E D | C5/1 A4 G/.5 G | A/1 D5 B4 | C5/3',
+  lh:'R/1 | C3/3 | F/3 | D/3 | G/3 | E/3 | F/3 | G/3 | C/3',goal:'신나는 3박자 캐럴이에요.',tip:'빠른 두 음(8분음표)은 “도-레”가 아니라 “도레” 하고 붙여서 쳐요.'},
+ {id:'f3',t:'기쁘다 구주 오셨네',by:'G. F. 헨델 (편곡 L. 메이슨)',c:'크리스마스',bpm:88,bar:4,rh:'C5/2 B4/1.5 A/.5 | G/3 F/1 | E/2 D/2 | C/3 G/1 | A/3 A/1 | B/3 B/1 | C5/4',lh:'C3/4 | E/4 | F/2 G/2 | C/4 | F/4 | G/4 | C/4',
+  goal:'도-시-라-솔-파-미-레-도, 음계를 따라 내려와요.',tip:'오른손 엄지 밑으로 손가락을 넘기며 음계를 이어요.'},
+ {id:'f4',t:'홀을 장식하세 (Deck the Halls)',by:'웨일스 전래 캐럴',c:'크리스마스',bpm:100,bar:4,fr:'C4',rh:'G4/1.5 F/.5 E/1 D | C D E C | D/.5 E F D E/1.5 D/.5 | C/1 B3 C4/2 | G/1.5 F/.5 E/1 D | C D E C | D/.5 E F D E/1.5 D/.5 | C/1 B3 C4/2',
+  goal:'“팔라라라라 라라라라” 즐겁게 쳐요.',tip:'시(B3)는 엄지 아래로 손을 살짝 옮겨 쳐요.'},
+ {id:'f5',t:'석별의 정 (올드 랭 사인)',by:'스코틀랜드 민요',c:'동요',bpm:80,bar:4,pk:1,rh:'G4/1 | C5/1.5 C/.5 C/1 E | D/1.5 C/.5 D/1 E | C/1.5 C/.5 E/1 G | A/3 A/1 | G/1.5 E/.5 E/1 C | D/1.5 C/.5 D/1 E | C/1.5 A4/.5 A/1 G | C5/3',
+  lh:'R/1 | C3/4 | G/4 | C/4 | F/4 | C/4 | G/4 | F/4 | C/3',goal:'졸업식·송년회에 부르는 노래예요.',tip:'점음표(길게-짧게) 리듬을 입으로 먼저 불러 봐요.'},
+ {id:'f6',t:'운명 교향곡 (첫 부분)',by:'L. v. 베토벤',c:'클래식',bpm:100,bar:2,rh:'R/.5 G4 G G | Eb/4 | R/.5 F F F | D/4',lh:'R/.5 G2 G G | Eb/4 | R/.5 F F F | D/4',
+  goal:'“빠바바 밤!” 세상에서 가장 유명한 네 음!',tip:'양손이 같은 음을 옥타브로 함께 쳐요. 미♭은 검은 건반이에요.'}
+];
+const CAT={a1:'연습곡',a2:'연습곡',a3:'연습곡',a4:'동요',a5:'동요',a6:'연습곡',b1:'동요',b2:'동요',b3:'크리스마스',b4:'동요',b5:'동요',b6:'클래식',c1:'동요',c2:'연습곡',c3:'동요',c4:'클래식',c5:'동요',d1:'클래식',d2:'클래식',d3:'클래식',d4:'클래식'};
+/* 자동 손가락 번호: 손 위치(엄지 자리)를 옮기는 횟수가 가장 적게, 옮길 때는 긴 음·쉼표·마디 처음에서 옮기도록 고르기 */
+function autoFinger(notes,hand,pos0,L){
+  const gs=[];
+  for(const n of notes){const g=gs[gs.length-1];if(g&&Math.abs(g.t-n.t)<1e-6)g.ns.push(n);else gs.push({t:n.t,ns:[n]})}
+  if(!gs.length)return;
+  for(const g of gs){g.lo=Math.min(...g.ns.map(n=>n.s));g.hi=Math.max(...g.ns.map(n=>n.s));g.end=Math.max(...g.ns.map(n=>n.t+n.d));g.wide=g.hi-g.lo>4}
+  const pmin=Math.min(...gs.map(g=>g.lo))-4,pmax=Math.max(...gs.map(g=>g.lo)),NP=pmax-pmin+1,INF=1e9;
+  const ok=(g,p)=>g.wide||(g.lo>=p&&g.hi<=p+4);
+  let dp=new Array(NP).fill(INF);const back=[];
+  for(let j=0;j<NP;j++)if(ok(gs[0],pmin+j))dp[j]=pos0==null?Math.abs(pmin+j-(hand==='R'?gs[0].lo:gs[0].hi-4))*.1:(pmin+j===pos0?0:3);
+  for(let i=1;i<gs.length;i++){
+    const g=gs[i],pg=gs[i-1],bar=L.bar||4,pk=L.pk||0;
+    const easy=g.wide||pg.wide||g.t-pg.end>=.2||pg.end-pg.t>=1.5||Math.abs(((g.t-pk)%bar+bar)%bar)<1e-6;
+    const sc=g.wide||pg.wide?0:easy?4:10,nd=new Array(NP).fill(INF),bk=new Array(NP).fill(0);
+    for(let j=0;j<NP;j++){if(!ok(g,pmin+j))continue;
+      for(let q=0;q<NP;q++){if(dp[q]>=INF)continue;const c=dp[q]+(q===j?0:sc+.3*Math.abs(q-j));if(c<nd[j]){nd[j]=c;bk[j]=q}}}
+    dp=nd;back.push(bk);
+  }
+  let j=0;for(let k=1;k<NP;k++)if(dp[k]<dp[j])j=k;
+  for(let i=gs.length-1;i>=0;i--){
+    const g=gs[i],p=pmin+j;
+    for(const n of g.ns){
+      if(g.wide){const r=(n.s-g.lo)/(g.hi-g.lo);n.f=hand==='R'?Math.round(1+r*4):Math.round(5-r*4)}
+      else n.f=hand==='R'?n.s-p+1:5-(n.s-p);
+    }
+    if(i>0)j=back[i-1][j];
+  }
+}
 const ALL=LV.flatMap((l,i)=>l.ls.map(x=>(x.lv=i,x)));
-for(const L of ALL){
+for(const L of FREE)L.lv=-1;
+const LIB=[...ALL,...FREE];
+for(const L of LIB){
+  L.c=L.c||CAT[L.id]||'동요';
   L.rn=parse(L.rh,4,'R');L.ln=parse(L.lh,3,'L');
-  const fp=(pos,o)=>pos?parse(pos,o,'')[0].s:null, pr=fp(L.fr,4), pl=fp(L.fl,3);
-  for(const n of L.rn)n.f=(pr!=null&&!n.acc&&n.s-pr>=0&&n.s-pr<=4)?n.s-pr+1:0;
-  for(const n of L.ln)n.f=(pl!=null&&!n.acc&&n.s-pl>=0&&n.s-pl<=4)?5-(n.s-pl):0;
+  const fp=(pos,o)=>pos?parse(pos,o,'')[0].s:null;
+  autoFinger(L.rn,'R',fp(L.fr,4),L);autoFinger(L.ln,'L',fp(L.fl,3),L);
+  if(L.fing)for(const n of [...L.rn,...L.ln])n.f=L.fing;
   L.hands=L.rh&&L.lh?'B':L.rh?'R':'L';
   L.pk=L.pk||0;
 }
@@ -310,13 +428,15 @@ const KEY='gunban.v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.profiles)S={profiles:[],cur:null,unlockAll:false};
+for(const p of S.profiles)if(p.lv==null)p.lv={0:0,6:1,12:2,17:3}[p.start]??0;
+const V=Object.assign({layout:'both',sys:'ko',staffNames:true,fallNames:true,keyNames:true,fingers:true,hint:true},S.v||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const prof=()=>S.profiles.find(p=>p.id===S.cur)||null;
 const pad=n=>String(n).padStart(2,'0');
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 function streak(p){let c=0;const d=new Date();if(!((p.days||{})[dayKey(d)]>=60))d.setDate(d.getDate()-1);while((p.days||{})[dayKey(d)]>=60){c++;d.setDate(d.getDate()-1)}return c}
 const goalMin=p=>p&&p.age>=9?15:10;
-function unlocked(p,idx){if(S.unlockAll||idx===0)return true;if(!p)return idx===0;if(idx<=(p.start||0))return true;return (p.stars[ALL[idx-1].id]||0)>=1}
+function unlocked(p,idx){if(S.unlockAll||idx===0)return true;if(!p)return false;if(ALL[idx].lv<=(p.lv||0))return true;return (p.stars[ALL[idx-1].id]||0)>=1}
 
 /* ---------- 홈 화면 ---------- */
 const starSvg=(on,c='#ffc81a')=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${on?c:'none'}" stroke="${on?c:'currentColor'}" stroke-width="1.6" stroke-linejoin="round" opacity="${on?1:.45}"/></svg>`;
@@ -359,7 +479,27 @@ function renderHome(){
       </div>
     </section>`).join('');
   $('#unlockAll').checked=!!S.unlockAll;
+  renderLib();
 }
+let libCat='전체';
+const CATS=['전체','동요','클래식','크리스마스','연습곡'];
+const DIFF=['쉬움','보통','어려움'];
+const diff=L=>L.lv>=0?(L.lv<=1?0:L.lv===2?1:2):(L.lh?1:0);
+function renderLib(){
+  const p=prof(),q=($('#libQ').value||'').trim().toLowerCase();
+  $('#catSeg').innerHTML=CATS.map(c=>`<button class="${c===libCat?'on':''}" data-cat="${c}">${c}</button>`).join('');
+  const list=LIB.filter(L=>(libCat==='전체'||L.c===libCat)&&(!q||(L.t+' '+L.by).toLowerCase().includes(q)))
+    .sort((a,b)=>diff(a)-diff(b)||a.t.localeCompare(b.t,'ko'));
+  $('#libCount').textContent=`${LIB.length}곡`;
+  $('#libG').innerHTML=list.map(L=>{const k=p?(p.stars[L.id]||0):0,d=diff(L);
+    return `<button class="ls" data-open="${L.id}">
+      <span class="no" style="background:${['#3daa4c','#f27f1b','#7350e0'][d]};font-size:15px">${DIFF[d]}</span>
+      <h3>${esc(L.t)}</h3>
+      <span class="by"><span>${esc(L.by)} · ${L.hands==='B'?'양손':L.hands==='R'?'오른손':'왼손'}</span>${stars(k)}</span>
+    </button>`}).join('')||'<p class="lvd">찾는 곡이 없어요.</p>';
+}
+$('#libQ').addEventListener('input',renderLib);
+$('#catSeg').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){libCat=b.dataset.cat;renderLib()}});
 $('#deco').innerHTML=Array.from({length:28},(_,i)=>`<span class="${[0,1,3,4,5].includes(i%7)?'k':''}"></span>`).join('');
 
 document.addEventListener('click',e=>{
@@ -384,9 +524,9 @@ function openAdd(after){
     <div class="opts" role="radiogroup" aria-label="지금까지 배운 기간">
       <span class="lbl">지금까지 피아노를 배운 기간</span>
       <label><input type="radio" name="st" value="0" checked> 처음이에요 → 1단계부터</label>
-      <label><input type="radio" name="st" value="6"> 1~2개월 → 2단계부터</label>
-      <label><input type="radio" name="st" value="12"> 3~4개월 → 3단계부터</label>
-      <label><input type="radio" name="st" value="17"> 6개월 이상 → 4단계까지 열기</label>
+      <label><input type="radio" name="st" value="1"> 1~2개월 → 2단계부터</label>
+      <label><input type="radio" name="st" value="2"> 3~4개월 → 3단계부터</label>
+      <label><input type="radio" name="st" value="3"> 6개월 이상 → 4단계까지 열기</label>
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="ghost" id="cancelAdd">취소</button><button class="go">등록</button></div>
   </form>`;
@@ -394,7 +534,7 @@ function openAdd(after){
   $('#cancelAdd').onclick=()=>{m.hidden=true};
   $('#addF').onsubmit=e=>{e.preventDefault();
     const name=$('#kName').value.trim();if(!name)return;
-    const p={id:'k'+Date.now(),name,age:+$('#kAge').value,start:+m.querySelector('input[name=st]:checked').value,stars:{},days:{}};
+    const p={id:'k'+Date.now(),name,age:+$('#kAge').value,lv:+m.querySelector('input[name=st]:checked').value,stars:{},days:{}};
     S.profiles.push(p);S.cur=p.id;save();m.hidden=true;renderHome();
     if(after)openPlay(after);
   };
@@ -476,21 +616,19 @@ addEventListener('keyup',e=>{const i=KB.indexOf(e.key.toLowerCase());if(i>=0)not
 /* ---------- 연습 화면 ---------- */
 let view='home',P=null;
 const WIN=.38;
-const nm=n=>{const m=$('#names').value;return m==='off'?'':(m==='ko'?KO:EN)[((n%12)+12)%12]};
+const nm=n=>(V.sys==='en'?EN:KO)[((n%12)+12)%12];
 
 function openPlay(id){
   ac();
-  const L=id==='free'?null:ALL.find(x=>x.id===id);
+  const L=id==='free'?null:LIB.find(x=>x.id===id);
   view='play';$('#home').hidden=true;$('#play').hidden=false;scrollTo(0,0);
   P={L,mode:'wait',hands:L?L.hands:'B',tempo:+$('#tempo').value,run:false,now:0};
-  $('#ptitle').textContent=L?`${ALL.indexOf(L)+1}. ${L.t}`:'자유 연주 · 연결 확인';
+  $('#ptitle').textContent=L?(L.lv>=0?`${ALL.indexOf(L)+1}. ${L.t}`:`자유곡 · ${L.t}`):'자유 연주 · 연결 확인';
   for(const s of ['#modeSeg','#handSeg','#tempo','#metroBtn'])$(s).hidden=!L;
-  $('#staffBtn').hidden=!L;
   if(L){
     $('#handSeg').querySelectorAll('button').forEach(b=>{b.disabled=(b.dataset.h==='R'&&!L.rh)||(b.dataset.h==='L'&&!L.lh)||(b.dataset.h==='B'&&L.hands!=='B')});
   }
-  staffOn=!!L&&(S.staff!==false);
-  $('#staffC').hidden=!staffOn;$('#staffBtn').textContent=staffOn?'악보 숨기기':'악보 보기';
+  applyView();
   prepare();syncBar();soundBtnTxt();
   requestAnimationFrame(()=>{resize();showStart()});
 }
@@ -532,7 +670,23 @@ function soundBtnTxt(){$('#soundBtn').textContent=appSound?'앱 소리 켜짐':'
 $('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.mode=b.dataset.m;prepare();syncBar();showStart()};
 $('#handSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;P.hands=b.dataset.h;prepare();syncBar();showStart()};
 $('#tempo').onchange=e=>{P.tempo=+e.target.value};
-$('#staffBtn').onclick=()=>{staffOn=!staffOn;S.staff=staffOn;save();$('#staffC').hidden=!staffOn;$('#staffBtn').textContent=staffOn?'악보 숨기기':'악보 보기';resize()};
+function applyView(){
+  const L=P&&P.L;
+  staffOn=!!L&&V.layout!=='fall';
+  $('#play').dataset.layout=L?V.layout:'fall';
+  $('#staffC').hidden=!staffOn;
+  $('#laySeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===V.layout));
+  $('#sysSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===V.sys));
+  for(const [id,k] of [['vStaffNames','staffNames'],['vFallNames','fallNames'],['vKeyNames','keyNames'],['vFingers','fingers'],['vHint','hint']])$('#'+id).checked=!!V[k];
+  $('#laySeg').parentElement.querySelector('h3').hidden=$('#laySeg').hidden=!L;
+  requestAnimationFrame(resize);
+}
+const saveV=()=>{S.v=V;save();applyView()};
+$('#viewBtn').onclick=()=>{const p=$('#vpanel');p.hidden=!p.hidden;$('#viewBtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden&&P&&P.run)togglePause()};
+$('#vClose').onclick=()=>{$('#vpanel').hidden=true;$('#viewBtn').setAttribute('aria-expanded','false')};
+$('#laySeg').onclick=e=>{const b=e.target.closest('button');if(b){V.layout=b.dataset.l;saveV()}};
+$('#sysSeg').onclick=e=>{const b=e.target.closest('button');if(b){V.sys=b.dataset.s;saveV()}};
+for(const [id,k] of [['vStaffNames','staffNames'],['vFallNames','fallNames'],['vKeyNames','keyNames'],['vFingers','fingers'],['vHint','hint']])$('#'+id).onchange=e=>{V[k]=e.target.checked;saveV()};
 $('#soundBtn').onclick=()=>{appSound=!appSound;S.appSoundAuto=false;save();soundBtnTxt()};
 $('#metroBtn').onclick=()=>{S.metro=S.metro===false;save();syncBar()};
 $('#fsBtn').onclick=()=>{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>{})};
@@ -617,7 +771,7 @@ function finish(){
   if(P.mode!=='listen'&&L.hands==='B'&&P.hands!=='B')k=Math.min(k,2);
   const p=prof();let best=false;
   if(p&&P.mode!=='listen'&&k>(p.stars[L.id]||0)){p.stars[L.id]=k;best=true;save()}
-  const i=ALL.indexOf(L),nx=ALL[i+1];
+  const i=ALL.indexOf(L),nx=i>=0?ALL[i+1]:null;
   const msg=P.mode==='listen'?'잘 들었어요! 이제 직접 쳐 볼까요?':k===3?'완벽해요! 정말 멋져요!':k===2?'아주 잘했어요! 한 번 더 하면 별 3개!':k===1?'끝까지 해냈어요! 천천히 다시 해 봐요.':'조금 더 연습해 봐요. 빠르기를 낮추거나 기다리기 모드로 해 봐요.';
   const ov=$('#ov');ov.hidden=false;
   ov.innerHTML=`<div class="box">
@@ -643,8 +797,8 @@ function resize(){
 }
 new ResizeObserver(()=>{if(view==='play')resize()}).observe($('#stage'));
 
-function keyGeom(W,H){
-  const kbH=Math.max(110,Math.min(H*.32,220)),top=H-kbH,ww=W/P.whites.length,bw=ww*.62,bh=kbH*.62;
+function keyGeom(W,H,full){
+  const kbH=full?H-4:Math.max(110,Math.min(H*.32,220)),top=H-kbH,ww=W/P.whites.length,bw=ww*.62,bh=kbH*.62;
   const pos=new Map();
   P.whites.forEach((n,i)=>pos.set(n,{x:i*ww,w:ww,b:false}));
   for(let n=P.lo;n<=P.hi;n++)if(isB(n)){const l=pos.get(n-1);if(l)pos.set(n,{x:l.x+ww-bw/2,w:bw,b:true})}
@@ -658,12 +812,12 @@ function drawFall(){
   if(!W||!H)return;
   x.setTransform(dpr,0,0,dpr,0,0);
   x.fillStyle='#141a33';x.fillRect(0,0,W,H);
-  const G=keyGeom(W,H),now=P.now,look=P.L&&P.L.bar===3?4.5:5,pxb=G.top/look,tnow=performance.now();
+  const full=!!P.L&&V.layout==='staff',G=keyGeom(W,H,full),now=P.now,look=P.L&&P.L.bar===3?4.5:5,pxb=G.top/look,tnow=performance.now();
   // 건반 세로선 (흰 건반 경계)
   x.fillStyle='rgba(255,255,255,.04)';
   P.whites.forEach((n,i)=>{if(n%12===0)x.fillRect(i*G.ww,0,1,G.top)});
   const L=P.L;
-  if(L){
+  if(L&&!full){
     // 마디선
     for(let b=Math.ceil(now);b<=now+look;b++){
       if(b<0)continue;const y=G.top-(b-now)*pxb,bar=((b-L.pk)%L.bar+L.bar)%L.bar===0;
@@ -686,8 +840,8 @@ function drawFall(){
       if(y1-y0>22&&main){
         const cx=k.x+k.w/2,fs=Math.max(11,Math.min(16,k.w*.5));
         x.fillStyle='#fff';x.font=`${fs}px Jua, sans-serif`;x.textAlign='center';x.textBaseline='alphabetic';
-        const nmT=nm(n.n);if(nmT&&k.w>16)x.fillText(nmT,cx,y1-6);
-        if(n.f&&y1-y0>44){x.beginPath();x.arc(cx,y1-fs-16,fs*.68,0,7);x.fillStyle='rgba(0,0,0,.35)';x.fill();x.fillStyle='#fff';x.fillText(n.f,cx,y1-fs-16+fs*.35)}
+        if(V.fallNames&&k.w>16)x.fillText(nm(n.n),cx,y1-6);
+        if(V.fingers&&n.f&&y1-y0>44){x.beginPath();x.arc(cx,y1-fs-16,fs*.72,0,7);x.fillStyle=n.h==='R'?'#2c56e0':'#e0701b';x.fill();x.fillStyle='#fff';x.fillText(n.f,cx,y1-fs-16+fs*.35)}
       }
     }
     // 판정선
@@ -696,8 +850,9 @@ function drawFall(){
   }
   // 칠 건반
   const target=new Map();
-  if(L&&P.mode==='wait'){const g=P.groups[P.wi];if(g&&now>=g.t-.6)for(const n of g.notes)if(!n.ok)target.set(n.n,n)}
-  if(L&&P.mode==='rhythm')for(const n of P.req)if(!n.ok&&!n.miss&&n.t-now<.25&&n.t-now>-WIN)target.set(n.n,n);
+  if(L&&V.hint&&P.mode==='wait'){const g=P.groups[P.wi];if(g&&now>=g.t-.6)for(const n of g.notes)if(!n.ok)target.set(n.n,n)}
+  if(L&&V.hint&&P.mode==='rhythm')for(const n of P.req)if(!n.ok&&!n.miss&&n.t-now<.25&&n.t-now>-WIN)target.set(n.n,n);
+  if(L&&P.mode==='listen'&&P.run)for(const n of P.notes)if(now>=n.t&&now<n.t+n.d)target.set(n.n,n);
   const drawKey=(n,k)=>{
     const pc=((n%12)+12)%12,c=COL[pc],h=k.b?G.bh:G.kbH;
     let fill=k.b?'#1d2133':'#fdfdfb';
@@ -710,14 +865,16 @@ function drawFall(){
     if(!k.b){
       x.textAlign='center';
       const on=held.has(n)||target.has(n);
-      const t=nm(n);
+      const t=V.keyNames||!L?nm(n):'';
       if(t&&k.w>14){x.fillStyle=on?'#fff':(n===60?'#18203a':'#8a90a8');x.font=`${Math.max(11,Math.min(18,k.w*.45))}px Jua, sans-serif`;x.fillText(t,k.x+k.w/2,G.top+h-12)}
       if(n===60){x.fillStyle=on?'#fff':'#e5484d';x.beginPath();x.arc(k.x+k.w/2,G.top+h-36,4,0,7);x.fill()}
-      const tg=target.get(n);
-      if(tg&&tg.f){x.fillStyle='#fff';x.beginPath();x.arc(k.x+k.w/2,G.top+G.bh+18,Math.min(15,k.w*.4),0,7);x.fill();x.fillStyle=c;x.font=`${Math.min(20,k.w*.5)}px Jua, sans-serif`;x.fillText(tg.f,k.x+k.w/2,G.top+G.bh+25)}
-    }else{
-      const tg=target.get(n);
-      if(tg&&tg.f){x.fillStyle='#fff';x.font=`${Math.min(16,k.w*.6)}px Jua, sans-serif`;x.textAlign='center';x.fillText(tg.f,k.x+k.w/2,G.top+G.bh-10)}
+    }
+    const tg=target.get(n);
+    if(V.fingers&&tg&&tg.f){
+      const r=Math.min(18,k.w*(k.b?.46:.4)),cy=k.b?G.top+G.bh-r-6:G.top+G.bh+Math.max(r+4,(G.kbH-G.bh)*.38);
+      x.fillStyle='#fff';x.beginPath();x.arc(k.x+k.w/2,cy,r+2.5,0,7);x.fill();
+      x.fillStyle=tg.h==='R'?'#2c56e0':'#e0701b';x.beginPath();x.arc(k.x+k.w/2,cy,r,0,7);x.fill();
+      x.fillStyle='#fff';x.font=`${r*1.25}px Jua, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(tg.f,k.x+k.w/2,cy+1);x.textBaseline='alphabetic';
     }
   };
   for(const [n,k] of G.pos)if(!k.b)drawKey(n,k);
@@ -731,23 +888,23 @@ function drawStaff(){
   x.setTransform(dpr,0,0,dpr,0,0);
   const cs=getComputedStyle(document.body),ink=cs.color,bg=getComputedStyle(staffC).backgroundColor;
   x.fillStyle=bg;x.fillRect(0,0,W,H);
-  const gp=Math.max(7,Math.min(10,H/19)),tT=H*.5-gp*6.5,bT=H*.5+gp*2.5;
+  const gp=Math.max(7,Math.min(16,H/19)),tT=H*.5-gp*6.5,bT=H*.5+gp*2.5;
   const yT=s=>tT+(38-s)*gp/2,yB=s=>bT+(26-s)*gp/2;
-  const PH=Math.min(150,W*.22),pxs=Math.max(44,Math.min(70,W/14)),now=P.now,L=P.L;
+  const PH=Math.min(150,W*.22),pxs=Math.max(44,Math.min(gp*7,W/9)),CW=Math.max(62,gp*6.4),now=P.now,L=P.L;
   x.strokeStyle=ink;x.globalAlpha=.75;x.lineWidth=1;
   for(let i=0;i<5;i++){for(const t of [tT,bT]){x.beginPath();x.moveTo(8,t+i*gp);x.lineTo(W-8,t+i*gp);x.stroke()}}
   x.globalAlpha=1;
   // 마디선
   for(let b=Math.ceil(now-PH/pxs);b<=now+(W-PH)/pxs;b++){
     if(b<=0||((b-L.pk)%L.bar+L.bar)%L.bar!==0||b>P.end)continue;
-    const X=PH+(b-now)*pxs-pxs*.3;if(X<70)continue;
+    const X=PH+(b-now)*pxs-pxs*.3;if(X<CW+8)continue;
     x.globalAlpha=.6;x.fillStyle=ink;x.fillRect(X,tT,1.2,bT+4*gp-tT);x.globalAlpha=1;
   }
   // 현재 위치
   x.fillStyle='rgba(255,200,26,.35)';x.fillRect(PH-gp*1.3,tT-gp*2.5,gp*2.6,bT+4*gp-tT+gp*5);
   const g=P.mode==='wait'?P.groups[P.wi]:null;
   for(const n of P.notes){
-    const X=PH+(n.t-now)*pxs;if(X<64||X>W+20)continue;
+    const X=PH+(n.t-now)*pxs;if(X<CW+2||X>W+20)continue;
     const tr=n.h==='R',y=tr?yT(n.s):yB(n.s);
     let col=ink;
     if(n.ok)col='rgba(127,135,160,.55)';else if(n.miss)col='#e5484d';
@@ -765,19 +922,20 @@ function drawStaff(){
       if(n.d<=.75){x.beginPath();const ey=up?y-gp*3.3:y+gp*3.3;x.moveTo(sx,ey);x.quadraticCurveTo(sx+gp*1.1,ey+(up?gp*1.2:-gp*1.2),sx+gp*.8,ey+(up?gp*2.2:-gp*2.2));x.stroke()}}
     if([1.5,3,.75].includes(n.d)){x.beginPath();x.arc(X+gp*1.1,y-(n.s%2?0:gp/2),1.8,0,7);x.fill()}
     if(n.acc){x.font=`${gp*1.6}px "Noto Music",sans-serif`;x.textAlign='center';x.fillText(n.acc>0?'♯':'♭',X-gp*1.6,y+gp*.55)}
-    const t=nm(n.n);
+    if(V.fingers&&n.f&&(n.req||P.mode==='listen')){const fy=tr?(up?y+gp*1.8:y-gp*1.5):(up?y+gp*1.9:y+gp*4.6);x.save();x.globalAlpha=Math.min(x.globalAlpha,1);x.font=`${Math.max(11,gp*1.15)}px Jua,sans-serif`;x.textAlign='center';x.fillStyle=n.h==='R'?'#2c56e0':'#e0701b';x.fillText(n.f,X,fy+gp*.4);x.restore()}
+    const t=V.staffNames?nm(n.n):'';
     if(t&&(n.req||P.mode==='listen')){x.font=`${Math.max(11,gp*1.2)}px Jua,sans-serif`;x.textAlign='center';x.globalAlpha*=.85;x.fillText(t,X,tr?tT-gp*1.6-(n.s>=40?(n.s-38)*gp/2:0):bT+gp*6+(n.s<=16?(18-n.s)*gp/2:0))}
     x.globalAlpha=1;
   }
   // 음자리표 영역
-  x.fillStyle=bg;x.fillRect(0,0,62,H);
-  x.strokeStyle=ink;x.globalAlpha=.75;for(let i=0;i<5;i++)for(const t of [tT,bT]){x.beginPath();x.moveTo(8,t+i*gp);x.lineTo(62,t+i*gp);x.stroke()}
+  x.fillStyle=bg;x.fillRect(0,0,CW,H);
+  x.strokeStyle=ink;x.globalAlpha=.75;for(let i=0;i<5;i++)for(const t of [tT,bT]){x.beginPath();x.moveTo(8,t+i*gp);x.lineTo(CW,t+i*gp);x.stroke()}
   x.globalAlpha=1;x.fillStyle=ink;x.fillRect(8,tT,1.5,bT+4*gp-tT);
   x.textAlign='left';x.font=`${gp*6.4}px "Noto Music",serif`;x.fillText('\u{1D11E}',14,tT+gp*4.4);
   x.font=`${gp*3.4}px "Noto Music",serif`;x.fillText('\u{1D122}',14,bT+gp*2.6);
   // 박자표
   x.font=`${gp*2.1}px Jua,sans-serif`;x.textAlign='center';
-  for(const t of [tT,bT]){x.fillText(L.bar,52,t+gp*1.75);x.fillText(L.bar===3&&L.id==='d4'?8:4,52,t+gp*3.75)}
+  const [tn,td]=(L.ts||(L.bar===3&&L.id==='d4'?'3/8':L.bar+'/4')).split('/');for(const t of [tT,bT]){x.fillText(tn,CW-10,t+gp*1.75);x.fillText(td,CW-10,t+gp*3.75)}
 }
 
 function showFree(n){$('#freeNote').innerHTML=`${esc(KO[n%12])}<small>${esc(EN[n%12])}${Math.floor(n/12)-1}${n===60?' · 가운데 도':''}</small>`}
