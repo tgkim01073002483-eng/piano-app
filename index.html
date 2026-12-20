@@ -193,7 +193,17 @@ select.ib{appearance:none;padding-inline-end:12px}
         <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="unlockAll" style="width:22px;height:22px"> 모든 레슨 열기 (보호자용)</label></p>
       </div>
     </section>
-    <footer>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.</footer>
+    <footer>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
+      <details style="margin-top:12px"><summary>악보 출처와 라이선스</summary>
+        <p>5단계 전체 버전 곡과 그린슬리브스(반주 포함), 첫 번째 노엘은 <a href="https://www.mutopiaproject.org">Mutopia Project</a>의 공개 악보를 앱 형식으로 바꾼 거예요. 곡 자체는 모두 저작권이 끝났고, 악보 입력본의 라이선스는 다음과 같아요.</p>
+        <ul>
+          <li>CC0 (퍼블릭 도메인): 브람스 자장가, 페촐트 미뉴에트 G장조·G단조, 바흐 뮈제트, 차이콥스키 옛 프랑스 노래·나무 병정의 행진, 부르크뮐러 순진함·아라베스크, 클레멘티 소나티네, 바흐 프렐류드, 베토벤 엘리제를 위하여, 모차르트 터키 행진곡, 그린슬리브스, 첫 번째 노엘</li>
+          <li>CC BY-SA 4.0: 슈만 멜로디·병정 행진곡·즐거운 농부, 모차르트 소나타 K.545 (Mutopia Project 기여자 입력본, 변경: 앱용 음표 데이터로 변환)</li>
+          <li>CC BY 4.0: 파헬벨 캐논 멜로디 (Mutopia Project 기여자 입력본, 변경: 앱용으로 변환하고 기본 베이스 추가)</li>
+        </ul>
+        <p>나머지 동요와 쉬운 편곡은 전래곡·저작권 만료곡의 멜로디를 직접 옮겨 적은 거예요.</p>
+      </details>
+    </footer>
   </div>
 </div>
 
@@ -369,15 +379,51 @@ const NEW=[
    goal:'빠른 16분음표를 고르게 쳐요. 6개월 이상 배운 친구의 도전 곡!',tip:'빠르기 50%로 시작해서 별 3개를 받으면 조금씩 올려요.'}]
 ];
 for(const [after,lv,o] of NEW){const ls=LV[lv].ls;ls.splice(ls.findIndex(x=>x.id===after)+1,0,o)}
+/* ---------- 5단계: 전체 버전 (Mutopia Project 공개 악보에서 변환) ---------- */
+const MUT='Mutopia Project';
+LV.push({name:'5단계 · 명곡 완주 (전체 버전)',age:'6개월 이상 · 도전',desc:'처음부터 끝까지 원곡 그대로 치는 곡들이에요. Mutopia Project의 공개 악보를 그대로 옮겨서 음이 정확해요. 쉬운 곡부터 순서대로 놓았어요.',
+ ls:[
+ {id:'e1',src:'e1',t:'자장가 (전체)',by:'J. 브람스',c:'클래식',bpm:80,bar:3,pk:1,goal:'오른손 멜로디와 왼손 반주가 함께 나오는 완성 버전이에요.',tip:'왼손 반주는 작게, 오른손 멜로디는 노래하듯 크게 쳐요.',cr:'CC0'},
+ {id:'e8',src:'e8',t:'옛 프랑스 노래',by:'P. I. 차이콥스키 · 어린이 앨범 16번',c:'클래식',bpm:66,bar:2,pk:.5,flat:1,goal:'단조의 아름다운 노래예요.',tip:'시♭이 계속 나와요(검은 건반).',cr:'CC0'},
+ {id:'e2',src:'e2',t:'미뉴에트 G장조 (전체)',by:'C. 페촐트 · 안나 막달레나 노트',c:'클래식',bpm:100,bar:3,goal:'앞에서 배운 미뉴에트의 원곡 전체예요. 왼손도 원곡 그대로!',tip:'앞 16마디와 뒤 16마디로 나뉘어요. 반씩 연습해요.',cr:'CC0'},
+ {id:'e3',src:'e3',t:'미뉴에트 G단조',by:'C. 페촐트 · 안나 막달레나 노트',c:'클래식',bpm:100,bar:3,flat:1,goal:'G장조 미뉴에트의 짝꿍, 단조 미뉴에트예요.',tip:'시♭과 미♭이 나와요.',cr:'CC0'},
+ {id:'e4',src:'e4',t:'뮈제트 D장조',by:'J. S. 바흐 · 안나 막달레나 노트',c:'클래식',bpm:100,bar:2,goal:'왼손이 옥타브로 통통 튀는 신나는 곡이에요.',tip:'왼손 옥타브(레-레)는 엄지와 새끼손가락으로 쳐요.',cr:'CC0'},
+ {id:'e5',src:'e5',t:'멜로디',by:'R. 슈만 · 어린이를 위한 앨범 1번',c:'클래식',bpm:72,bar:4,goal:'오른손이 노래하고 왼손이 조용히 받쳐 줘요.',tip:'오른손 멜로디를 레가토(끊김 없이)로 이어 쳐요.',cr:'CC BY-SA 4.0'},
+ {id:'e6',src:'e6',t:'병정 행진곡',by:'R. 슈만 · 어린이를 위한 앨범 2번',c:'클래식',bpm:108,bar:2,goal:'씩씩하게 행진하듯 화음을 쳐요.',tip:'점음표 리듬을 또박또박!',cr:'CC BY-SA 4.0'},
+ {id:'e10',src:'e10',t:'순진함',by:'F. 부르크뮐러 · 25 연습곡 1번',c:'연습곡',bpm:112,bar:4,goal:'부르크뮐러 연습곡의 첫 곡이에요.',tip:'오른손 음계를 고르게 쳐요.',cr:'CC0'},
+ {id:'e7',src:'e7',t:'즐거운 농부',by:'R. 슈만 · 어린이를 위한 앨범 10번',c:'클래식',bpm:100,bar:4,pk:.5,flat:1,goal:'왼손이 멜로디를 부르는 곡이에요!',tip:'처음엔 왼손 멜로디만 따로 연습해요.',cr:'CC BY-SA 4.0'},
+ {id:'e9',src:'e9',t:'나무 병정의 행진',by:'P. I. 차이콥스키 · 어린이 앨범 5번',c:'클래식',bpm:112,bar:2,goal:'장난감 병정이 걸어가는 모습을 그린 곡이에요.',tip:'짧게 끊어 치는 스타카토를 살려요.',cr:'CC0'},
+ {id:'e11',src:'e11',t:'아라베스크',by:'F. 부르크뮐러 · 25 연습곡 2번',c:'연습곡',bpm:120,bar:2,zoom:1.4,goal:'빠른 16분음표 연습곡이에요.',tip:'빠르기 50%로 시작해서 조금씩 올려요.',cr:'CC0'},
+ {id:'e17',src:'e17',t:'캐논 (전체)',by:'J. 파헬벨 · 멜로디와 기본 베이스',c:'클래식',bpm:60,bar:4,goal:'멜로디가 점점 화려해지는 변주를 끝까지 쳐요.',tip:'왼손 베이스 8음(레-라-시-파#-솔-레-솔-라)이 계속 반복돼요.',cr:'CC BY 4.0'},
+ {id:'e12',src:'e12',t:'소나티네 C장조 1악장',by:'M. 클레멘티 · Op.36 No.1',c:'클래식',bpm:120,bar:4,ts:'2/2',goal:'피아노 학생이라면 꼭 치는 소나티네예요.',tip:'도-미-도-솔 화음 모양을 먼저 익혀요.',cr:'CC0'},
+ {id:'e13',src:'e13',t:'프렐류드 C장조 (전체)',by:'J. S. 바흐 · 평균율 1권',c:'클래식',bpm:60,bar:4,zoom:1.5,goal:'35마디 전체! 화음이 계속 바뀌는 흐름을 느껴요.',tip:'마디마다 화음 모양을 먼저 한꺼번에 눌러 보고 펼쳐 쳐요.',cr:'CC0'},
+ {id:'e14',src:'e14',t:'엘리제를 위하여 (전체)',by:'L. v. 베토벤',c:'클래식',bpm:60,bar:1.5,ts:'3/8',pk:.5,zoom:1.6,goal:'가운데 부분까지 모두 들어 있는 원곡 전체예요.',tip:'곡이 길어요. 하루에 한 부분씩 나눠서 연습해요.',cr:'CC0'},
+ {id:'e15',src:'e15',t:'피아노 소나타 16번 1악장',by:'W. A. 모차르트 · K.545',c:'클래식',bpm:110,bar:4,zoom:1.5,goal:'모차르트의 “쉬운 소나타”. 빠른 음계가 많아요.',tip:'왼손 알베르티 베이스(도-솔-미-솔)를 먼저 익혀요.',cr:'CC BY-SA 4.0'},
+ {id:'e16',src:'e16',t:'터키 행진곡 (전체)',by:'W. A. 모차르트 · K.331 3악장',c:'클래식',bpm:110,bar:2,zoom:1.6,goal:'최종 도전 곡! 원곡 전체예요.',tip:'구간마다 빠르기 50%로 충분히 연습한 다음 올려요.',cr:'CC0'}
+ ]});
 // 자유곡 라이브러리에만 있는 곡
 const FREE=[
+ {id:'g1',t:'오리 가족',by:'독일 민요 (Alle meine Entchen)',c:'동요',bpm:88,bar:4,fr:'C4',rh:'C4/1 D E F | G/2 G | A/1 A A A | G/4 | A/1 A A A | G/4 | F/1 F F F | E/2 E | D/1 D D D | C/4',
+  goal:'도레미파솔 계단을 오르고 내려와요.',tip:'라는 새끼손가락을 살짝 뻗어 쳐요.'},
+ {id:'g2',t:'달빛 아래서',by:'프랑스 민요 (Au clair de la lune)',c:'동요',bpm:84,bar:4,fr:'C4',rh:'C4/1 C C D | E/2 D | C/1 E D D | C/4 | C/1 C C D | E/2 D | C/1 E D D | C/4 | D/1 D D D | A3/2 A | D4/1 C B3 A | G/4 | C4/1 C C D | E/2 D | C/1 E D D | C/4',
+  lh:'C3/4 | C/2 G/2 | C/2 G/2 | C/4 | C/4 | C/2 G/2 | C/2 G/2 | C/4 | G2/4 | D3/4 | D/4 | G2/4 | C3/4 | C/2 G/2 | C/2 G/2 | C/4',goal:'가운데 부분에서 손이 아래로 내려가요.',tip:'라-솔(A3, G3)은 엄지 아래로 손을 옮겨 쳐요.'},
+ {id:'g3',t:'마이 보니',by:'스코틀랜드 민요',c:'동요',bpm:96,bar:3,pk:1,rh:'G3/1 | E4/1.5 D/.5 C/1 | D/1 C A3 | G3/1 E/2 | R/2 G/1 | E4/1.5 D/.5 C/1 | C/1 B3 C4 | D/3 | R/2 G3/1 | E4/1.5 D/.5 C/1 | D/1 C A3 | G3/1 E/2 | R/2 G/1 | A/1 D4 C | B3/1 A B | C4/3',
+  goal:'3박자의 넓은 노래예요. 손이 크게 움직여요.',tip:'쉼표에서 다음 음 자리로 손을 미리 옮겨요.'},
+ {id:'g4',t:'클레멘타인',by:'미국 민요 (1884)',c:'동요',bpm:92,bar:3,pk:1,rh:'C4/.5 C | C/1 G3 E4/.5 E | E/1 C C/.5 E | G/1.5 G/.5 F/.5 E | D/2 D/.5 E | F/1 F E/.5 D | E/1 C C/.5 E | D/1.5 G3/.5 B/.5 D4 | C/3',
+  lh:'R/1 | C3/3 | C/3 | C/3 | G/3 | G/3 | C/3 | G/3 | C/3',goal:'“오 마이 달링” 잘 알려진 3박자 노래예요.',tip:'못갖춘마디 “도도”로 시작해요.'},
+ {id:'g5',t:'징글벨 (전체)',by:'J. 피어폰트 (1857)',c:'크리스마스',bpm:112,bar:4,rh:'G4/1 E5 D C | G4/3 G/.5 G/.5 | G/1 E5 D C | A4/4 | A/1 F5 E D | B4/4 | G5/1 G F D | E/4 | G4/1 E5 D C | G4/3 G/1 | G/1 E5 D C | A4/3 A/1 | A/1 F5 E D | G5 G G G | A G F D | C/4 | E5/1 E E/2 | E/1 E E/2 | E/1 G C/1.5 D/.5 | E/4 | F/1 F F/1.5 F/.5 | F/1 E E E/.5 E/.5 | E/1 D D E | D/2 G/2 | E/1 E E/2 | E/1 E E/2 | E/1 G C/1.5 D/.5 | E/4 | F/1 F F F | F E E E/.5 E/.5 | G/1 G F D | C/4',
+  lh:'C3/4 | C/4 | C/4 | F/4 | F/4 | G/4 | G/4 | C/4 | C/4 | C/4 | C/4 | F/4 | F/4 | G/4 | G/4 | C/4 | C/4 | C/4 | C/4 | C/4 | F/4 | C/4 | G/4 | G/4 | C/4 | C/4 | C/4 | C/4 | F/4 | C/4 | G/4 | C/4',goal:'1절(달리는 썰매)과 후렴까지 전부예요.',tip:'후렴 “징글벨 징글벨”은 같은 음 미를 세 번씩 쳐요.'},
+ {id:'g6',t:'환희의 송가 (전체)',by:'L. v. 베토벤',c:'클래식',bpm:96,bar:4,fr:'C4',fl:'C3',rh:'E4/1 E F G | G F E D | C C D E | E/1.5 D/.5 D/2 | E/1 E F G | G F E D | C C D E | D/1.5 C/.5 C/2 | D/1 D E C | D E/.5 F/.5 E/1 C | D E/.5 F/.5 E/1 D | C D G3/2 | E4/1 E F G | G F E D | C C D E | D/1.5 C/.5 C/2',
+  lh:'C3/4 | G/4 | C/4 | G/4 | C/4 | G/4 | C/4 | G/2 C/2 | G/4 | G/2 C/2 | G/4 | C/2 G/2 | C/4 | G/4 | C/4 | G/2 C/2',goal:'가운데 부분까지 들어간 환희의 송가 전체예요.',tip:'가운데 “레레미도 레미파미도”에서 박자가 빨라져요.'},
+ {id:'k1',src:'k1',t:'그린슬리브스 (반주 포함)',by:'영국 전래곡',c:'클래식',bpm:132,bar:3,pk:1,goal:'원곡 그대로의 그린슬리브스 전체예요.',tip:'왼손 반주는 가끔만 나와요. 오른손 멜로디에 집중해요.',cr:'CC0'},
+ {id:'k2',src:'k2',t:'첫 번째 노엘',by:'영국 캐럴',c:'크리스마스',bpm:100,bar:3,goal:'양손 4성부로 된 캐럴이에요.',tip:'오른손은 두 음씩 함께 나오는 곳이 많아요.',cr:'CC0'},
  {id:'f1',ts:'6/8',t:'고요한 밤 거룩한 밤',by:'F. 그루버 (1818)',c:'크리스마스',bpm:72,bar:3,rh:'G4/1.5 A/.5 G/1 E/3 | G/1.5 A/.5 G/1 E/3 | D5/2 D/1 B4/3 | C5/2 C/1 G4/3 | A/2 A/1 C5/1.5 B4/.5 A/1 | G/1.5 A/.5 G/1 E/3 | A/2 A/1 C5/1.5 B4/.5 A/1 | G/1.5 A/.5 G/1 E/3 | D5/2 D/1 F/1.5 D/.5 B4/1 | C5/3 E/3 | C/1.5 G4/.5 E/1 G/1.5 F/.5 D/1 | C/6',
   lh:'C3/6 | C/6 | G/6 | C/6 | F/6 | C/6 | F/6 | C/6 | G/6 | C/6 | C/3 G/3 | C/6',goal:'조용하고 부드럽게 노래하듯 쳐요.',tip:'흔들리는 3박자(6/8) 느낌이에요.'},
  {id:'f2',t:'우리 모두 메리 크리스마스',by:'영국 전래 캐럴',c:'크리스마스',bpm:104,bar:3,pk:1,rh:'G4/1 | C5/1 C/.5 D C B4 | A/1 A A | D5/1 D/.5 E D C | B4/1 G G | E5/1 E/.5 F E D | C5/1 A4 G/.5 G | A/1 D5 B4 | C5/3',
   lh:'R/1 | C3/3 | F/3 | D/3 | G/3 | E/3 | F/3 | G/3 | C/3',goal:'신나는 3박자 캐럴이에요.',tip:'빠른 두 음(8분음표)은 “도-레”가 아니라 “도레” 하고 붙여서 쳐요.'},
  {id:'f3',t:'기쁘다 구주 오셨네',by:'G. F. 헨델 (편곡 L. 메이슨)',c:'크리스마스',bpm:88,bar:4,rh:'C5/2 B4/1.5 A/.5 | G/3 F/1 | E/2 D/2 | C/3 G/1 | A/3 A/1 | B/3 B/1 | C5/4',lh:'C3/4 | E/4 | F/2 G/2 | C/4 | F/4 | G/4 | C/4',
   goal:'도-시-라-솔-파-미-레-도, 음계를 따라 내려와요.',tip:'오른손 엄지 밑으로 손가락을 넘기며 음계를 이어요.'},
- {id:'f4',t:'홀을 장식하세 (Deck the Halls)',by:'웨일스 전래 캐럴',c:'크리스마스',bpm:100,bar:4,fr:'C4',rh:'G4/1.5 F/.5 E/1 D | C D E C | D/.5 E F D E/1.5 D/.5 | C/1 B3 C4/2 | G/1.5 F/.5 E/1 D | C D E C | D/.5 E F D E/1.5 D/.5 | C/1 B3 C4/2',
+ {id:'f4',t:'홀을 장식하세 (Deck the Halls) 전체',by:'웨일스 전래 캐럴',c:'크리스마스',bpm:100,bar:4,fr:'C4',rh:'G4/1.5 F/.5 E/1 D | C D E C | D/.5 E F D E/1.5 D/.5 | C/1 B3 C4/2 | G/1.5 F/.5 E/1 D | C D E C | D/.5 E F D E/1.5 D/.5 | C/1 B3 C4/2 | D/1.5 E/.5 F/1 D | E/1.5 F/.5 G/1 D | E/.5 F# G/1 A/.5 B C5/1 | B4/1 A G/2 | G/1.5 F/.5 E/1 D | C D E C | A/.5 A A A G/1.5 F/.5 | E/1 D C/2',
   goal:'“팔라라라라 라라라라” 즐겁게 쳐요.',tip:'시(B3)는 엄지 아래로 손을 살짝 옮겨 쳐요.'},
  {id:'f5',t:'석별의 정 (올드 랭 사인)',by:'스코틀랜드 민요',c:'동요',bpm:80,bar:4,pk:1,rh:'G4/1 | C5/1.5 C/.5 C/1 E | D/1.5 C/.5 D/1 E | C/1.5 C/.5 E/1 G | A/3 A/1 | G/1.5 E/.5 E/1 C | D/1.5 C/.5 D/1 E | C/1.5 A4/.5 A/1 G | C5/3',
   lh:'R/1 | C3/4 | G/4 | C/4 | F/4 | C/4 | G/4 | F/4 | C/3',goal:'졸업식·송년회에 부르는 노래예요.',tip:'점음표(길게-짧게) 리듬을 입으로 먼저 불러 봐요.'},
@@ -422,7 +468,7 @@ for(const L of LIB){
   const fp=(pos,o)=>pos?parse(pos,o,'')[0].s:null;
   autoFinger(L.rn,'R',fp(L.fr,4),L);autoFinger(L.ln,'L',fp(L.fl,3),L);
   if(L.fing)for(const n of [...L.rn,...L.ln])n.f=L.fing;
-  L.hands=L.rh&&L.lh?'B':L.rh?'R':'L';
+  L.hands=L.src?'B':L.rh&&L.lh?'B':L.rh?'R':'L';
   L.pk=L.pk||0;
 }
 
@@ -621,7 +667,26 @@ let view='home',P=null;
 const WIN=.38;
 const nm=n=>(V.sys==='en'?EN:KO)[((n%12)+12)%12];
 
+/* 전체 버전 곡은 songs/ID.json 에서 불러와요: [시작박, 길이, MIDI 음, 손(0=오른손 1=왼손)] */
+const SH=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]],FL=[[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+function spell(n,flat){const pc=((n%12)+12)%12,oct=Math.floor(n/12)-1,[li,acc]=(flat?FL:SH)[pc];return {n,s:oct*7+li,acc}}
+async function loadSong(L){
+  if(L.loaded)return;
+  const r=await fetch('songs/'+L.src+'.json');if(!r.ok)throw new Error('곡 파일을 불러오지 못했어요');
+  const j=await r.json();
+  L.rn=[];L.ln=[];
+  for(const [t,d,n,h] of j.n){const o={t,d,h:h?'L':'R',...spell(n,L.flat)};(h?L.ln:L.rn).push(o)}
+  autoFinger(L.rn,'R',null,L);autoFinger(L.ln,'L',null,L);
+  L.hands=L.rn.length&&L.ln.length?'B':L.rn.length?'R':'L';
+  L.loaded=true;
+}
 function openPlay(id){
+  const LL=id==='free'?null:LIB.find(x=>x.id===id);
+  if(LL&&LL.src&&!LL.loaded){
+    const m=$('#modal');m.hidden=false;m.innerHTML='<form><h2 style="font-size:24px">악보를 불러오는 중…</h2></form>';
+    loadSong(LL).then(()=>{m.hidden=true;openPlay(id)}).catch(e=>{m.innerHTML=`<form><h2 style="font-size:22px">${esc(e.message)}</h2><p class="lbl">인터넷 연결을 확인하고 다시 눌러 주세요.</p><button type="button" class="go" id="mOk">확인</button></form>`;$('#mOk').onclick=()=>{m.hidden=true}});
+    return;
+  }
   ac();
   const L=id==='free'?null:LIB.find(x=>x.id===id);
   view='play';$('#home').hidden=true;$('#play').hidden=false;scrollTo(0,0);
@@ -748,7 +813,7 @@ function step(dt){
   if(P.mode==='wait'){const g=P.groups[P.wi];if(g&&nt>g.t)nt=Math.max(P.now,g.t)}
   const b0=Math.floor(P.now+1e-6),b1=Math.floor(nt+1e-6);
   if(b1>b0&&P.mode==='rhythm'){
-    const acc=((b1-L.pk)%L.bar+L.bar)%L.bar===0;
+    const acc=Math.abs(((b1-L.pk)%L.bar+L.bar)%L.bar)<1e-6;
     if(b1<0)click(b1===-L.bar);else if(S.metro!==false&&b1<P.end)click(acc);
   }
   P.now=nt;
@@ -815,17 +880,15 @@ function drawFall(){
   if(!W||!H)return;
   x.setTransform(dpr,0,0,dpr,0,0);
   x.fillStyle='#141a33';x.fillRect(0,0,W,H);
-  const full=!!P.L&&V.layout==='staff',G=keyGeom(W,H,full),now=P.now,look=P.L&&P.L.bar===3?4.5:5,pxb=G.top/look,tnow=performance.now();
+  const full=!!P.L&&V.layout==='staff',G=keyGeom(W,H,full),now=P.now,look=(P.L&&P.L.bar===3?4.5:5)/((P.L&&P.L.zoom)||1),pxb=G.top/look,tnow=performance.now();
   // 건반 세로선 (흰 건반 경계)
   x.fillStyle='rgba(255,255,255,.04)';
   P.whites.forEach((n,i)=>{if(n%12===0)x.fillRect(i*G.ww,0,1,G.top)});
   const L=P.L;
   if(L&&!full){
     // 마디선
-    for(let b=Math.ceil(now);b<=now+look;b++){
-      if(b<0)continue;const y=G.top-(b-now)*pxb,bar=((b-L.pk)%L.bar+L.bar)%L.bar===0;
-      x.fillStyle=bar?'rgba(255,255,255,.18)':'rgba(255,255,255,.06)';x.fillRect(0,y,W,bar?2:1);
-    }
+    for(let b=Math.ceil(now);b<=now+look;b++){if(b<0)continue;x.fillStyle='rgba(255,255,255,.06)';x.fillRect(0,G.top-(b-now)*pxb,W,1)}
+    for(let k=Math.max(0,Math.ceil((now-L.pk)/L.bar));L.pk+k*L.bar<=now+look;k++){const y=G.top-(L.pk+k*L.bar-now)*pxb;x.fillStyle='rgba(255,255,255,.2)';x.fillRect(0,y,W,2)}
     const g=P.mode==='wait'?P.groups[P.wi]:null,pulse=.5+.5*Math.sin(tnow/180);
     for(const n of P.notes){
       if(n.t>now+look||n.t+n.d<now-.2)continue;
@@ -918,14 +981,14 @@ function drawStaff(){
   x.fillStyle=bg;x.fillRect(0,0,W,H);
   const gp=Math.max(7,Math.min(V.layout==='score'?22:16,H/26)),tT=H*.5-gp*8.5,bT=tT+gp*9;
   const yT=s=>tT+(38-s)*gp/2,yB=s=>bT+(26-s)*gp/2;
-  const pxs=Math.max(44,Math.min(gp*7,W/9)),CW=Math.max(62,gp*6.4),PH=Math.max(CW+gp*2.6,Math.min(150,W*.22)),now=P.now,L=P.L;
+  const pxs=Math.max(44,Math.min(gp*7,W/9))*(P.L.zoom||1),CW=Math.max(62,gp*6.4),PH=Math.max(CW+gp*2.6,Math.min(150,W*.22)),now=P.now,L=P.L;
   x.strokeStyle=ink;x.globalAlpha=.75;x.lineWidth=1;
   for(let i=0;i<5;i++){for(const t of [tT,bT]){x.beginPath();x.moveTo(8,t+i*gp);x.lineTo(W-8,t+i*gp);x.stroke()}}
   x.globalAlpha=1;
   // 마디선
-  for(let b=Math.ceil(now-PH/pxs);b<=now+(W-PH)/pxs;b++){
-    if(b<=0||((b-L.pk)%L.bar+L.bar)%L.bar!==0||b>P.end)continue;
-    const X=PH+(b-now)*pxs-pxs*.3;if(X<CW+8)continue;
+  for(let k=Math.max(1,Math.ceil((now-PH/pxs-L.pk)/L.bar));L.pk+k*L.bar<=now+(W-PH)/pxs;k++){
+    const b=L.pk+k*L.bar;if(b<=0||b>P.end)continue;
+    const X=PH+(b-now)*pxs-Math.min(pxs*.3,gp*1.6);if(X<CW+8)continue;
     x.globalAlpha=.6;x.fillStyle=ink;x.fillRect(X,tT,1.2,bT+4*gp-tT);x.globalAlpha=1;
   }
   // 현재 위치
