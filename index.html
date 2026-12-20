@@ -188,6 +188,13 @@ select.ib{appearance:none;padding-inline-end:12px}
 .meter{width:min(360px,70vw);height:16px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin:6px auto 0;position:relative}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,#3daa4c,#ffc81a,#e5484d)}
 .meter b{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.35)}
+.gameui{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;pointer-events:none;z-index:4}
+#gameHud{background:rgba(255,255,255,.12);color:#fff;border-radius:14px;padding:8px 14px;font-family:Jua;font-size:clamp(16px,2.4vw,22px)}
+#gameBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#gameBtns button{pointer-events:auto;border:0;border-radius:14px;min-height:48px;padding:6px 14px;background:var(--sun);color:#18203a;font-family:Jua;font-size:18px}
+.lvpick{display:grid;gap:8px}
+.lvpick button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:start;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 14px;min-height:54px;font-family:Jua;font-size:18px}
+.lvpick button small{font-family:"Gowun Dodum";font-size:13px;color:var(--mute)}
 #recBtn.on{background:var(--red);color:#fff}
 #rampBtn.on{background:#3daa4c;color:#fff}
 .weak{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -331,6 +338,7 @@ select.ib{appearance:none;padding-inline-end:12px}
     <div class="stage" id="stage">
       <canvas id="fallC"></canvas>
       <div class="freenote" id="freeNote" hidden></div>
+      <div class="gameui" id="gameUI" hidden><span id="gameHud"></span><span id="gameBtns"></span></div>
       <div class="octnav" id="octNav" hidden><button id="octDn">◀ 낮은 음</button><span id="octLbl"></span><button id="octUp">높은 음 ▶</button></div>
     </div>
     <div class="ov" id="ov" hidden></div>
@@ -833,7 +841,7 @@ function openPlay(id,opts){
   const L=id==='free'?null:LIB.find(x=>x.id===id);
   view='play';$('#home').hidden=true;$('#play').hidden=false;scrollTo(0,0);
   P={L,mode:'wait',hands:L?L.hands:'B',tempo:+$('#tempo').value,run:false,now:0,ramp:!!S.ramp,quiz:opts&&opts.quiz||null};
-  $('#ptitle').textContent=P.quiz?(P.quiz.type==='dyn'?'셈여림 게임':'음표 퀴즈 · '+QZ[P.quiz.lvl].t):L?(L.lv>=0?`${ALL.indexOf(L)+1}. ${L.t}`:`${L.mine?'내 곡':'자유곡'} · ${L.t}`):'자유 연주 · 연결 확인';
+  $('#ptitle').textContent=P.quiz?(GAMES[P.quiz.type]?GAMES[P.quiz.type].t:P.quiz.type==='dyn'?'동물 소리 셈여림':'음표 퀴즈 · '+QZ[P.quiz.lvl].t):L?(L.lv>=0?`${ALL.indexOf(L)+1}. ${L.t}`:`${L.mine?'내 곡':'자유곡'} · ${L.t}`):'자유 연주 · 연결 확인';
   for(const s of ['#modeSeg','#handSeg','#tempo','#metroBtn'])$(s).hidden=!L;
   if(L){
     $('#handSeg').querySelectorAll('button').forEach(b=>{b.disabled=(b.dataset.h==='R'&&!L.rh)||(b.dataset.h==='L'&&!L.lh)||(b.dataset.h==='B'&&L.hands!=='B')});
@@ -854,7 +862,7 @@ function prepare(){
   const L=P.L;
   P.run=false;P.wrong=0;P.hits=0;P.wi=0;P.ai=0;P.prev=new Set();P.done=false;P.lastBeat=null;
   $('#loopBtn').hidden=$('#backBarBtn').hidden=$('#rampBtn').hidden=!L;loopUI();rampUI();
-  $('#recBtn').hidden=!!L||!!P.quiz;P.errs=0;P.errBars=new Map();P.errNotes=new Map();
+  $('#recBtn').hidden=!!L||!!P.quiz;$('#gameUI').hidden=true;P.errs=0;P.errBars=new Map();P.errNotes=new Map();
   if(!L){P.notes=[];setRange(48,84);$('#freeNote').hidden=false;$('#freeNote').innerHTML='<small>건반을 눌러 보세요</small>';$('#hud').hidden=true;if(P.quiz)quizShow();return}
   $('#freeNote').hidden=true;
   P.notes=[...L.rn,...L.ln].map(n=>({...n})).sort((a,b)=>a.t-b.t||a.n-b.n);
@@ -937,7 +945,7 @@ $('#pauseBtn').onclick=togglePause;
 function showStart(){
   const L=P.L,ov=$('#ov');
   $('#pauseBtn').hidden=true;
-  if(!L){ov.hidden=true;return}
+  if(!L){if(!(P.quiz&&GAMES[P.quiz.type]))ov.hidden=true;return}
   const mt={wait:'맞는 건반을 칠 때까지 기다려 줘요.',rhythm:'음악이 멈추지 않아요. 음표가 빛나는 선에 닿을 때 쳐요.',listen:'먼저 들어 보면서 손가락 번호를 봐요.'}[P.mode];
   ov.hidden=false;
   ov.innerHTML=`<div class="box">
@@ -1111,6 +1119,7 @@ function drawFall(){
     const gr=x.createLinearGradient(0,G.top-14,0,G.top);gr.addColorStop(0,'rgba(255,200,26,0)');gr.addColorStop(1,'rgba(255,200,26,.55)');
     x.fillStyle=gr;x.fillRect(0,G.top-14,W,14);
   }
+  if(P.quiz&&GAMES[P.quiz.type]&&P.quiz.ph&&P.quiz.ph!=='menu')GAMES[P.quiz.type].draw(x,G,W);
   // 칠 건반
   const target=new Map();
   if(L&&V.hint&&P.mode==='wait'){const g=P.groups[P.wi];if(g&&now>=g.t-.6)for(const n of g.notes)if(!n.ok)target.set(n.n,n)}
@@ -1498,10 +1507,12 @@ const QZ=[
 const QN=10;
 function renderGames(p){
   const q=(p&&p.quiz)||{};
-  $('#gameG').innerHTML=QZ.map((z,i)=>`<button class="ls" data-game="q${i}"><span class="no" style="background:#2e86de">${i+1}</span><h3>음표 퀴즈 · ${esc(z.t)}</h3><span class="by"><span>${esc(z.d)}${q[i]!=null?` · 최고 ${q[i]}/${QN}`:''}</span>${stars(q[i]==null?0:q[i]>=10?3:q[i]>=8?2:q[i]>=5?1:0)}</span></button>`).join('')+
-   `<button class="ls" data-game="dyn"><span class="no" style="background:#e5484d">f p</span><h3>셈여림 게임</h3><span class="by"><span>세게·보통·여리게 맞히기 (피아노 연결 필요)${p&&p.dyn!=null?` · 최고 ${p.dyn}/8`:''}</span></span></button>`;
+  const gb=(p&&p.games)||{},bst=k=>Math.max(-1,...Object.keys(gb).filter(x=>x.startsWith(k)).map(x=>gb[x]));
+  $('#gameG').innerHTML=Object.entries(GAMES).map(([k,g])=>`<button class="ls" data-game="${k}"><span class="no" style="background:${g.c}">${g.i}</span><h3>${esc(g.t)}</h3><span class="by"><span>${esc(g.d)}${bst(k)>=0?` · 최고 ${bst(k)}${g.u}`:''}</span></span></button>`).join('')+QZ.map((z,i)=>`<button class="ls" data-game="q${i}"><span class="no" style="background:#2e86de">${i+1}</span><h3>음표 퀴즈 · ${esc(z.t)}</h3><span class="by"><span>${esc(z.d)}${q[i]!=null?` · 최고 ${q[i]}/${QN}`:''}</span>${stars(q[i]==null?0:q[i]>=10?3:q[i]>=8?2:q[i]>=5?1:0)}</span></button>`).join('')+
+   `<button class="ls" data-game="dyn"><span class="no" style="background:#e5484d">🦁</span><h3>🦁 동물 소리 셈여림</h3><span class="by"><span>사자는 세게, 생쥐는 여리게 (피아노 연결 필요)${p&&p.dyn!=null?` · 최고 ${p.dyn}/8`:''}</span></span></button>`;
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-game]');if(!g)return;const v=g.dataset.game;
+  if(GAMES[v]){openPlay('free',{quiz:{type:v,ph:'menu'}});return}
   openPlay('free',{quiz:v==='dyn'?{type:'dyn',i:0,score:0,tries:0}:{type:'note',lvl:+v.slice(1),i:0,score:0,tries:0}});});
 function quizNext(){
   const z=P.quiz;z.tries=0;z.lock=false;
@@ -1524,18 +1535,19 @@ function staffSvg(n,clef,flat){
   return h+'</svg>';
 }
 function quizShow(){
-  const z=P.quiz;if(z.want==null&&!z.over){quizNext();return}
+  const z=P.quiz;if(GAMES[z.type]){gameMenu();return}if(z.want==null&&!z.over){quizNext();return}
   const fn=$('#freeNote');fn.hidden=false;
   const head=`<div class="cnt">${Math.min(z.i+1,z.type==='dyn'?8:QN)} / ${z.type==='dyn'?8:QN} 문제 · 맞힘 ${z.score}</div>`;
   if(z.type==='dyn'){
     const lab={p:'여리게',mf:'보통으로',f:'세게'}[z.want];
-    fn.innerHTML=`<div class="quiz">${head}<div class="card"><div class="dyn">${z.want}</div><div class="jua" style="font-size:24px;padding-bottom:8px">${lab}</div></div><div class="msg">${esc(z.msg)}</div>${z.vel!=null?`<div class="meter"><b style="left:42%;width:28%"></b><i style="width:${Math.round(z.vel*100)}%"></i></div><small>세기 ${Math.round(z.vel*127)} · ${dynName(z.vel)}</small>`:''}${midiState!=='on'?'<small>화면 건반은 세기를 알 수 없어요. 피아노를 연결해 주세요.</small>':''}</div>`;
+    const AN={p:'🐭',mf:'🐶',f:'🦁'},AT={p:'생쥐처럼 살금살금',mf:'강아지처럼 보통으로',f:'사자처럼 어흥!'};
+    fn.innerHTML=`<div class="quiz">${head}<div class="card" style="display:flex;gap:18px;align-items:center;padding:10px 22px"><div style="font-size:clamp(60px,10vw,96px);line-height:1">${AN[z.want]}</div><div><div class="dyn" style="font-size:clamp(40px,7vw,64px)">${z.want}</div><div class="jua" style="font-size:22px">${AT[z.want]}</div></div>${z.vel!=null?`<div style="font-size:${Math.round(28+z.vel*90)}px;line-height:1;transition:font-size .2s">${AN[z.vel<.42?'p':z.vel<.7?'mf':'f']}</div>`:''}</div><div class="msg">${esc(z.msg)}</div>${z.vel!=null?`<div class="meter"><b style="left:42%;width:28%"></b><i style="width:${Math.round(z.vel*100)}%"></i></div><small>세기 ${Math.round(z.vel*127)} · ${dynName(z.vel)}</small>`:''}${midiState!=='on'?'<small>화면 건반은 세기를 알 수 없어요. 피아노를 연결해 주세요.</small>':''}</div>`;
   }else{
     fn.innerHTML=`<div class="quiz">${head}<div class="card">${staffSvg(z.want,z.clef,z.flat)}</div><div class="msg">${esc(z.msg)}</div></div>`;
   }
 }
 function quizKey(n,vel,src){
-  const z=P.quiz;if(z.lock||z.over)return;
+  const z=P.quiz;if(GAMES[z.type]){if(z.ph&&z.ph!=='menu'&&z.ph!=='over')GAMES[z.type].key(z,n,vel,src);return}if(z.lock||z.over)return;
   if(z.type==='dyn'){
     if(src!=='midi'){z.msg='피아노를 연결해야 세기를 알 수 있어요';quizShow();return}
     z.vel=vel;const got=vel<.42?'p':vel<.7?'mf':'f';
@@ -1563,6 +1575,100 @@ function quizAdvance(){
   $('#qAgain').onclick=()=>{ov.hidden=true;Object.assign(z,{i:0,score:0,over:false,want:null});quizShow()};
 }
 
+/* ---------- 피아노 게임: 풍선 · 개구리 · 소리 맞히기 ---------- */
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function popAt(x0,y0,col,cnt=30){for(let i=0;i<cnt;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*260;PARTS.push({x:x0,y:y0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-60,life:0,max:.4+Math.random()*.6,col:Math.random()<.3?'#ffffff':col,r:1.5+Math.random()*2.5,st:Math.random()<.3})}}
+function gHud(){const z=P.quiz,g=GAMES[z.type];$('#gameHud').innerHTML=g.hud(z)}
+const hearts=n=>'❤️'.repeat(Math.max(0,n))+'🤍'.repeat(Math.max(0,3-n));
+function miniStaff(x,cx,cy,n){
+  const gp=9,w=84,h=64,sp=spell(n),base=30,top=cy-h/2+12,bot=top+4*gp,y=s=>bot-(s-base)*gp/2;
+  x.fillStyle='#fffdf7';rr(x,cx-w/2,cy-h/2,w,h+Math.max(0,(base-2-sp.s))*4.5,10);x.fill();
+  x.strokeStyle='#18203a';x.lineWidth=1;for(let i=0;i<5;i++){x.beginPath();x.moveTo(cx-w/2+5,top+i*gp);x.lineTo(cx+w/2-5,top+i*gp);x.stroke()}
+  for(let ls=base-2;ls>=sp.s;ls-=2){x.beginPath();x.moveTo(cx-13,y(ls));x.lineTo(cx+13,y(ls));x.stroke()}
+  for(let ls=base+10;ls<=sp.s;ls+=2){x.beginPath();x.moveTo(cx-13,y(ls));x.lineTo(cx+13,y(ls));x.stroke()}
+  x.fillStyle='#18203a';x.save();x.translate(cx,y(sp.s));x.rotate(-.35);x.beginPath();x.ellipse(0,0,gp*.7,gp*.5,0,0,7);x.fill();x.restore();
+  if(sp.acc){x.font='16px "Noto Music",serif';x.textAlign='center';x.fillText(sp.acc>0?'♯':'♭',cx-18,y(sp.s)+5)}
+}
+const GAMES={
+  balloon:{t:'풍선 터뜨리기',i:'🎈',c:'#f27f1b',u:'개',d:'올라오는 풍선의 건반을 쳐서 터뜨려요',
+    lv:[{t:'도~솔 · 이름 보기',ns:rngN(60,67,1),name:1},{t:'도~높은 도 · 이름 보기',ns:rngN(60,72,1),name:1},{t:'음표만 보고 · 도~높은 도',ns:rngN(60,72,1),name:0},{t:'음표만 보고 · 넓게 (라~높은 솔)',ns:rngN(57,79,1),name:0}],
+    start(z){Object.assign(z,{bs:[],score:0,lives:3,t:0,next:.5})},
+    hud:z=>`🎈 ${z.score}개 &nbsp; ${hearts(z.lives)}`,
+    draw(x,G,W){const z=P.quiz,now=performance.now(),dt=Math.min(.05,z.lt?(now-z.lt)/1000:0);z.lt=now;
+      if(z.ph!=='play')return;const lv=this.lv[z.lvl];z.t+=dt;
+      if(z.t>=z.next){const n=rnd(lv.ns.filter(m=>!z.bs.some(b=>b.n===m)))||rnd(lv.ns),k=G.pos.get(n);
+        const bx=lv.name&&k?k.x+k.w/2:40+Math.random()*(W-80);z.bs.push({n,x:bx,y:G.top+40,wob:Math.random()*6,c:rnd(['#e5484d','#f27f1b','#3daa4c','#2e86de','#7350e0','#c94fbf'])});z.next=z.t+Math.max(1.05,2.6-z.score*.06)}
+      const v=G.top/Math.max(3.2,7.5-z.score*.12);
+      for(let i=z.bs.length-1;i>=0;i--){const b=z.bs[i];b.y-=v*dt;const bx=b.x+Math.sin(z.t*2+b.wob)*6,r=Math.max(26,Math.min(44,G.top*.09)),col=lv.name?COL[b.n%12]:b.c;
+        if(b.y<-r){z.bs.splice(i,1);z.lives--;gHud();if(z.lives<=0){gameOver(z.score);return}continue}
+        x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1.2;x.beginPath();x.moveTo(bx,b.y+r);x.quadraticCurveTo(bx-8,b.y+r+20,bx,b.y+r+(lv.name?40:16));x.stroke();
+        const gr=x.createRadialGradient(bx-r*.35,b.y-r*.4,r*.1,bx,b.y,r*1.1);gr.addColorStop(0,'#ffffff');gr.addColorStop(.25,col);gr.addColorStop(1,shade(col,.85));
+        x.fillStyle=gr;x.beginPath();x.ellipse(bx,b.y,r*.88,r,0,0,7);x.fill();x.beginPath();x.moveTo(bx-5,b.y+r);x.lineTo(bx+5,b.y+r);x.lineTo(bx,b.y+r-6);x.fill();
+        if(lv.name){x.fillStyle='#fff';x.font=`${Math.round(r*.8)}px Jua,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(nm(b.n),bx,b.y+2);x.textBaseline='alphabetic'}
+        else miniStaff(x,bx,b.y+r+46,b.n);
+        b.dx=bx;b.r=r}},
+    key(z,n){if(z.ph!=='play')return;let best=null;for(const b of z.bs)if(b.n===n&&(!best||b.y<best.y))best=b;
+      if(best){z.bs.splice(z.bs.indexOf(best),1);z.score++;popAt(best.dx||best.x,best.y,best.c,36);gHud()}else flashBad.set(n,performance.now()+300)}},
+  frog:{t:'개구리 징검다리',i:'🐸',c:'#3daa4c',u:'음',d:'개구리 노래를 기억해서 똑같이 쳐요',
+    lv:[{t:'도·레·미',ns:[60,62,64]},{t:'도~솔 다섯 음',ns:rngN(60,67,1)},{t:'도~높은 도',ns:rngN(60,72,1)}],
+    start(z){const ns=this.lv[z.lvl].ns;Object.assign(z,{seq:[rnd(ns),rnd(ns)],lives:3,best:0,pos:0,score:0});this.show(z)},
+    show(z){z.ph='show';z.st=performance.now()+900;z.si=-1;z.pos=0;z.msg='잘 들어 봐요 👂';gHud()},
+    hud:z=>`🐸 ${z.seq.length}음 도전 · 최고 ${z.best} &nbsp; ${hearts(z.lives)}<br><small style="font-size:15px">${z.msg||''}</small>`,
+    draw(x,G,W){const z=P.quiz,now=performance.now();
+      const top=G.top,ry=top*.62;
+      const rv=x.createLinearGradient(0,ry-60,0,ry+60);rv.addColorStop(0,'rgba(46,134,222,.0)');rv.addColorStop(.5,'rgba(46,134,222,.35)');rv.addColorStop(1,'rgba(46,134,222,.0)');x.fillStyle=rv;x.fillRect(0,ry-70,W,140);
+      const N=z.seq.length,gap=Math.min(120,(W-120)/(N+1)),x0=(W-gap*(N+1))/2;
+      if(z.ph==='show'){const i=Math.floor((now-z.st)/700);if(i>=0&&i!==z.si&&i<N){z.si=i;const n=z.seq[i];tone(n,.5,.8);lit.set(n,now+520);burst(n,.5)}
+        if(i>=N&&now-z.st>N*700+200){z.ph='input';z.msg='이제 똑같이 쳐 봐요! 🎹';gHud()}}
+      if(z.ph==='win'&&now>z.wt){const ns=this.lv[z.lvl].ns;z.seq.push(rnd(ns));this.show(z)}
+      if(z.ph==='oops'&&now>z.wt){if(z.lives<=0){gameOver(z.best);return}this.show(z)}
+      for(let i=0;i<=N+1;i++){const px=x0+i*gap;const bank=i===0||i===N+1;
+        const on=z.ph==='show'&&z.si===i-1&&now-z.st-(i-1)*700<600;
+        x.fillStyle=bank?'#6b4f2a':on?COL[z.seq[i-1]%12]:'#3daa4c';x.beginPath();x.ellipse(px,ry,bank?36:30,bank?16:12,0,0,7);x.fill();
+        if(!bank&&i<=z.pos&&z.ph!=='show'){x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.ellipse(px,ry,30,12,0,0,7);x.fill()}}
+      const tgt=z.ph==='show'?Math.max(0,Math.min(N,z.si+1)):z.ph==='win'?N+1:z.pos;
+      z.fx=z.fx==null?x0:z.fx+(x0+tgt*gap-z.fx)*.18;const hop=Math.abs(x0+tgt*gap-z.fx)>3?-Math.sin(Math.min(1,Math.abs(x0+tgt*gap-z.fx)/gap)*Math.PI)*30:0;
+      x.font='44px sans-serif';x.textAlign='center';x.fillText(z.ph==='oops'?'😵':'🐸',z.fx,ry-10+hop);
+      if(z.ph==='win'){x.font='28px Jua,sans-serif';x.fillStyle='#ffc81a';x.fillText('성공! 한 음 더 늘어나요',W/2,ry-70)}},
+    key(z,n){if(z.ph!=='input')return;
+      if(n===z.seq[z.pos]){z.pos++;burst(n,.8);if(z.pos>=z.seq.length){z.best=Math.max(z.best,z.seq.length);z.score=z.best;z.ph='win';z.wt=performance.now()+1300;z.msg='와! 다리를 건넜어요 🎉';gHud()}}
+      else{flashBad.set(n,performance.now()+400);z.lives--;z.ph='oops';z.wt=performance.now()+1200;z.msg=z.lives>0?'앗, 빠졌어요! 다시 들어 봐요':'아쉬워요!';gHud()}}},
+  ear:{t:'소리 맞히기',i:'👂',c:'#7350e0',u:'/10',d:'들리는 소리를 피아노에서 찾아요',
+    lv:[{t:'도·미·솔',ns:[60,64,67]},{t:'도~솔',ns:rngN(60,67,1)},{t:'도~높은 도',ns:rngN(60,72,1)},{t:'검은 건반까지',ns:rngN(60,72,0)}],
+    start(z){Object.assign(z,{i:0,score:0,tries:0});this.next(z);
+      $('#gameBtns').innerHTML='<button id="gRe">🔊 다시 듣기</button><button id="gDo">가운데 도 듣기</button>';
+      $('#gRe').onclick=()=>{tone(z.want,.9,.85);z.pl=performance.now()};$('#gDo').onclick=()=>{tone(60,.9,.85);lit.set(60,performance.now()+800)}},
+    next(z){const ns=this.lv[z.lvl].ns;let n;do n=rnd(ns);while(n===z.want&&ns.length>1);z.want=n;z.tries=0;z.ph='play';z.msg='소리를 잘 듣고 건반을 찾아요';gHud();setTimeout(()=>{tone(n,.9,.85);z.pl=performance.now()},450)},
+    hud:z=>`👂 ${Math.min(z.i+1,10)} / 10 문제 · 맞힘 ${z.score}<br><small style="font-size:15px">${z.msg||''}</small>`,
+    draw(x,G,W){const z=P.quiz,now=performance.now(),a=Math.max(0,1-(now-(z.pl||0))/900);
+      x.textAlign='center';x.font=`${Math.round(70+a*30)}px sans-serif`;x.fillText(z.ph==='good'?'🎉':'👂',W/2,G.top*.55);
+      for(let k=0;k<3;k++){const rr2=40+k*28+(1-a)*40;x.strokeStyle=`rgba(255,200,26,${a*(.6-k*.15)})`;x.lineWidth=3;x.beginPath();x.arc(W/2,G.top*.55-25,rr2,0,7);x.stroke()}},
+    key(z,n){if(z.ph!=='play')return;
+      if(n%12===z.want%12){if(!z.tries)z.score++;z.ph='good';z.msg=`딩동댕! ${nm(z.want)}였어요`;burst(n,1.2);gHud();setTimeout(()=>{z.i++;if(z.i>=10)gameOver(z.score);else this.next(z)},1000)}
+      else{z.tries++;flashBad.set(n,performance.now()+350);z.msg=z.tries>=2?`힌트: 빛나는 건반이에요 (${nm(z.want)})`:z.tries===1?(n%12>z.want%12?'조금 더 낮은 소리예요':'조금 더 높은 소리예요'):'';if(z.tries>=2)lit.set(z.want,performance.now()+1500);gHud();setTimeout(()=>tone(z.want,.8,.8),500)}}},
+};
+function gameMenu(){
+  const z=P.quiz,g=GAMES[z.type],p=prof(),gb=(p&&p.games)||{};z.ph='menu';
+  $('#freeNote').hidden=true;$('#gameUI').hidden=true;$('#recBtn').hidden=true;
+  const ov=$('#ov');ov.hidden=false;
+  ov.innerHTML=`<div class="box"><h3>${g.i} ${esc(g.t)}</h3><p style="margin:0">${esc(g.d)}</p>
+    <div class="lvpick">${g.lv.map((l,i)=>`<button data-gl="${i}"><span>${i+1}단계 · ${esc(l.t)}</span><small>${gb[z.type+i]!=null?'최고 '+gb[z.type+i]+g.u:'처음'}</small></button>`).join('')}</div>
+    <div class="row"><button class="ghost" id="gBack">목록으로</button></div></div>`;
+  ov.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{ov.hidden=true;z.lvl=+b.dataset.gl;z.ph='play';z.lt=0;$('#gameBtns').innerHTML='';$('#gameUI').hidden=false;ac();g.start(z);gHud()});
+  $('#gBack').onclick=()=>{ov.hidden=true;closePlay()};
+}
+function gameOver(score){
+  const z=P.quiz,g=GAMES[z.type],p=prof();z.ph='over';let best=false;
+  if(p){p.games=p.games||{};const k=z.type+z.lvl;if(p.games[k]==null||score>p.games[k]){p.games[k]=score;best=true}save()}
+  const nb=checkBadges(p);
+  const ov=$('#ov');ov.hidden=false;
+  ov.innerHTML=`<div class="box"><div style="font-size:64px;text-align:center">${g.i}</div><h3>${z.type==='balloon'?`풍선 ${score}개를 터뜨렸어요!`:z.type==='frog'?`${score}음까지 기억했어요!`:`10문제 중 ${score}개를 한 번에 맞혔어요!`}${best?' 최고 기록!':''}</h3>
+    ${nb.map(b=>`<p style="margin:0;font-size:18px">🎉 새 배지: ${b.i} <b>${esc(b.t)}</b></p>`).join('')}
+    <div class="row"><button class="ghost" id="gLv">단계 고르기</button><button class="go" id="gAgain">한 번 더</button></div></div>`;
+  $('#gLv').onclick=()=>{ov.hidden=true;gameMenu()};
+  $('#gAgain').onclick=()=>{ov.hidden=true;z.ph='play';z.lt=0;$('#gameBtns').innerHTML='';g.start(z);gHud()};
+}
+
 /* ---------- 칭찬 배지 · 스티커 달력 ---------- */
 const BADGES=[
   {id:'first',i:'🌱',t:'첫 별',d:'별을 처음 받았어요',ok:p=>tStars(p)>=1},
@@ -1575,6 +1681,9 @@ const BADGES=[
   ...LV.map((lv,i)=>({id:'lv'+i,i:'🎓',t:`${i+1}단계 졸업`,d:`${i+1}단계 레슨 모두 별 받기`,ok:p=>lv.ls.every(L=>(p.stars[L.id]||0)>=1)})),
   {id:'quiz',i:'🎯',t:'음표 박사',d:'음표 퀴즈 만점',ok:p=>Object.values(p.quiz||{}).some(v=>v>=QN)},
   {id:'dyn',i:'🎚️',t:'셈여림 달인',d:'셈여림 게임 7개 이상',ok:p=>(p.dyn||0)>=7},
+  {id:'balloon',i:'🎈',t:'풍선 사냥꾼',d:'풍선 30개 터뜨리기',ok:p=>Object.entries(p.games||{}).some(([k,v])=>k.startsWith('balloon')&&v>=30)},
+  {id:'frog',i:'🐸',t:'기억력 왕',d:'개구리 7음 성공',ok:p=>Object.entries(p.games||{}).some(([k,v])=>k.startsWith('frog')&&v>=7)},
+  {id:'ear',i:'👂',t:'소리 탐정',d:'소리 맞히기 만점',ok:p=>Object.entries(p.games||{}).some(([k,v])=>k.startsWith('ear')&&v>=10)},
   {id:'maker',i:'🎙️',t:'꼬마 작곡가',d:'내 곡 녹음하기',ok:p=>!!p.made},
 ];
 const tStars=p=>Object.values(p.stars||{}).reduce((a,b)=>a+b,0);
@@ -1612,7 +1721,7 @@ function openParent(id){
   const recent=Object.entries(p.plays||{}).sort((a,b)=>b[1].last-a[1].last).slice(0,8).map(([lid,v])=>{const L=LIB.find(x=>x.id===lid);return L?`<li>${esc(L.t)} · ${v.c}번 · 별 ${p.stars[lid]||0}</li>`:''}).join('')||'<li>아직 기록이 없어요</li>';
   const weak=Object.entries(p.weak||{}).flatMap(([lid,o])=>Object.entries(o).map(([b,c])=>[lid,b,c])).sort((a,b)=>b[2]-a[2]).slice(0,6).map(([lid,b,c])=>{const L=LIB.find(x=>x.id===lid);return L?`<li>${esc(L.t)} · ${b}마디 (${c})</li>`:''}).join('')||'<li>아직 없어요</li>';
   const notes=Object.entries(p.missN||{}).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,c])=>`<li>${KO[n%12]} (${EN[n%12]}${Math.floor(n/12)-1}) · ${c}번</li>`).join('')||'<li>아직 없어요</li>';
-  const qz=QZ.map((z,i)=>`<li>${esc(z.t)}: ${(p.quiz||{})[i]!=null?p.quiz[i]+'/'+QN:'-'}</li>`).join('')+`<li>셈여림 게임: ${p.dyn!=null?p.dyn+'/8':'-'}</li>`;
+  const qz=QZ.map((z,i)=>`<li>${esc(z.t)}: ${(p.quiz||{})[i]!=null?p.quiz[i]+'/'+QN:'-'}</li>`).join('')+`<li>셈여림 게임: ${p.dyn!=null?p.dyn+'/8':'-'}</li>`+Object.entries(GAMES).map(([k,g])=>{const v=Object.keys(p.games||{}).filter(x=>x.startsWith(k)).map(x=>p.games[x]);return `<li>${esc(g.t)}: ${v.length?Math.max(...v)+g.u:'-'}</li>`}).join('');
   m.innerHTML=`<div class="pbox" role="dialog" aria-label="부모님 화면">
     <div class="lvh"><h2 style="font-size:28px">부모님 화면</h2><button class="ghost" id="pClose">닫기</button></div>
     <div class="seg" id="pKids">${S.profiles.map(k=>`<button class="${k.id===p.id?'on':''}" data-pk="${esc(k.id)}">${esc(k.name)} (${esc(ageTxt(k.age))})</button>`).join('')}</div>
