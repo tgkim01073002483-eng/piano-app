@@ -67,6 +67,19 @@ header p{margin:4px 0 0;opacity:.9}
 .today{margin-top:18px!important}
 .tabpane{padding-top:22px}
 /* 단계 접기 */
+/* 레슨 3단계 · 졸업 시험 */
+.steps{display:grid;gap:8px;text-align:left}
+.stp{border:2px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;gap:6px}
+.stp>b{font-family:Jua;font-size:18px;display:flex;gap:8px;align-items:center}
+.stp>b .ok{margin-left:auto;color:#3daa4c;font-size:16px}
+.stp.learn{background:#fff8e1;border-color:#ffd66b}
+.stp .card{display:flex;gap:12px;align-items:center}.stp .card i{font-style:normal;font-size:34px}
+.stp .row2{display:flex;gap:8px;flex-wrap:wrap}
+.exam{width:100%;margin-top:12px;border:2px dashed var(--line);border-radius:16px;padding:14px;font-family:Jua;font-size:19px;background:#fffdf5;cursor:pointer;text-align:left;display:flex;gap:10px;align-items:center}
+.exam.ready{border:2px solid #f2b705;background:#fff4c7}.exam.pass{border:2px solid #3daa4c;background:#eaf7ec}.exam.lock{opacity:.6}
+.xpart{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.xpart .t{flex:1;text-align:left}.xpart .t small{display:block;color:var(--sub);font-size:14px}
+.diploma{border:6px double #c9a227;border-radius:18px;padding:18px;background:#fffbea;text-align:center}
 details.lvx{background:var(--card);border:2px solid var(--line);border-radius:20px;margin-bottom:12px;overflow:hidden}
 details.lvx>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:14px 16px;min-height:72px}
 details.lvx>summary::-webkit-details-marker{display:none}
@@ -295,7 +308,7 @@ select.ib{appearance:none;padding-inline-end:12px}
         <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="unlockAll" style="width:22px;height:22px"> 모든 레슨 열기 (보호자용)</label></p>
       </div>
     </section>
-    <footer><b>앱 버전 2026.12.21-4 (라 캄파넬라 원곡 · 한 손 연습)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
+    <footer><b>앱 버전 2026.12.21-5 (바이엘 · 체르니 · 부르크뮐러 · 졸업 시험)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
       <details style="margin-top:12px"><summary>악보 출처와 라이선스</summary>
         <p>5단계 전체 버전 곡과 그린슬리브스(반주 포함), 첫 번째 노엘은 <a href="https://www.mutopiaproject.org">Mutopia Project</a>의 공개 악보를 앱 형식으로 바꾼 거예요. 곡 자체는 모두 저작권이 끝났고, 악보 입력본의 라이선스는 다음과 같아요.</p>
         <ul>
@@ -586,9 +599,144 @@ function autoFinger(notes,hand,pos0,L){
     if(i>0)j=back[i-1][j];
   }
 }
+/* ---------- 레슨 3단계: ① 배우기 카드 ② 손가락 연습 ③ 곡 ---------- */
+// [아이콘, 배울 것, 설명, 손가락 연습(없으면 양손 곡은 한 손씩 연습)]
+const LEARN={
+ a1:['👆','가운데 도','검은 건반 2개 묶음 바로 왼쪽 흰 건반이 “도”예요. 피아노 한가운데 도에 오른손 엄지(1번)를 올려요.',{rh:'C4/2 C/2 | C/1 C C C | C/4',fr:'C4'}],
+ a2:['🪜','계단처럼 이웃한 음','도-레-미는 바로 옆 건반이에요. 손가락도 1-2-3 차례로 옆으로 움직여요.',{rh:'C4/1 D C D | E/2 D/2 | C/1 D E D | C/4',fr:'C4'}],
+ a3:['🖐️','다섯 손가락 자리','엄지는 도, 새끼손가락은 솔. 손가락 하나에 건반 하나씩 맡아요.',{rh:'C4/1 D E F | G F E D | C E D F | E/2 C/2',fr:'C4'}],
+ a4:['🎵','8분음표','4분음표 하나(1박)를 반으로 나누면 8분음표 2개예요. “도도” 하고 빠르게 두 번!',{rh:'C4/.5 C D D E/1 E | C/.5 C D D C/2',fr:'C4'}],
+ a5:['🔁','같은 음 반복','같은 건반을 여러 번 칠 때는 손가락을 살짝 들었다가 다시 눌러요.',{rh:'E4/1 E E/2 | D/1 D D/2 | E/1 G G/2 | C/4',fr:'C4'}],
+ a6:['🤚','왼손 손가락 번호','왼손도 엄지가 1번이에요. 그래서 왼손은 새끼손가락(5번)이 낮은 도, 엄지가 솔이에요.',{lh:'C3/1 D E F | G/4 | G/1 F E D | C/4',fl:'C3'}],
+ b1:['🦘','건너뛰기 (3도)','솔에서 미로, 한 칸 건너뛰어요. 가운데 건반은 치지 않고 손가락만 건너가요.',{rh:'C4/1 E C E | D F D F | E G E G | C/4',fr:'C4'}],
+ b2:['🌟','다섯 손가락 밖의 “라”','솔 옆의 라는 새끼손가락을 살짝 뻗어서 쳐요. 손 전체를 옮기지 않아요.',{rh:'G4/1 A G A | G/2 A/2 | F/1 G A G | C/4',fr:'C4'}],
+ b7:['🚣','6/8 박자','한 마디를 “하나-둘-셋, 둘-둘-셋” 크게 두 번 흔들어 세요. 배가 출렁이는 느낌이에요.',{rh:'C4/1.5 C | C/1 D/.5 E/1.5 | E/1 D/.5 E/1 F/.5 | G/3',fr:'C4'}],
+ b3:['🔔','점음표 리듬','점이 붙은 음표는 반만큼 더 길어요. “따-안 따” 길게-짧게 리듬이에요.',{rh:'E4/1.5 F/.5 G/2 | E/1.5 D/.5 C/2 | E/1.5 D/.5 E/1 D | C/4',fr:'C4'}],
+ b8:['🐮','아래 “솔”','가운데 도 아래 솔까지 손을 내려요. 엄지 아래로 손가락을 넓게 펴요.',{rh:'C4/1 G3 A G | C4/1 D E/2 | C/1 G3 C4/2 | C/4',fr:'G3'}],
+ b4:['🌉','부드럽게 잇기 (레가토)','다음 건반을 누르는 순간 앞 건반을 떼요. 소리가 끊기지 않게 이어요.',{rh:'G4/1 F E F | G/2 E/2 | D/1 E F/2 | E/1 D C/2',fr:'C4'}],
+ b5:['🛎️','8분음표 넷','“도도 레레” 처럼 한 박에 두 음씩, 똑같은 간격으로 쳐요.',{rh:'C4/.5 D E C C D E C | E/.5 F G/1 E/.5 F G/1 | C4/4',fr:'C4'}],
+ b6:['🎼','다섯 손가락 노래','손을 옮기지 않고 다섯 손가락만으로 긴 노래를 쳐요. 손목을 편안하게 두어요.',{rh:'E4/1 E F G | G F E D | C C D E | D/2 C/2',fr:'C4'}],
+ c1:['🔄','왼손으로 멜로디','오른손으로 쳤던 노래를 왼손으로! 왼손은 손가락 번호가 반대로 가요 (미=3, 레=4, 도=5).',{lh:'E3/1 D C D | E E E/2 | D/1 E C/2',fl:'C3'}],
+ c2:['🗣️','메아리 (손 번갈아)','한 손이 치는 동안 다른 손은 쉬어요. 쉬는 손도 건반 위에서 기다려요.'],
+ c6:['🥢','두 손가락으로 치기','젓가락처럼 양손 검지(2번)로 쳐요. 손목은 힘을 빼고 손가락만 톡톡.'],
+ c3:['🤝','두 손 동시에','오른손이 멜로디를 치는 동안 왼손은 긴 음을 눌러요. 두 손이 같은 순간에 건반에 닿아요.'],
+ c7:['🎺','양손 행진','왼손이 박자에 맞춰 반주해요. 두 손이 같은 박에 함께 쳐요.'],
+ c5:['✨','움직이는 왼손 반주','왼손이 2박마다 다른 음으로 옮겨요. 미리 다음 건반을 봐 둬요.'],
+ c10:['🎂','못갖춘마디','첫 마디가 짧은 곡이에요. “생일” 두 음은 준비 박자, 다음 마디 첫 박에 힘을 줘요.'],
+ c8:['🪕','붙임줄','같은 음을 줄로 이으면 한 번만 치고 그 길이만큼 눌러요.'],
+ c9:['🎷','쉼표로 시작','쉼표도 박자예요. 쉬는 박을 마음속으로 세고 들어가요.'],
+ c11:['🏡','느리고 노래하듯','느린 곡은 음과 음 사이를 길게 이어요. 손가락을 천천히 눌러요.'],
+ c4:['🎻','양손 완성','오른손 멜로디와 왼손 반주를 합쳐요. 한 손씩 먼저 익히면 쉬워요.'],
+ d1:['🌙','3박자','“쿵-짝-짝” 한 마디에 세 박이에요. 첫 박을 조금 더 세게 쳐요.',{rh:'E4/1 E G | E/2 G/1 | C5/2 G4/1 | E/3',fr:'C4'}],
+ d5:['🍃','단조','라로 시작하는 쓸쓸한 소리예요. 장조(밝음)와 단조(슬픔)의 느낌을 비교해 봐요.'],
+ d6:['🎻','긴 반주 위의 멜로디','왼손 긴 음은 누른 채로, 오른손은 그 위에서 노래해요.'],
+ d2:['#️⃣','샵(#)','샵은 반음 높여요. 파#은 파 바로 오른쪽 검은 건반이에요.',{rh:'G4/1 F# G | A/1 F# D | G/1 F# G | G/3',fr:'D4'}],
+ d3:['🕺','미뉴에트 양손','왼손이 마디마다 한 음씩 받쳐 줘요. 3박자 춤곡의 첫 박을 느껴요.'],
+ d7:['🎻','짧게 끊어 치기','음표 위의 점(스타카토)은 짧게 톡! 손가락을 건반에서 바로 떼요.'],
+ d8:['🌊','펼친 화음','화음을 한 음씩 차례로 펼쳐 쳐요. 손 모양은 화음 그대로 두어요.'],
+ d4:['💌','반음 오르내리기','미-레#-미-레#… 바로 옆 흰 건반과 검은 건반을 오가요. 손을 옮기지 말고 손가락만!',{rh:'E5/.5 D# E D# E/1 | E/.5 D# E B4 D5 C | A4/3',fr:'A4'}],
+ d9:['🥁','빠른 꾸밈 리듬','시-라-솔#-라 네 음을 한 박에! 처음엔 아주 천천히 고르게 쳐요.'],
+ e1:['😴','양손 전체 곡','처음부터 끝까지 원곡 그대로예요. 한 손씩 익힌 뒤 양손으로 합쳐요.'],
+ e8:['🎠','차이콥스키 소품','어린이를 위한 앨범의 곡이에요. 멜로디를 노래하듯 이어요.'],
+ e2:['💃','바로크 춤곡','바흐 시대의 춤곡. 두 손이 각각 멜로디를 가져요(2성부).'],
+ e3:['🌧️','단조 미뉴에트','G단조. 플랫(♭)이 붙은 음을 조심해요.'],
+ e4:['🎈','뮈제트','왼손이 같은 음을 계속 울려요(백파이프 소리). 오른손은 가볍게.'],
+ e5:['🎶','멜로디와 반주','슈만 어린이 앨범 1번. 오른손 멜로디가 반주보다 크게 들리게 쳐요.'],
+ e6:['🪖','행진곡','힘찬 행진 리듬. 짧은 음은 짧고 또렷하게!'],
+ e10:['🕊️','부르크뮐러 1번','“순진함”. 두 손이 번갈아 부드러운 선율을 이어요.'],
+ e7:['🌾','왼손 멜로디','“즐거운 농부”. 멜로디가 왼손에 있어요. 왼손을 크게!'],
+ e9:['🪆','장난감 행진','점음표 리듬을 또렷하게. 작은 병정처럼 씩씩하게.'],
+ e11:['🌀','빠른 16분음표','“아라베스크”. 16분음표 4개를 한 박에 고르게.'],
+ e17:['🎻','캐논 전체','왼손 베이스가 계속 같은 진행을 반복해요. 그 위에 오른손이 변주해요.'],
+ e12:['🎹','소나티네','클레멘티 소나티네. 음계와 펼친 화음이 많아요.'],
+ e13:['🌊','펼친 화음 전체','바흐 프렐류드 전체. 한 마디에 화음 하나, 고르게 펼쳐요.'],
+ e14:['💌','엘리제 전체','중간에 빠르고 어려운 부분이 있어요. 구간 반복으로 나눠서 연습해요.'],
+ e15:['🎼','모차르트 소나타','“쉬운 소나타”. 왼손 알베르티 베이스(도-솔-미-솔)를 먼저 익혀요.'],
+ e16:['🥁','터키 행진곡 전체','빠른 16분음표와 큰 화음. 빠르기 70%부터 시작해요.'],
+};
+// 바이엘 (원본 교본의 학습 목표를 우리말로 옮김) · 체르니 · 부르크뮐러
+const XL=[
+ // [id, 제목, 배울 것 아이콘, 배울 것 제목, 설명, 목표]
+ ['by001','바이엘 1번','🖐️','온음표 4박','오른손 다섯 손가락(도~솔)으로 온음표를 쳐요. 한 음에 “하나-둘-셋-넷” 네 박을 세요.','소리를 4박 동안 끝까지 눌러요.'],
+ ['by003','바이엘 3번','🤝','두 손 같이 온음표','두 손이 같은 순간에 온음표를 쳐요. 왼손도 높은음자리표(가운데 도 위)에 있어요.','두 손을 동시에 누르고 동시에 떼요.'],
+ ['by004','바이엘 4번','🎵','2분음표','2분음표는 2박. 두 손이 함께 “하나-둘” 세며 쳐요.','두 손 박자를 똑같이 맞춰요.'],
+ ['by005','바이엘 5번','⏳','점2분음표','점2분음표는 3박이에요. “하나-둘-셋” 세는 동안 눌러요.','긴 음을 끝까지 눌러요.'],
+ ['by006','바이엘 6번','🌙','3박자','한 마디에 3박. 2분음표(2박)와 4분음표(1박)가 함께 나와요.','“쿵-짝-짝” 3박자를 느껴요.'],
+ ['by012','바이엘 12번','🎹','오른손 4분음표 + 왼손 온음표','오른손은 한 박에 하나씩, 왼손은 길게 4박을 눌러요.','두 손의 서로 다른 리듬을 맞춰요.'],
+ ['by013','바이엘 13번','🔄','손 바꾸기','이번엔 왼손이 4분음표, 오른손이 온음표예요.','왼손도 고르게 한 박씩 쳐요.'],
+ ['by014','바이엘 14번','↔️','두 손 번갈아','오른손과 왼손이 4분음표를 주고받아요.','손이 바뀌어도 박자가 끊기지 않게!'],
+ ['by016','바이엘 16번','🌉','2박자 · 레가토','한 마디 2박. 두 손 모두 소리를 이어서(레가토) 쳐요.','소리가 끊기지 않게 이어요.'],
+ ['by019','바이엘 19번','💧','스타카토','음표 위의 점은 짧고 가볍게 톡! 건반에서 손가락을 바로 떼요.','레가토와 스타카토를 구별해요.'],
+ ['by024','바이엘 24번','🐝','두 손 레가토 노래','동요처럼 노래하는 곡이에요. 두 손 모두 부드럽게 이어요.','멜로디를 노래하듯 쳐요.'],
+ ['by029','바이엘 29번','🔗','붙임줄','줄로 이어진 같은 음은 한 번만 치고 계속 눌러요.','붙임줄에서 다시 치지 않아요.'],
+ ['by035','바이엘 35번','🧭','왼손 새 자리','왼손이 솔-시-도-레 자리(5-3-2-1)로 옮겨요.','새 손 자리를 기억해요.'],
+ ['by038','바이엘 38번','👣','논 레가토','음마다 살짝 떼어서 또박또박 쳐요.','음 사이를 살짝 띄워요.'],
+ ['by040','바이엘 40번','🌊','두 손 펼친 화음','두 손 모두 솔 자리에서 화음을 한 음씩 펼쳐요.','손 모양을 화음 그대로 유지해요.'],
+ ['by041','바이엘 41번','🍃','가단조','라로 시작하는 단조예요. 두 손이 높은 자리로 옮겨요.','단조의 쓸쓸한 느낌을 들어요.'],
+ ['by042','바이엘 42번','🎻','단조 3박자','가단조 3박자. 두 손이 한 옥타브 떨어져 같은 음을 쳐요.','두 손 소리를 하나처럼 맞춰요.'],
+ ['by045','바이엘 45번','⚡','8분음표','한 박에 두 음! “하나-그리고” 하고 세요.','8분음표를 고르게 쳐요.'],
+ ['by046','바이엘 46번','🔁','1번·2번 괄호','도돌이표의 첫째·둘째 끝맺음. 두 번째에는 2번 괄호로 가요.','도돌이표 길을 따라가요.'],
+ ['by049','바이엘 49번','🎈','못갖춘마디','곡이 짧은 마디로 시작해요. 준비 박자에서 가볍게 들어가요.','첫 강박을 느껴요.'],
+ ['by052','바이엘 52번','🚣','6/8 박자','8분음표 여섯 개를 크게 두 박으로 묶어 세요.','6/8의 흔들리는 느낌을 살려요.'],
+ ['by054','바이엘 54번','𝄢','낮은음자리표','왼손이 처음으로 낮은음자리표로 내려가요.','낮은음자리표 음을 읽어요.'],
+ ['by057','바이엘 57번','🔊','p와 f','p(피아노)는 여리게, f(포르테)는 세게. 피아노를 연결하면 세기가 들려요.','셈여림을 바꿔 쳐요.'],
+ ['by059','바이엘 59번','➡️','3/8 박자 · 악센트','한 마디에 8분음표 셋. > 표시는 그 음만 세게!','악센트를 살려요.'],
+ ['by062','바이엘 62번','💧','스타카토 세 옥타브','오른손이 세 옥타브를 오가며 짧게 톡톡 쳐요.','손 이동을 미리 준비해요.'],
+ ['by065','바이엘 65번','🪜','다장조 음계 · 엄지 넘기기','도부터 높은 도까지! 엄지를 손가락 밑으로 넘겨서 이어요.','엄지 넘기기를 부드럽게.'],
+ ['by066','바이엘 66번','🎠','6/8 멜로디와 반주','오른손 긴 멜로디, 왼손은 화음을 펼쳐요.','멜로디를 반주보다 크게.'],
+ ['by068','바이엘 68번','🎶','3도 겹음','두 음을 동시에 눌러요. 두 소리가 딱 한 번에 나게!','겹음을 정확히 동시에.'],
+ ['by073','바이엘 73번','🎤','민요 멜로디','G장조 민요. 멜로디를 노래하고 왼손 화음은 가볍게.','멜로디와 반주의 크기 차이.'],
+ ['by075','바이엘 75번','#️⃣','라장조 (D장조)','파#과 도#, 샵이 두 개예요. 검은 건반을 미리 봐 둬요.','조표의 샵을 기억해요.'],
+ ['by080','바이엘 80번','✨','꾸밈음','작은 음표는 아주 짧게, 큰 음표에 붙여서 쳐요.','꾸밈음을 가볍게.'],
+ ['by088','바이엘 88번','🐎','점8분 + 16분','“따-악 따” 붙어 있는 리듬. 짧은 음을 너무 늦지 않게!','점리듬을 정확히.'],
+ ['by092','바이엘 92번','🌧️','가단조 민요','위 성부가 멜로디예요. 아래 음은 누르고 위 음을 노래해요.','두 성부를 구별해요.'],
+ ['by094','바이엘 94번','♭','바장조 (F장조)','시에 플랫(♭)이 붙어요. 왼손 16분음표를 고르게.','플랫 조를 익혀요.'],
+ ['by101','바이엘 101번','🏃','16분음표 다섯 손가락','오른손 16분음표를 고르고 매끄럽게. 손가락만 움직여요.','빠른 음을 고르게.'],
+ ['by106','바이엘 106번','🏁','바이엘 마무리','두 손이 멜로디를 주고받고, 가운데에서 세 음 화음을 세게!','바이엘 졸업 곡을 완성해요.'],
+ ['cz01','체르니 8마디 1번','🏃','빠른 오른손','짧은 8마디 연습곡. 오른손 빠른 음을 고르게 치는 연습이에요.','8마디를 끊지 않고!'],
+ ['cz02','체르니 8마디 2번','🤚','왼손 연습','이번엔 왼손이 바빠요. 왼손 손가락을 하나하나 또렷하게.','왼손 고르게.'],
+ ['cz03','체르니 8마디 3번','🔁','손가락 돌리기','같은 모양이 계속 반복돼요. 손 모양을 지키며 고르게.','반복 음형을 고르게.'],
+ ['cz04','체르니 8마디 4번','🚣','6/8 빠른 곡','6/8 박자를 가볍고 빠르게.','2박으로 크게 세요.'],
+ ['cz08','체르니 8마디 8번','♭','바장조 연습곡','시♭을 기억하며 두 손을 고르게.','조표를 지켜요.'],
+ ['cz10','체르니 8마디 10번','🌀','왼손 펼친 화음','왼손이 화음을 빠르게 펼쳐요. 손목을 부드럽게.','왼손 반주를 매끄럽게.'],
+ ['cz15','체르니 8마디 15번','⚡','2박자 빠른 곡','짧고 빠른 연습곡. 처음엔 반 빠르기로!','고르게, 그다음 빠르게.'],
+ ['cz19','체르니 8마디 19번','#️⃣','라장조 연습곡','샵 두 개(파#, 도#)를 기억하며 쳐요.','조표의 샵을 지켜요.'],
+ ['bg03','부르크뮐러 3번 · 목가','🐑','6/8 전원 노래','양치기의 노래. 왼손 반주 위에 오른손이 노래해요.','부드럽게 흔들리는 느낌.'],
+ ['bg05','부르크뮐러 5번 · 천진난만','😊','꾸밈과 노래','맑고 순수한 노래. 오른손을 가볍게.','가볍고 맑은 소리.'],
+ ['bg06','부르크뮐러 6번 · 진보','📈','두 손 음계','두 손이 음계를 주고받으며 올라가요.','음계를 고르게.'],
+ ['bg08','부르크뮐러 8번 · 우아함','🎀','꾸밈음과 3박자','우아한 춤. 꾸밈음을 가볍게 붙여요.','우아하게, 가볍게.'],
+ ['bg12','부르크뮐러 12번 · 이별','👋','노래하는 멜로디','못갖춘마디로 시작해요. 왼손 반주는 조용히.','멜로디를 노래하듯.'],
+ ['bg15','부르크뮐러 15번 · 발라드','🌩️','다단조의 극적인 곡','어둡고 힘찬 다단조 곡. 스타카토와 셈여림 대비!','강약을 크게 대비해요.'],
+];
+const XLB={cz01:80,cz02:84,cz03:80,cz04:84,cz08:84,cz10:84,cz15:80,cz19:84,bg03:80,bg05:90,bg06:100,bg08:84,bg12:96,bg15:100};
+
+const XM={"by001":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by003":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by004":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by005":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by006":{"ts":"3/4","bar":3.0,"pk":0,"flat":false,"bpm":88},"by012":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by013":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by014":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by016":{"ts":"2/4","bar":2.0,"pk":0,"flat":false,"bpm":88},"by019":{"ts":"3/4","bar":3.0,"pk":0,"flat":false,"bpm":100},"by024":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by029":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by035":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by038":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by040":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by041":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":100},"by042":{"ts":"3/4","bar":3.0,"pk":0,"flat":false,"bpm":72},"by045":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by046":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":92},"by049":{"ts":"3/4","bar":3.0,"pk":0,"flat":false,"bpm":100},"by052":{"ts":"6/8","bar":3.0,"pk":0,"flat":false,"bpm":100},"by054":{"ts":"2/4","bar":2.0,"pk":0,"flat":false,"bpm":92},"by057":{"ts":"3/4","bar":3.0,"pk":0,"flat":false,"bpm":100},"by059":{"ts":"3/8","bar":1.5,"pk":0,"flat":false,"bpm":100},"by062":{"ts":"3/4","bar":3.0,"pk":0,"flat":false,"bpm":100},"by065":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by066":{"ts":"6/8","bar":3.0,"pk":0,"flat":false,"bpm":100},"by068":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by073":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":104},"by075":{"ts":"3/4","bar":3.0,"pk":0,"flat":false,"bpm":88},"by080":{"ts":"3/4","bar":3.0,"pk":0,"flat":false,"bpm":104},"by088":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":88},"by092":{"ts":"3/4","bar":3.0,"pk":0,"flat":false,"bpm":72},"by094":{"ts":"2/4","bar":2.0,"pk":0,"flat":true,"bpm":100},"by101":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":92},"by106":{"ts":"4/4","bar":4.0,"pk":0,"flat":false,"bpm":108},"cz01":{"ts":"4/4","bar":4.0,"pk":0,"flat":false},"cz02":{"ts":"3/4","bar":3.0,"pk":0,"flat":false},"cz03":{"ts":"4/4","bar":4.0,"pk":0,"flat":false},"cz04":{"ts":"6/8","bar":3.0,"pk":0,"flat":false},"cz08":{"ts":"4/4","bar":4.0,"pk":0,"flat":true},"cz10":{"ts":"2/4","bar":2.0,"pk":0,"flat":true},"cz15":{"ts":"2/4","bar":2.0,"pk":0,"flat":false},"cz19":{"ts":"3/4","bar":3.0,"pk":0,"flat":false},"bg03":{"ts":"6/8","bar":3.0,"pk":0,"flat":false},"bg05":{"ts":"3/4","bar":3.0,"pk":0,"flat":true},"bg06":{"ts":"4/4","bar":4.0,"pk":0,"flat":false},"bg08":{"ts":"3/4","bar":3.0,"pk":0,"flat":true},"bg12":{"ts":"4/4","bar":4.0,"pk":0.5,"flat":false},"bg15":{"ts":"3/8","bar":1.5,"pk":0,"flat":true}};
+['lv0','lv1','lv2','lv3','lv4'].forEach((k,i)=>{if(LV[i])LV[i].key=k});
+{
+  const BYN='F. 바이어 · 피아노 교본 Op.101 (1850년경)',CZN='C. 체르니 · 8마디 연습곡 Op.821',BGN='F. 부르크뮐러 · 25개의 연습곡 Op.100';
+  const mk=id=>{const r=XL.find(x=>x[0]===id),m=XM[id],[,t,ic,lt,lx,goal]=r;
+    return {id,src:id,t,by:id.startsWith('by')?BYN:id.startsWith('cz')?CZN:BGN,ts:m.ts,bar:m.bar,pk:m.pk||0,flat:!!m.flat,bpm:XLB[id]||Math.min(m.bpm||88,100),zoom:m.bar<=2?1.4:1,c:'연습곡',
+      goal,tip:id.startsWith('by')?'손가락 번호는 원본 교본(페터스판)에 적힌 그대로예요. 한 손씩 익힌 다음 양손으로 쳐요.':'처음엔 빠르기 60~70%로, 한 손씩 익힌 다음 양손으로 쳐요.',learn:[ic,lt,lx]}};
+  const g=ids=>ids.map(mk);
+  const BY1={key:'by1',name:'바이엘 1 · 두 손으로 시작',age:'2~3개월',desc:'학원에서 가장 먼저 배우는 교재 “바이엘”(1850년경)이에요. 온음표부터 시작해서 두 손을 함께 쓰고, 레가토·스타카토·붙임줄을 익혀요. 악보의 손가락 번호는 원본 교본 그대로예요.',
+    ls:g(['by001','by003','by004','by005','by006','by012','by013','by014','by016','by019','by024','by029'])};
+  const BY2={key:'by2',name:'바이엘 2 · 새 손 자리와 8분음표',age:'3~5개월',desc:'손 자리를 옮기고, 단조·8분음표·6/8박자·낮은음자리표·셈여림(p, f)을 배워요.',
+    ls:g(['by035','by038','by040','by041','by042','by045','by046','by049','by052','by054','by057','by059'])};
+  const BY3={key:'by3',name:'바이엘 3 · 음계와 여러 조',age:'5~8개월',desc:'엄지 넘기기 음계, 겹음, 꾸밈음, 샵·플랫이 붙은 조, 16분음표까지. 바이엘을 마무리해요.',
+    ls:g(['by062','by065','by066','by068','by073','by075','by080','by088','by092','by094','by101','by106'])};
+  const CZ={key:'cz',name:'체르니 · 부르크뮐러',age:'8개월 이상 · 바이엘 다음',desc:'바이엘 다음에 배우는 연습곡이에요. 체르니의 짧은 8마디 연습곡으로 손가락을 단련하고, 부르크뮐러의 아름다운 소품으로 표현을 배워요.',
+    ls:g(['cz01','cz02','cz03','bg03','cz04','cz08','bg05','cz10','bg06','cz15','bg08','cz19','bg12','bg15'])};
+  LV.splice(2,0,BY1);LV.splice(4,0,BY2);LV.splice(6,0,BY3);LV.splice(7,0,CZ);
+  LV.forEach((l,i)=>{l.name=`${i+1}단계 · `+l.name.replace(/^\d+단계 · /,'')});
+}
 const ALL=LV.flatMap((l,i)=>l.ls.map(x=>(x.lv=i,x)));
+const DRILLS=[];
+for(const L of ALL){const x=LEARN[L.id];if(!x)continue;if(!L.learn)L.learn=x.slice(0,3);
+  if(x[3])DRILLS.push(L.drill={id:L.id+'_d',t:L.t+' · 손가락 연습',by:'손가락 연습',ts:L.ts,bar:L.bar||4,bpm:Math.min(L.bpm||80,84),rh:x[3].rh,lh:x[3].lh,fr:x[3].fr,fl:x[3].fl,lv:-1,hide:true,drillOf:L.id,c:'연습',
+    goal:`곡에 나오는 “${x[1]}”만 짧게 연습해요.`,tip:x[2]})}
 for(const L of FREE)L.lv=-1;
-const LIB=[...ALL,...FREE];
+for(const L of DRILLS)L.lv=-1;
+const LIB=[...ALL,...FREE,...DRILLS];
 for(const L of LIB){
   L.c=L.c||CAT[L.id]||'동요';
   L.rn=parse(L.rh,4,'R');L.ln=parse(L.lh,3,'L');
@@ -605,6 +753,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.profiles)S={profiles:[],cur:null,unlockAll:false};
 for(const p of S.profiles)if(p.lv==null)p.lv={0:0,6:1,12:2,17:3}[p.start]??0;
+if((S.lvv||1)<2){for(const p of S.profiles)p.lv={0:0,1:1,2:3,3:5,4:8}[p.lv]??p.lv;S.lvv=2}
 const V=Object.assign({layout:'both',sys:'ko',staffNames:true,fallNames:true,keyNames:true,fingers:true,hint:true,oct:0,kbh:'m',fx:'fire'},S.v||{});
 const KBF={s:.72,m:1,l:1.35,xl:1.75};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -614,12 +763,16 @@ const dayKey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.
 function streak(p){let c=0;const d=new Date();if(!((p.days||{})[dayKey(d)]>=60))d.setDate(d.getDate()-1);while((p.days||{})[dayKey(d)]>=60){c++;d.setDate(d.getDate()-1)}return c}
 const goalMin=p=>p&&p.goal?p.goal:p&&p.age>=14?20:p&&p.age>=9?15:10;
 const ageTxt=a=>a>=19?'어른':a>=14?'14세 이상':a+'세';
-function unlocked(p,idx){if(S.unlockAll||idx===0)return true;if(!p)return false;if(ALL[idx].lv<=(p.lv||0))return true;return (p.stars[ALL[idx-1].id]||0)>=1}
+function unlocked(p,idx){if(S.unlockAll||idx===0)return true;if(!p)return false;const L=ALL[idx],pv=ALL[idx-1];if(L.lv<=(p.lv||0))return true;
+  if(pv.lv!==L.lv){if(LV[L.lv].ls.some(x=>(p.stars[x.id]||0)>=1))return true;return !!(p.grad||{})[LV[pv.lv].key]}
+  return (p.stars[pv.id]||0)>=1}
+const examReady=(p,li)=>S.unlockAll||(p&&(li<(p.lv||0)||LV[li].ls.every(L=>(p.stars[L.id]||0)>=1)));
+const graded=(p,li)=>!!(p&&(p.grad||{})[LV[li].key]);
 
 /* ---------- 홈 화면 ---------- */
 const starSvg=(on,c='#ffc81a')=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${on?c:'none'}" stroke="${on?c:'currentColor'}" stroke-width="1.6" stroke-linejoin="round" opacity="${on?1:.45}"/></svg>`;
 const stars=(k,size)=>`<span class="stars" role="img" aria-label="별 ${k}개">${[0,1,2].map(i=>starSvg(i<k)).join('')}</span>`;
-const LVC=['#e5484d','#f27f1b','#3daa4c','#7350e0'];
+const LVC=['#e5484d','#f27f1b','#0f9d8a','#3daa4c','#2b7de9','#7350e0','#c2410c','#be185d','#596079'];
 
 function nextIdx(p){for(let i=0;i<ALL.length;i++){if(!unlocked(p,i))return Math.max(0,i-1);if(!p||!(p.stars[ALL[i].id]>=1))return i}return ALL.length-1}
 
@@ -655,7 +808,9 @@ function renderHome(){
           <h3>${esc(L.t)}</h3>
           <span class="by"><span>${esc(L.by)} · ${L.hands==='B'?'양손':L.hands==='R'?'오른손':'왼손'}</span>${u?stars(k):'<span>잠김</span>'}</span>
         </button>`}).join('')}
-      </div></div>
+      </div>
+      ${(()=>{const ps=graded(p,li),rd=examReady(p,li);return `<button class="exam ${ps?'pass':rd?'ready':'lock'}" data-exam="${li}"><span style="font-size:30px">🎓</span><span>${li+1}단계 졸업 시험 <span class="lbl" style="display:block;font-family:inherit">${ps?'합격했어요! 졸업장 보기':rd?'악보 읽기 · 박자 · 듣고 치기 세 가지에 도전해요':'이 단계 레슨에서 모두 별을 받으면 열려요'}</span></span></button>`})()}
+      </div>
     </details>`}).join('');
   $('#tLv').textContent=`${ALL.filter(L=>p&&(p.stars[L.id]||0)>=1).length}/${ALL.length}`;
   renderRecent(p,N);
@@ -671,7 +826,8 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches(
 function renderRecent(p,N){
   const pl=(p&&p.plays)||{},rec=Object.keys(pl).sort((a,b)=>pl[b].last-pl[a].last).map(id=>LIB.find(L=>L.id===id)).filter(Boolean).slice(0,4);
   const card=(L,tag)=>{const k=p?(p.stars[L.id]||0):0;return `<button class="ls" data-open="${L.id}"><span class="no" style="background:${L.lv>=0?LVC[L.lv]||'#596079':'#2e86de'};font-size:15px">${tag}</span><h3>${esc(L.t)}</h3><span class="by"><span>${esc(L.by)}</span>${stars(k)}</span></button>`};
-  $('#recentS').innerHTML=`<div class="lvh"><h2 style="font-size:24px">바로 가기</h2></div>
+  const xl=p?LV.findIndex((lv,li)=>examReady(p,li)&&!graded(p,li)&&li>=(p.lv||0)):-1;
+  $('#recentS').innerHTML=`${xl>=0?`<button class="exam ready" data-exam="${xl}" style="margin:0 0 14px"><span style="font-size:30px">🎓</span><span>${xl+1}단계 레슨을 모두 끝냈어요! 졸업 시험에 도전해요<span class="lbl" style="display:block;font-family:inherit">합격하면 다음 단계가 열리고 졸업장을 받아요</span></span></button>`:''}<div class="lvh"><h2 style="font-size:24px">바로 가기</h2></div>
     <div class="grid">
       <button class="ls" data-open="free"><span class="no" style="background:var(--blue)">♪</span><h3>자유 연주 · 연결 확인</h3><span class="by"><span>마음대로 쳐 보기 · 녹음</span></span></button>
       ${rec.filter(L=>L!==N).map(L=>card(L,'최근')).join('')}
@@ -679,12 +835,12 @@ function renderRecent(p,N){
 }
 const CATS=['전체','동요','민요','클래식','크리스마스','연습곡','내 곡'];
 const DIFF=['쉬움','보통','어려움'];
-const diff=L=>L.lv>=0?(L.lv<=1?0:L.lv===2?1:2):(L.src||L.lh||L.hands==='B')?1:0;
+const diff=L=>L.lv>=0?(L.lv<=2?0:L.lv<=5?1:2):(L.src||L.lh||L.hands==='B')?1:0;
 function renderLib(){
   const p=prof(),q=($('#libQ').value||'').trim().toLowerCase();
   $('#catSeg').innerHTML=CATS.map(c=>`<button class="${c===libCat?'on':''}" data-cat="${c}">${c}</button>`).join('');
   const so=$('#libSort').value,pl=(p&&p.plays)||{},kk=L=>p?(p.stars[L.id]||0):0;
-  let list=LIB.filter(L=>(libCat==='전체'||L.c===libCat)&&(!q||(L.t+' '+L.by).toLowerCase().includes(q)));
+  let list=LIB.filter(L=>!L.hide&&(libCat==='전체'||L.c===libCat)&&(!q||(L.t+' '+L.by).toLowerCase().includes(q)));
   if(so==='recent')list=list.filter(L=>pl[L.id]);
   if(so==='todo')list=list.filter(L=>!kk(L));
   const byName=(a,b)=>a.t.localeCompare(b.t,'ko');
@@ -704,6 +860,7 @@ $('#deco').innerHTML=Array.from({length:28},(_,i)=>`<span class="${[0,1,3,4,5].i
 document.addEventListener('click',e=>{
   const k=e.target.closest('#kids [data-k]');if(k){S.cur=k.dataset.k;save();renderHome();return}
   if(e.target.closest('#addKid')){openAdd();return}
+  const xb=e.target.closest('[data-exam]');if(xb){openExam(+xb.dataset.exam);return}
   const o=e.target.closest('[data-open]');
   if(o&&!o.closest('#play')){
     if(o.getAttribute('aria-disabled')){toast(o);return}
@@ -727,9 +884,9 @@ function openAdd(after,ed){
       <span class="lbl">지금까지 피아노를 배운 기간</span>
       <label><input type="radio" name="st" value="0" checked> 처음이에요 → 1단계부터</label>
       <label><input type="radio" name="st" value="1"> 1~2개월 → 2단계부터</label>
-      <label><input type="radio" name="st" value="2"> 3~4개월 → 3단계부터</label>
-      <label><input type="radio" name="st" value="3"> 6개월 이상 → 4단계까지 열기</label>
-      <label><input type="radio" name="st" value="4"> 악보를 읽을 줄 알아요 (어른·경험자) → 모든 단계 열기</label>
+      <label><input type="radio" name="st" value="3"> 3~4개월 → 4단계(양손)부터</label>
+      <label><input type="radio" name="st" value="5"> 6개월 이상 (바이엘 중간쯤) → 6단계까지 열기</label>
+      <label><input type="radio" name="st" value="8"> 악보를 읽을 줄 알아요 (어른·경험자) → 모든 단계 열기</label>
     </div>`}
     <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="ghost" id="cancelAdd">취소</button><button class="go">${ed?'저장':'등록'}</button></div>
   </form>`;
@@ -862,8 +1019,9 @@ async function loadSong(L){
   const r=await fetch('songs/'+L.src+'.json');if(!r.ok)throw new Error('곡 파일을 불러오지 못했어요');
   const j=await r.json();
   L.rn=[];L.ln=[];
-  for(const [t,d,n,h] of j.n){const o={t,d,h:h?'L':'R',...spell(n,L.flat)};(h?L.ln:L.rn).push(o)}
+  for(const [t,d,n,h,f] of j.n){const o={t,d,h:h?'L':'R',...spell(n,L.flat)};if(f)o.fx=f;(h?L.ln:L.rn).push(o)}
   autoFinger(L.rn,'R',null,L);autoFinger(L.ln,'L',null,L);
+  for(const n of [...L.rn,...L.ln])if(n.fx)n.f=n.fx;
   L.rh=L.rn.length?'1':'';L.lh=L.ln.length?'1':'';  // 오른손·왼손 따로 연습 버튼을 켜요
   L.hands=L.rh&&L.lh?'B':L.rh?'R':'L';
   L.loaded=true;
@@ -879,7 +1037,8 @@ function openPlay(id,opts){
   const L=id==='free'?null:LIB.find(x=>x.id===id);
   view='play';$('#home').hidden=true;$('#play').hidden=false;scrollTo(0,0);
   P={L,mode:'wait',hands:L?L.hands:'B',tempo:+$('#tempo').value,run:false,now:0,ramp:!!S.ramp,quiz:opts&&opts.quiz||null};
-  $('#ptitle').textContent=P.quiz?(GAMES[P.quiz.type]?GAMES[P.quiz.type].t:P.quiz.type==='dyn'?'동물 소리 셈여림':'음표 퀴즈 · '+QZ[P.quiz.lvl].t):L?(L.lv>=0?`${ALL.indexOf(L)+1}. ${L.t}`:`${L.mine?'내 곡':'자유곡'} · ${L.t}`):'자유 연주 · 연결 확인';
+  if(L&&opts&&opts.hands)P.hands=opts.hands;if(L&&opts&&opts.mode)P.mode=opts.mode;
+  $('#ptitle').textContent=P.quiz?(GAMES[P.quiz.type]?GAMES[P.quiz.type].t:P.quiz.type==='dyn'?'동물 소리 셈여림':'음표 퀴즈 · '+QZ[P.quiz.lvl].t):L?(L.lv>=0?`${ALL.indexOf(L)+1}. ${L.t}`:L.exam?`🎓 졸업 시험 · ${L.t}`:L.drillOf?`② ${L.t}`:`${L.mine?'내 곡':'자유곡'} · ${L.t}`):'자유 연주 · 연결 확인';
   for(const s of ['#modeSeg','#handSeg','#tempo','#metroBtn'])$(s).hidden=!L;
   if(L){
     $('#handSeg').querySelectorAll('button').forEach(b=>{b.disabled=(b.dataset.h==='R'&&!L.rh)||(b.dataset.h==='L'&&!L.lh)||(b.dataset.h==='B'&&L.hands!=='B')});
@@ -986,9 +1145,16 @@ function showStart(){
   if(!L){if(!(P.quiz&&GAMES[P.quiz.type]))ov.hidden=true;return}
   const mt={wait:'맞는 건반을 칠 때까지 기다려 줘요.',rhythm:'음악이 멈추지 않아요. 음표가 빛나는 선에 닿을 때 쳐요.',listen:'먼저 들어 보면서 손가락 번호를 봐요.',mem:'앱이 한 마디를 들려주면, 기억해서 똑같이 쳐요. 맞히면 개구리가 다음 연잎으로 건너가요.'}[P.mode];
   ov.hidden=false;
+  const pf=prof(),stp=pf&&L.learn&&L.lv>=0?((pf.steps=pf.steps||{})[L.id]=pf.steps[L.id]||{}):null;
+  if(stp&&!stp.l){stp.l=1;save()}
+  const steps=L.learn&&L.lv>=0?`<div class="steps">
+      <div class="stp learn"><b>① 배우기 <span class="ok">✔</span></b><div class="card"><i>${L.learn[0]}</i><div><b style="font-family:Jua;font-size:19px">${esc(L.learn[1])}</b><div>${esc(L.learn[2])}</div></div></div></div>
+      <div class="stp"><b>② 손가락 연습 ${stp&&stp.d?'<span class="ok">✔</span>':''}</b>${L.drill?`<div class="row2"><span class="lbl" style="flex:1">“${esc(L.learn[1])}”만 짧게 연습해요.</span><button class="ghost" id="drillBtn">연습하기</button></div>`:L.hands==='B'?`<div class="row2"><span class="lbl" style="flex:1">한 손씩 먼저 익혀요.</span><button class="ghost" id="oneR">오른손만</button><button class="ghost" id="oneL">왼손만</button></div>`:'<span class="lbl">이 레슨은 바로 곡을 쳐도 돼요.</span>'}</div>
+      <div class="stp"><b>③ 곡 치기 ${pf&&(pf.stars[L.id]||0)>=1?'<span class="ok">'+'★'.repeat(pf.stars[L.id])+'</span>':''}</b><span class="lbl">${esc(L.goal)}</span></div>
+    </div>`:'';
   ov.innerHTML=`<div class="box">
     <h3>${esc(L.t)}</h3>
-    <p>${esc(L.goal)}</p>
+    ${steps||`<p>${esc(L.goal)}</p>`}
     <div class="tip"><b>도움말</b> · ${esc(L.tip)}</div>
     <p class="lbl">${esc(mt)}</p>
     ${P.mode==='mem'?`<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="memStack" ${S.memStack?'checked':''} style="width:22px;height:22px"> 이어서 쌓기: 1마디 → 1~2마디 → 1~3마디 → 1~4마디처럼 늘려 가요</label>
@@ -999,6 +1165,8 @@ function showStart(){
   if($('#memStack')){$('#memStack').onchange=e=>{S.memStack=e.target.checked;save()};$('#memStaff').onchange=e=>{S.memStaff=e.target.checked;save()}}
   if($('#copyMine'))$('#copyMine').onclick=()=>{const t=codeOf(mineOf(L.id));(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>{$('#copyMine').textContent='복사했어요 ✓'}).catch(()=>prompt('아래 코드를 길게 눌러 복사하세요',t))};
   $('#goBtn').onclick=()=>{ov.hidden=true;begin()};
+  if($('#drillBtn'))$('#drillBtn').onclick=()=>openPlay(L.drill.id);
+  for(const h of ['R','L'])if($('#one'+h))$('#one'+h).onclick=()=>{P.hands=h;if(P.mode==='listen')P.mode='wait';prepare();syncBar();ov.hidden=true;begin()};
 }
 function begin(){prepare();if(P.mode==='mem'){P.loop=null;loopUI();memInit()}if(P.loop&&P.loop.b!=null){P.loop.n=0;P.loop.e0=0;seek(P.loop.a-1);loopUI()}P.run=true;P.paused=false;$('#pauseBtn').hidden=false;$('#pauseBtn').textContent='멈춤';ac()}
 function togglePause(){
@@ -1066,6 +1234,7 @@ function step(dt){
 
 function finish(){
   P.run=false;P.done=true;flushTime();$('#pauseBtn').hidden=true;
+  if(P.L.exam)return examFinish();
   const L=P.L,N=P.req.length;
   let acc=1,k=0;
   if(P.mode==='mem'){const sn=P.mem.segs.length;acc=sn/(sn+P.mem.oops);k=P.mem.oops<=1?3:acc>=.7?2:1;$('#gameUI').hidden=true}
@@ -1074,9 +1243,17 @@ function finish(){
   // 양손 곡을 한 손만 연습했을 때는 별을 최대 2개로
   if(P.mode!=='listen'&&L.hands==='B'&&P.hands!=='B')k=Math.min(k,2);
   const p=prof();let best=false;
-  if(p&&P.mode!=='listen'&&k>(p.stars[L.id]||0)){p.stars[L.id]=k;best=true}
+  if(p&&!L.hide&&P.mode!=='listen'&&k>(p.stars[L.id]||0)){p.stars[L.id]=k;best=true}
+  // ② 손가락 연습 완료 표시 (손가락 연습 곡, 또는 양손 곡을 한 손씩)
+  let stepNext='';
+  if(p&&P.mode!=='listen'&&k>=1){
+    const sid=L.drillOf||(L.lv>=0&&L.hands==='B'&&P.hands!=='B'?L.id:null);
+    if(sid){p.steps=p.steps||{};(p.steps[sid]=p.steps[sid]||{}).d=1;save()}
+  }
+  if(L.drillOf)stepNext='<button class="go" id="toSong">③ 곡 치러 가기</button>';
+  else if(L.lv>=0&&L.hands==='B'&&P.hands!=='B'&&P.mode!=='listen')stepNext=`<button class="ghost" id="otherHand">${P.hands==='R'?'왼손만':'오른손만'}</button><button class="go" id="bothHands">③ 양손으로 곡 치기</button>`;
   let weak=[];
-  if(p){
+  if(p&&!L.hide){
     p.plays=p.plays||{};const pl=p.plays[L.id]=p.plays[L.id]||{c:0};pl.c++;pl.last=Date.now();pl.k=Math.max(pl.k||0,k);
     if(P.mode!=='listen'){
       p.weak=p.weak||{};const old=p.weak[L.id]||{},nw={};
@@ -1103,13 +1280,17 @@ function finish(){
     ${nb.map(b=>`<p style="margin:0;font-size:18px">🎉 새 배지: ${b.i} <b>${esc(b.t)}</b></p>`).join('')}
     <div class="row">
       <button class="ghost" id="again">다시 하기</button>
-      ${P.mode==='listen'?'<button class="go" id="tryIt">직접 쳐 보기</button>':nx&&unlocked(p,i+1)?'<button class="go" id="nextL">다음 레슨</button>':''}
+      ${stepNext?stepNext:P.mode==='listen'?'<button class="go" id="tryIt">직접 쳐 보기</button>':nx&&unlocked(p,i+1)?'<button class="go" id="nextL">다음 레슨</button>':''}
     </div>
   </div>`;
   $('#again').onclick=()=>{ov.hidden=true;begin()};
   ov.querySelectorAll('[data-wb]').forEach(b=>b.onclick=()=>{const a=barAt(+b.dataset.wb);P.loop={a,b:Math.min(P.end,a+P.L.bar),n:0,e0:0};ov.hidden=true;begin();seekHint(`${b.dataset.wb}마디를 반복해요. 끄려면 구간 반복 버튼을 눌러요`)});
   if($('#tryIt'))$('#tryIt').onclick=()=>{P.mode='wait';prepare();syncBar();showStart()};
   if($('#nextL'))$('#nextL').onclick=()=>openPlay(nx.id);
+  if($('#toSong'))$('#toSong').onclick=()=>openPlay(L.drillOf);
+  if($('#otherHand'))$('#otherHand').onclick=()=>{P.hands=P.hands==='R'?'L':'R';prepare();syncBar();ov.hidden=true;begin()};
+  if($('#bothHands'))$('#bothHands').onclick=()=>{P.hands='B';prepare();syncBar();showStart()};
+  if(L.lv>=0&&nx&&nx.lv!==L.lv&&p&&examReady(p,L.lv)&&!graded(p,L.lv)){const r=ov.querySelector('.row');if(r){const b=document.createElement('button');b.className='go';b.textContent=`🎓 ${L.lv+1}단계 졸업 시험 보기`;b.onclick=()=>{closePlay();openExam(L.lv)};r.appendChild(b)}}
 }
 
 /* ---------- 그리기 ---------- */
@@ -1855,6 +2036,74 @@ function gameOver(score){
   $('#gAgain').onclick=()=>{ov.hidden=true;z.ph='play';z.lt=0;$('#gameBtns').innerHTML='';g.start(z);gHud()};
 }
 
+/* ---------- 단계 졸업 시험: ① 악보 보고 치기 ② 박자 맞추기 ③ 듣고 따라 치기 ---------- */
+const EXP=[
+  {rng:[60,67],du:[1,2,4],lh:0,bar:4},{rng:[60,69],du:[1,1,2,3],lh:0,bar:4},{rng:[60,67],du:[1,2,4],lh:1,bar:4},
+  {rng:[60,69],du:[1,1,2],lh:1,bar:4},{rng:[60,72],du:[.5,1,1,2],lh:1,bar:3},{rng:[62,74],du:[.5,1,1,2],lh:1,bar:3,sh:1},
+  {rng:[60,74],du:[.5,.5,1,1.5],lh:2,bar:4},{rng:[60,76],du:[.5,.5,1],lh:2,bar:4},{rng:[57,79],du:[.25,.5,.5,1],lh:2,bar:4}];
+const XPART=[['악보 보고 치기','처음 보는 짧은 악보를 틀리지 않게 쳐요 · 정확도 80% 이상'],['박자 맞추기','음악에 맞춰 리듬을 쳐요 · 70% 이상'],['듣고 따라 치기','들은 멜로디를 기억해서 쳐요 · 다시 듣기 2번 이하']];
+const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nn=n=>NN[n%12]+(Math.floor(n/12)-1);
+function genRhythm(c,bars){const out=[];for(let b=0;b<bars;b++){let r=c.bar;const bar=[];
+    if(b===bars-1){bar.push(r);out.push(bar);break}
+    while(r>1e-6){let d=rnd(c.du.filter(x=>x<=r+1e-6));if(d===undefined)d=r;if(d<1&&r>=1){const k=Math.round(1/d);for(let i=0;i<k;i++)bar.push(d);r-=1}else{bar.push(d);r-=d}}
+    out.push(bar)}return out}
+function genExam(li,part){
+  const c=EXP[Math.min(li,EXP.length-1)],ton=c.sh?67:60;
+  const W=[];for(let n=c.rng[0];n<=c.rng[1];n++)if((c.sh?[0,2,4,6,7,9,11]:[0,2,4,5,7,9,11]).includes(n%12))W.push(n);
+  const bars=part===2?2:4,rh=genRhythm(c,bars);
+  let i=Math.max(0,W.indexOf(ton)),notes=[];
+  rh.forEach((bar,bi)=>bar.forEach((d,k)=>{const last=bi===rh.length-1;
+    if(!(bi===0&&k===0)&&!last){const st=rnd([-2,-1,-1,1,1,2,0]);i=Math.min(W.length-1,Math.max(0,i+st))}
+    if(last)i=Math.max(0,W.indexOf(ton));
+    notes.push(part===1?`${nn(ton)}/${d}`:`${nn(W[i])}/${d}`)}));
+  const rs=[];let q=0;rh.forEach(bar=>{rs.push(notes.slice(q,q+bar.length).join(' '));q+=bar.length});
+  let lh='';
+  if(part===0&&c.lh){const root=c.sh?[43,50]:[48,43],mk=b=>b===bars-1?root[0]:root[b%2];
+    lh=Array.from({length:bars},(_,b)=>c.lh===1?`${nn(mk(b))}/${c.bar}`:Array.from({length:c.bar},(_,k)=>nn(k%2?mk(b)+7:mk(b))+'/1').join(' ')).join(' | ')}
+  const L={id:`x${li}_${part}_${Date.now()}`,t:`${li+1}단계 · ${XPART[part][0]}`,by:'졸업 시험',c:'시험',bpm:part===1?72:66,bar:c.bar,ts:c.bar===3?'3/4':'4/4',pk:0,lv:-1,hide:true,
+    rh:rs.join(' | '),lh,fr:nn(W[0]),fl:'C3',exam:{li,part},goal:XPART[part][1],tip:part===0?'천천히, 악보를 보며 한 음씩. 틀려도 앱이 기다려 줘요.':part===1?'메트로놈을 잘 들어요. 음은 모두 같은 건반이에요.':'잘 듣고, 기억해서 쳐요. 막히면 🔊 다시 듣기를 눌러요.'};
+  L.rn=parse(L.rh,4,'R');L.ln=parse(L.lh,3,'L');autoFinger(L.rn,'R',null,L);autoFinger(L.ln,'L',null,L);
+  L.rh=L.rn.length?L.rh:'';L.hands=L.rn.length&&L.ln.length?'B':'R';
+  for(let k=LIB.length-1;k>=0;k--)if(LIB[k].exam&&LIB[k].exam.li===li&&LIB[k].exam.part===part)LIB.splice(k,1);
+  LIB.push(L);return L;
+}
+function openExam(li){
+  const p=prof();if(!p){openAdd();return}
+  const m=$('#modal'),ex=((p.exam=p.exam||{})[LV[li].key]=p.exam[LV[li].key]||{}),rd=examReady(p,li),ps=graded(p,li);
+  m.hidden=false;
+  m.innerHTML=`<form onsubmit="return false" style="max-width:560px">
+    ${ps?`<div class="diploma"><div style="font-size:44px">🎓</div><h2 style="font-size:28px">졸 업 장</h2><p style="font-size:18px"><b>${esc(p.name)}</b>${p.age<19?' 어린이는':' 님은'}<br><b>${esc(LV[li].name)}</b>의<br>모든 레슨과 졸업 시험을 훌륭하게 마쳤기에<br>이 졸업장을 드립니다.</p><p class="lbl">${new Date(p.grad[LV[li].key]).toLocaleDateString('ko-KR')} · 건반 친구</p></div>`:`<h2 style="font-size:26px">🎓 ${li+1}단계 졸업 시험</h2>
+    <p class="lbl">${rd?'세 가지를 모두 통과하면 졸업이에요! 순서는 마음대로, 몇 번이든 다시 할 수 있어요. 문제는 할 때마다 새로 만들어져요.':'이 단계 레슨에서 모두 별을 1개 이상 받으면 시험을 볼 수 있어요.'}</p>`}
+    ${XPART.map((x,i)=>`<div class="xpart"><span style="font-size:26px">${ex[i]?'✅':['📖','🥁','👂'][i]}</span><span class="t"><b>${i+1}. ${x[0]}</b><small>${x[1]}</small></span>${rd?`<button type="button" class="${ex[i]?'ghost':'go'}" data-xp="${i}">${ex[i]?'다시':'도전'}</button>`:''}</div>`).join('')}
+    <div style="display:flex;justify-content:flex-end"><button type="button" class="ghost" id="xClose">닫기</button></div>
+  </form>`;
+  $('#xClose').onclick=()=>{m.hidden=true};
+  m.querySelectorAll('[data-xp]').forEach(b=>b.onclick=()=>{const part=+b.dataset.xp,L=genExam(li,part);m.hidden=true;
+    if(part===2){S.memStack=false;S.memStaff=true}
+    openPlay(L.id,{mode:['wait','rhythm','mem'][part]})});
+}
+function examFinish(){
+  const L=P.L,{li,part}=L.exam,p=prof(),N=P.req.length;let acc=0,pass=false,info='';
+  if(P.mode==='mem'){$('#gameUI').hidden=true;pass=P.mem.oops<=2;info=`다시 들은 횟수 ${P.mem.oops}번`}
+  else if(P.mode==='wait'){acc=N/(N+P.wrong);pass=acc>=.8;info=`정확도 ${Math.round(acc*100)}% · 틀린 건반 ${P.wrong}번`}
+  else if(P.mode==='rhythm'){acc=N?P.hits/N:0;pass=acc>=.7;info=`박자 맞힌 음 ${P.hits}/${N} (${Math.round(acc*100)}%)`}
+  let grad=false,nb=[];
+  if(p){const key=LV[li].key,ex=((p.exam=p.exam||{})[key]=p.exam[key]||{});if(pass)ex[part]=1;
+    if([0,1,2].every(i=>ex[i])&&!graded(p,li)){(p.grad=p.grad||{})[key]=Date.now();grad=true}
+    save();nb=checkBadges(p)}
+  const ov=$('#ov');ov.hidden=false;
+  ov.innerHTML=`<div class="box">
+    <div style="font-size:54px">${grad?'🎓':pass?'✅':'💪'}</div>
+    <h3>${grad?`${li+1}단계 졸업을 축하해요!`:pass?'통과했어요!':'아깝다! 다시 도전해요'}</h3>
+    <p class="lbl">${esc(XPART[part][0])} · ${info}</p>
+    ${grad?`<p>다음 단계가 열렸어요. 졸업장은 단계 목록의 졸업 시험 카드에서 볼 수 있어요.</p>`:''}
+    ${nb.map(b=>`<p style="margin:0;font-size:18px">🎉 새 배지: ${b.i} <b>${esc(b.t)}</b></p>`).join('')}
+    <div class="row"><button class="ghost" id="xRetry">새 문제로 다시</button><button class="go" id="xBack">시험 목록으로</button></div>
+  </div>`;
+  $('#xRetry').onclick=()=>{const L2=genExam(li,part);openPlay(L2.id,{mode:P.mode})};
+  $('#xBack').onclick=()=>{closePlay();openExam(li)};
+}
+
 /* ---------- 칭찬 배지 · 스티커 달력 ---------- */
 const BADGES=[
   {id:'first',i:'🌱',t:'첫 별',d:'별을 처음 받았어요',ok:p=>tStars(p)>=1},
@@ -1864,7 +2113,8 @@ const BADGES=[
   {id:'st3',i:'🔥',t:'3일 연속',d:'3일 연속 연습',ok:p=>streak(p)>=3},
   {id:'st7',i:'🚀',t:'7일 연속',d:'일주일 내내 연습',ok:p=>streak(p)>=7},
   {id:'h1',i:'⏰',t:'1시간 연습',d:'모두 합쳐 1시간',ok:p=>Object.values(p.days||{}).reduce((a,b)=>a+b,0)>=3600},
-  ...LV.map((lv,i)=>({id:'lv'+i,i:'🎓',t:`${i+1}단계 졸업`,d:`${i+1}단계 레슨 모두 별 받기`,ok:p=>lv.ls.every(L=>(p.stars[L.id]||0)>=1)})),
+  ...LV.map((lv,i)=>({id:lv.key,i:'🌟',t:`${i+1}단계 완주`,d:`${i+1}단계 레슨 모두 별 받기`,ok:p=>lv.ls.every(L=>(p.stars[L.id]||0)>=1)})),
+  ...LV.map((lv,i)=>({id:'g_'+lv.key,i:'🎓',t:`${i+1}단계 졸업`,d:`${i+1}단계 졸업 시험 합격`,ok:p=>!!(p.grad||{})[lv.key]})),
   {id:'quiz',i:'🎯',t:'음표 박사',d:'음표 퀴즈 만점',ok:p=>Object.values(p.quiz||{}).some(v=>v>=QN)},
   {id:'dyn',i:'🎚️',t:'셈여림 달인',d:'셈여림 게임 7개 이상',ok:p=>(p.dyn||0)>=7},
   {id:'balloon',i:'🎈',t:'풍선 사냥꾼',d:'풍선 30개 터뜨리기',ok:p=>Object.entries(p.games||{}).some(([k,v])=>k.startsWith('balloon')&&v>=30)},
