@@ -260,6 +260,7 @@ select.ib{appearance:none;padding-inline-end:12px}
         <input id="libQ" type="search" placeholder="곡 이름이나 작곡가 검색" aria-label="곡 검색">
         <select id="libSort" aria-label="정렬"><option value="diff">쉬운 곡부터</option><option value="name">가나다순</option><option value="recent">최근 연습한 곡</option><option value="todo">아직 안 친 곡</option></select>
         <button class="ghost" id="codeBtn">📋 곡 코드 붙여넣기</button>
+        <button class="ghost" id="mp3Btn">🎧 mp3로 곡 만들기</button>
         <div class="seg" id="catSeg"></div>
       </div>
       <div id="libG"></div>
@@ -302,6 +303,7 @@ select.ib{appearance:none;padding-inline-end:12px}
           <li>CC BY-SA 4.0: 슈만 멜로디·병정 행진곡·즐거운 농부, 모차르트 소나타 K.545 (Mutopia Project 기여자 입력본, 변경: 앱용 음표 데이터로 변환)</li>
           <li>CC BY 4.0: 파헬벨 캐논 멜로디 (Mutopia Project 기여자 입력본, 변경: 앱용으로 변환하고 기본 베이스 추가)</li>
         </ul>
+        <p>“mp3로 곡 만들기”는 Spotify의 <a href="https://github.com/spotify/basic-pitch-ts">Basic Pitch</a>(Apache 2.0)와 TensorFlow.js(Apache 2.0)를 써서 태블릿 안에서 음을 인식해요.</p>
         <p>나머지 동요와 쉬운 편곡은 전래곡·저작권 만료곡의 멜로디를 직접 옮겨 적은 거예요.</p>
       </details>
     </footer>
@@ -1372,7 +1374,7 @@ const dynName=v=>v<.42?'여리게 (p)':v<.7?'보통 (mf)':'세게 (f)';
 
 /* ---------- 내 곡 만들기 (녹음) ---------- */
 function mkMine(m){
-  const L={id:m.id,t:m.t,by:'내가 만든 곡',c:'내 곡',bpm:m.bpm,bar:m.bar,pk:0,lv:-1,mine:true,goal:'피아노로 직접 녹음한 곡이에요.',tip:'녹음할 때처럼 천천히, 박자를 세며 쳐 봐요.',rn:[],ln:[]};
+  const L={id:m.id,t:m.t,by:m.by||'내가 만든 곡',c:'내 곡',bpm:m.bpm,bar:m.bar,pk:0,lv:-1,mine:true,goal:m.goal||'피아노로 직접 녹음한 곡이에요.',tip:'녹음할 때처럼 천천히, 박자를 세며 쳐 봐요.',rn:[],ln:[]};
   if(m.src){L.by='교재에서 옮긴 곡';L.goal=m.goal||'교재 악보를 옮긴 곡이에요.';L.tip=m.tip||'처음에는 기다리기 모드로 천천히 쳐 봐요.';L.ts=m.ts;L.pk=m.pk||0;
     L.rn=parse(m.src.rh,4,'R');L.ln=parse(m.src.lh,3,'L');}
   else for(const [t,d,n,h] of m.n){const o={t,d,h:h?'L':'R',...spell(n)};(h?L.ln:L.rn).push(o)}
@@ -1434,6 +1436,89 @@ function recStop(silent){
     m.hidden=true;openPlay(mm.id);
   };
 }
+/* ---------- mp3로 곡 만들기 (Spotify Basic Pitch, 기기 안에서 처리) ---------- */
+let bpLoad=null;
+const loadBP=()=>bpLoad||(bpLoad=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='bp/bp.js';sc.onload=()=>ok(window.BP);sc.onerror=()=>{bpLoad=null;no(new Error('음 인식 프로그램을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'))};document.head.appendChild(sc)}));
+async function transcribe(file,maxSec,prog){
+  const BP=await loadBP();prog(.02,'음 인식 프로그램 준비 중…');
+  try{await BP.tf.setBackend('webgl')}catch(e){}if(BP.tf.getBackend()!=='webgl')await BP.tf.setBackend('cpu');
+  const raw=await file.arrayBuffer();
+  const dec=await new Promise((ok,no)=>{const a=ac()||new AudioContext();a.decodeAudioData(raw.slice(0),ok,()=>no(new Error('이 파일은 열 수 없어요. mp3, m4a, wav 파일을 골라 주세요.')))});
+  const dur=Math.min(dec.duration,maxSec||dec.duration);
+  const off=new OfflineAudioContext(1,Math.ceil(dur*22050),22050),src=off.createBufferSource();src.buffer=dec;src.connect(off.destination);src.start(0,0,dur);
+  prog(.06,'소리를 준비하는 중…');const buf=await off.startRendering();
+  const model=new BP.BasicPitch('bp/model.json');const fr=[],on=[],co=[];
+  await model.evaluateModel(buf,(f,o,c)=>{fr.push(...f);on.push(...o);co.push(...c)},p=>prog(.08+p*.88,'음을 듣는 중…'));
+  prog(.97,'음표로 정리하는 중…');
+  const ns=BP.noteFramesToTime(BP.outputToNotesPoly(fr,on,.5,.3,11)).filter(n=>n.pitchMidi>=21&&n.pitchMidi<=108);
+  const mx=Math.max(...ns.map(n=>n.amplitude),.01);
+  return {dur,notes:ns.filter(n=>n.amplitude>=mx*.22).map(n=>({t:n.startTimeSeconds,d:n.durationSeconds,n:n.pitchMidi,a:n.amplitude}))};
+}
+// 빠르기(BPM) 추측: 음 시작들이 8분음표 격자에 가장 잘 맞는 빠르기
+function guessBpm(notes){
+  const ts=[...new Set(notes.map(n=>Math.round(n.t*50)/50))].sort((a,b)=>a-b);if(ts.length<4)return 90;
+  let best=90,bs=1e9;
+  for(let bpm=56;bpm<=168;bpm++){const g=30/bpm;let e=0;
+    let bo=0,be=1e9;for(let k=0;k<12;k++){const o=ts[0]+g*k/12;let s2=0;for(const t of ts){const r=((t-o)/g)%1;s2+=Math.min(Math.abs(r),Math.abs(1-r),Math.abs(r+1))}if(s2<be){be=s2;bo=o}}
+    e=be/ts.length+Math.abs(Math.log2(bpm/96))*.06;if(e<bs){bs=e;best=bpm}}
+  return best;
+}
+function arrange(tr,bpm,bar,mode){
+  const beat=60/bpm,g=mode==='full'?.25:.5,t0=tr.notes.length?Math.min(...tr.notes.map(n=>n.t)):0;
+  let ns=tr.notes.map(n=>({t:Math.round((n.t-t0)/beat/g)*g,d:Math.max(g,Math.round(n.d/beat/g)*g),n:n.n,a:n.a}));
+  const key=new Set();ns=ns.filter(n=>{const k=n.t+':'+n.n;if(key.has(k))return false;key.add(k);return true});
+  const byT=new Map();for(const n of ns){if(!byT.has(n.t))byT.set(n.t,[]);byT.get(n.t).push(n)}
+  // 배음(한 옥타브·12도·두 옥타브 위에 약하게 들리는 소리) 지우기
+  for(const [t,g2] of byT){const keep=g2.filter(n=>!g2.some(l=>[12,19,24,28,31].includes(n.n-l.n)&&n.a<l.a*.6));byT.set(t,keep)}
+  const out=[];
+  for(const [t,g2] of byT){g2.sort((a,b)=>b.n-a.n);
+    if(mode==='easy'){const hi=g2[0];if(hi.n>=55)out.push([t,hi.d,hi.n,0]);const lo=g2[g2.length-1];if(lo.n<55&&lo!==hi)out.push([t,lo.d,lo.n,1])}
+    else{const R=g2.filter(n=>n.n>=60).slice(0,4),L=g2.filter(n=>n.n<60).slice(-4);for(const n of R)out.push([t,n.d,n.n,0]);for(const n of L)out.push([t,n.d,n.n,1])}}
+  // 같은 손 안에서 다음 음이 나오면 앞 음을 끊어요 (쉽게 모드)
+  if(mode==='easy')for(const h of [0,1]){const hs=out.filter(x=>x[3]===h).sort((a,b)=>a[0]-b[0]);for(let i=0;i<hs.length-1;i++)hs[i][1]=Math.max(g,Math.min(hs[i][1],hs[i+1][0]-hs[i][0]))}
+  out.sort((a,b)=>a[0]-b[0]||a[2]-b[2]);
+  return out;
+}
+$('#mp3Btn').onclick=()=>{
+  const md=$('#modal');md.hidden=false;
+  md.innerHTML=`<form id="mp3F" style="max-width:520px">
+    <h2 style="font-size:26px">🎧 mp3로 곡 만들기</h2>
+    <p class="lbl" style="margin:0"><b>피아노만 연주한 녹음</b>이 가장 잘 돼요. 노래나 다른 악기가 섞이면 음표가 엉망이 될 수 있어요. 파일은 이 태블릿 안에서만 처리되고 어디에도 올라가지 않아요.</p>
+    <label>음악 파일<input type="file" id="mFile" accept="audio/*,.mp3,.m4a,.wav" required style="padding:10px"></label>
+    <label>길이<select id="mLen"><option value="30">처음 30초</option><option value="60" selected>처음 1분</option><option value="120">처음 2분</option><option value="0">전체 (오래 걸려요)</option></select></label>
+    <label>만드는 방식<select id="mMode"><option value="easy">쉽게: 멜로디 + 베이스만 (아이 추천)</option><option value="full">원곡에 가깝게: 화음까지 모두</option></select></label>
+    <label>박자<select id="mBar"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option></select></label>
+    <div id="mProg" hidden><div class="meter" style="width:100%;background:var(--line)"><i id="mBarI" style="width:0%"></i></div><p class="lbl" id="mTxt" style="margin:6px 0 0"></p></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="ghost" id="mCancel">취소</button><button class="go" id="mGo">음표 만들기</button></div>
+  </form>`;
+  let busy=false;
+  $('#mCancel').onclick=()=>{if(!busy)md.hidden=true};
+  $('#mp3F').onsubmit=async e=>{e.preventDefault();if(busy)return;const f=$('#mFile').files[0];if(!f)return;busy=true;$('#mGo').disabled=true;$('#mCancel').disabled=true;$('#mProg').hidden=false;
+    const prog=(v,t)=>{$('#mBarI').style.width=Math.round(v*100)+'%';$('#mTxt').textContent=`${t} ${Math.round(v*100)}%`};
+    try{const tr=await transcribe(f,+$('#mLen').value,prog);busy=false;
+      if(!tr.notes.length)throw new Error('음을 찾지 못했어요. 피아노 소리가 잘 들리는 파일로 다시 해 봐요.');
+      mp3Result(tr,f.name.replace(/\.[^.]+$/,'').slice(0,24),$('#mMode').value,+$('#mBar').value)}
+    catch(err){busy=false;$('#mGo').disabled=false;$('#mCancel').disabled=false;$('#mTxt').textContent='❌ '+err.message}};
+};
+function mp3Result(tr,name,mode,bar){
+  const md=$('#modal');let bpm=guessBpm(tr.notes);
+  md.innerHTML=`<form id="mSave" style="max-width:520px">
+    <h2 style="font-size:26px">악보가 만들어졌어요</h2>
+    <p class="lbl" id="mInfo" style="margin:0"></p>
+    <label>곡 이름<input id="mName" maxlength="24" required value="${esc(name)}"></label>
+    <label>빠르기 (BPM, 자동으로 추측했어요)<input id="mBpm" type="number" min="40" max="200" value="${bpm}"></label>
+    <p class="lbl" style="margin:0">박자가 이상하면 빠르기를 절반이나 두 배로 바꿔 보고 “다시 정리”를 눌러요.</p>
+    <label>만드는 방식<select id="mMode2"><option value="easy" ${mode==='easy'?'selected':''}>쉽게: 멜로디 + 베이스만</option><option value="full" ${mode==='full'?'selected':''}>원곡에 가깝게</option></select></label>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="ghost" id="mNo">취소</button><button type="button" class="ghost" id="mRe">다시 정리</button><button class="go">저장하고 열기</button></div>
+  </form>`;
+  let arr;const re=()=>{bpm=Math.max(40,Math.min(200,+$('#mBpm').value||90));arr=arrange(tr,bpm,bar,$('#mMode2').value);const len=arr.length?Math.max(...arr.map(x=>x[0]+x[1])):0;
+    $('#mInfo').textContent=`${Math.round(tr.dur)}초 분량 · 음표 ${arr.length}개 · 약 ${Math.ceil(len/bar)}마디 · 오른손 ${arr.filter(x=>!x[3]).length} / 왼손 ${arr.filter(x=>x[3]).length}`};
+  re();$('#mRe').onclick=re;$('#mNo').onclick=()=>{md.hidden=true};
+  $('#mSave').onsubmit=e=>{e.preventDefault();re();
+    const m={id:'u'+Date.now(),t:$('#mName').value.trim()||'mp3 곡',by:'mp3에서 만든 곡',goal:'mp3 녹음을 음표로 바꾼 곡이에요. 틀린 음이 있을 수 있어요.',bpm,bar,n:arr};
+    S.mine.push(m);save();LIB.push(mkMine(m));md.hidden=true;libCat='내 곡';renderLib();if(!prof()){openAdd(m.id);return}openPlay(m.id)};
+}
+
 /* ---------- 곡 코드 붙여넣기 (교재 사진을 옮긴 곡) ---------- */
 const mineOf=id=>S.mine.find(m=>m.id===id);
 const KEYS={'제목':'t','박자':'ts','빠르기':'bpm','못갖춘마디':'pk','오른손':'rh','왼손':'lh','목표':'goal','도움말':'tip'};
