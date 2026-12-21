@@ -295,7 +295,7 @@ select.ib{appearance:none;padding-inline-end:12px}
         <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="unlockAll" style="width:22px;height:22px"> 모든 레슨 열기 (보호자용)</label></p>
       </div>
     </section>
-    <footer><b>앱 버전 2026.12.21-3 (라 캄파넬라 추가)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
+    <footer><b>앱 버전 2026.12.21-4 (라 캄파넬라 원곡 · 한 손 연습)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
       <details style="margin-top:12px"><summary>악보 출처와 라이선스</summary>
         <p>5단계 전체 버전 곡과 그린슬리브스(반주 포함), 첫 번째 노엘은 <a href="https://www.mutopiaproject.org">Mutopia Project</a>의 공개 악보를 앱 형식으로 바꾼 거예요. 곡 자체는 모두 저작권이 끝났고, 악보 입력본의 라이선스는 다음과 같아요.</p>
         <ul>
@@ -304,7 +304,7 @@ select.ib{appearance:none;padding-inline-end:12px}
           <li>CC BY 4.0: 파헬벨 캐논 멜로디 (Mutopia Project 기여자 입력본, 변경: 앱용으로 변환하고 기본 베이스 추가)</li>
         </ul>
         <p>“mp3로 곡 만들기”는 Spotify의 <a href="https://github.com/spotify/basic-pitch-ts">Basic Pitch</a>(Apache 2.0)와 TensorFlow.js(Apache 2.0)를 써서 태블릿 안에서 음을 인식해요.</p>
-        <p>라 캄파넬라 쉬운 버전은 <a href="https://github.com/fosfrancesco/asap-dataset">ASAP 데이터셋</a>(F. Foscarin 외, CC BY-NC-SA 4.0)의 리스트 원곡 악보에서 멜로디와 베이스만 골라 쉽게 편곡했어요. 이 편곡도 같은 조건(출처 표시 · 비상업 · 동일 조건)으로 써 주세요.</p>
+        <p>라 캄파넬라 쉬운 버전은 <a href="https://github.com/fosfrancesco/asap-dataset">ASAP 데이터셋</a>(F. Foscarin 외, CC BY-NC-SA 4.0)의 리스트 원곡 악보를 그대로 옮긴 어려운 버전과, 멜로디와 베이스만 골라 쉽게 편곡한 쉬운 버전이 있어요. 이 편곡도 같은 조건(출처 표시 · 비상업 · 동일 조건)으로 써 주세요.</p>
         <p>피아노 소리는 Alexander Holm의 <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>(CC BY 3.0) 녹음을 작게 줄여서 써요.</p>
         <p>나머지 동요와 쉬운 편곡은 전래곡·저작권 만료곡의 멜로디를 직접 옮겨 적은 거예요.</p>
       </details>
@@ -525,6 +525,7 @@ const FREE=[
  {id:'k3',t:'비창 소나타 3악장 주제 (쉬운 버전)',by:'L. v. 베토벤 (1798) · “베토벤 바이러스”의 원곡',c:'클래식',bpm:104,bar:4,pk:1.5,rh:'G4/.5 C5 D | Eb/1.5 F/.5 D/1.5 Eb/.5 | C/2 C/.5 B4 C5 D | Eb/.5 D Eb F G/1 G | G/3 F/.5 G | Ab/2 D/1 Eb/.5 F | G/2 C/1 C/.5 D | Eb/1 Eb/.5 F D/1 D/.5 Eb | C/1 R/2 F/.5 G | Ab/2 D/1 Eb/.5 F | G/2 C/1 C/.5 D | Eb/1 Eb/.5 F D/1 D/.5 Eb | C/1 Bb/3 | Bb/.5 Ab G F Eb D C B4 | C5/1 C6/2 Bb5/1 | Bb/.5 Ab G F Eb D C B4 | C5/1 D Eb B4 | C5/1 R/3',
   lh:'R/1.5 | C3/2 G2/2 | C3/4 | C3/2 G2/2 | G2/4 | F2/4 | C3/2 Ab2/2 | G2/4 | C3/2 R/2 | F2/4 | C3/2 Ab2/2 | G2/4 | C3/4 | F2/2 G2/2 | Ab2/2 G2/2 | F2/2 G2/2 | C3/1 G2 C3 G2 | C2/1 R/3',goal:'“베토벤 바이러스”가 빌려 온 베토벤의 원래 멜로디예요. 8분음표가 많아서 손가락을 또박또박 움직여요.',tip:'처음에는 빠르기 70%로, 오른손만 먼저 연습해요. 시(B)는 제자리표라서 흰 건반이에요.'},
  {id:'k4',src:'k4',ts:'6/8',t:'라 캄파넬라 (쉬운 전체 버전)',by:'F. 리스트 (1851) · 파가니니 대연습곡 3번',c:'클래식',bpm:60,bar:3,zoom:1.5,goal:'“작은 종”이라는 뜻의 곡이에요. 145마디를 끝까지 쉽게 쳐 봐요.',tip:'원곡(솔#단조)을 흰 건반이 많은 라단조로 옮기고, 빠른 장식음은 빼고 8분음표 멜로디만 남겼어요. 높은 미 소리가 “종소리”예요. 오른손부터 70% 빠르기로 시작해요.',cr:'ASAP 데이터셋 악보에서 편곡 (CC BY-NC-SA 4.0)'},
+ {id:'k5',src:'k5',ts:'6/8',t:'라 캄파넬라 (원곡 전체 · 어려운 버전)',by:'F. 리스트 (1851) · 파가니니 대연습곡 3번',c:'클래식',bpm:96,bar:3,zoom:2,goal:'리스트가 쓴 음을 하나도 빼지 않은 원곡 그대로예요. 오른손·왼손을 따로 먼저 익혀요.',tip:'원곡 조(솔#단조) 그대로예요. 빠르기 50~70%로 한 손씩, 구간 반복으로 4마디씩 연습해요. 박자가 다른 마디(74·99·101마디)는 쉼표를 붙여 6/8 마디에 맞췄어요.',cr:'ASAP 데이터셋 악보 (CC BY-NC-SA 4.0)'},
  {id:'m1',t:'아리랑',by:'한국 전래 민요',c:'민요',bpm:96,bar:3,rh:'G4/1.5 A/.5 G/.5 A/.5 | C5/1.5 D/.5 C/.5 D/.5 | E/1 D/.5 C/.5 A4/.5 C5/.5 | A4/.5 G/2.5 | G/.5 A/.5 G/.5 A/.5 C5/.5 D/.5 | C/1.5 D/.5 C/.5 A4/.5 | G/1 A/.5 C5/.5 A4/.5 G/.5 | G/3 | E5/1.5 G/.5 E/.5 D/.5 | C/1.5 D/.5 C/.5 A4/.5 | C5/1 D/.5 C/.5 A4/.5 C5/.5 | A4/.5 G/2.5 | G/.5 A/.5 G/.5 A/.5 C5/.5 D/.5 | C/1.5 D/.5 C/.5 A4/.5 | G/1 A/.5 C5/.5 A4/.5 G/.5 | G/3',
   lh:'C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3',goal:'세마치 장단(덩-덩 덕쿵)처럼 3박자로 흔들며 쳐요.',tip:'왼손은 도와 솔을 함께 길게 눌러 북소리처럼 받쳐 줘요.'},
  {id:'m2',t:'도라지 타령',by:'한국 전래 민요',c:'민요',bpm:100,bar:3,rh:'G4/1.5 A/.5 C5/1 | A4/1.5 G/.5 E/1 | G/1 A/.5 G/.5 E/.5 D/.5 | C/3 | C5/1.5 C/.5 A4/1 | C5/1 D/.5 C/.5 A4/1 | G/1 A/.5 G/.5 E/.5 G/.5 | A/3 | C5/1.5 D/.5 E/1 | D/1 C/.5 A4/.5 G/1 | E/1 G/.5 A/.5 G/.5 E/.5 | D/3 | G4/1.5 A/.5 C5/1 | A4/1.5 G/.5 E/1 | G/1 A/.5 G/.5 E/.5 D/.5 | C/3',
@@ -863,7 +864,8 @@ async function loadSong(L){
   L.rn=[];L.ln=[];
   for(const [t,d,n,h] of j.n){const o={t,d,h:h?'L':'R',...spell(n,L.flat)};(h?L.ln:L.rn).push(o)}
   autoFinger(L.rn,'R',null,L);autoFinger(L.ln,'L',null,L);
-  L.hands=L.rn.length&&L.ln.length?'B':L.rn.length?'R':'L';
+  L.rh=L.rn.length?'1':'';L.lh=L.ln.length?'1':'';  // 오른손·왼손 따로 연습 버튼을 켜요
+  L.hands=L.rh&&L.lh?'B':L.rh?'R':'L';
   L.loaded=true;
 }
 function openPlay(id,opts){
