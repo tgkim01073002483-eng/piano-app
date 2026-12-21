@@ -1,6 +1,6 @@
 // 건반 친구 오프라인 저장: 앱 파일과 곡 파일을 태블릿에 저장해 두고, 인터넷이 없을 때 꺼내 써요.
-const CACHE='gunban-v6';
-const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',"songs/e1.json","songs/e10.json","songs/e11.json","songs/e12.json","songs/e13.json","songs/e14.json","songs/e15.json","songs/e16.json","songs/e17.json","songs/e2.json","songs/e3.json","songs/e4.json","songs/e5.json","songs/e6.json","songs/e7.json","songs/e8.json","songs/e9.json","songs/k1.json","songs/k2.json",];
+const CACHE='gunban-v7';
+const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',"songs/e1.json","songs/e10.json","songs/e11.json","songs/e12.json","songs/e13.json","songs/e14.json","songs/e15.json","songs/e16.json","songs/e17.json","songs/e2.json","songs/e3.json","songs/e4.json","songs/e5.json","songs/e6.json","songs/e7.json","songs/e8.json","songs/e9.json","songs/k1.json","songs/k2.json","songs/k4.json",];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
