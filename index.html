@@ -315,7 +315,7 @@ select.ib{appearance:none;padding-inline-end:12px}
     <button class="ib" id="back" aria-label="목록으로">← 목록</button>
     <h2 id="ptitle"></h2>
     <div class="seg" id="modeSeg">
-      <button data-m="wait">기다리기</button><button data-m="rhythm">박자 맞추기</button><button data-m="listen">듣기</button>
+      <button data-m="wait">기다리기</button><button data-m="rhythm">박자 맞추기</button><button data-m="listen">듣기</button><button data-m="mem">🐸 기억하기</button>
     </div>
     <div class="seg" id="handSeg">
       <button data-h="R">오른손</button><button data-h="L">왼손</button><button data-h="B">양손</button>
@@ -520,6 +520,8 @@ LV.push({name:'5단계 · 명곡 완주 (전체 버전)',age:'6개월 이상 · 
  ]});
 // 자유곡 라이브러리에만 있는 곡
 const FREE=[
+ {id:'k3',t:'비창 소나타 3악장 주제 (쉬운 버전)',by:'L. v. 베토벤 (1798) · “베토벤 바이러스”의 원곡',c:'클래식',bpm:104,bar:4,pk:1.5,rh:'G4/.5 C5 D | Eb/1.5 F/.5 D/1.5 Eb/.5 | C/2 C/.5 B4 C5 D | Eb/.5 D Eb F G/1 G | G/3 F/.5 G | Ab/2 D/1 Eb/.5 F | G/2 C/1 C/.5 D | Eb/1 Eb/.5 F D/1 D/.5 Eb | C/1 R/2 F/.5 G | Ab/2 D/1 Eb/.5 F | G/2 C/1 C/.5 D | Eb/1 Eb/.5 F D/1 D/.5 Eb | C/1 Bb/3 | Bb/.5 Ab G F Eb D C B4 | C5/1 C6/2 Bb5/1 | Bb/.5 Ab G F Eb D C B4 | C5/1 D Eb B4 | C5/1 R/3',
+  lh:'R/1.5 | C3/2 G2/2 | C3/4 | C3/2 G2/2 | G2/4 | F2/4 | C3/2 Ab2/2 | G2/4 | C3/2 R/2 | F2/4 | C3/2 Ab2/2 | G2/4 | C3/4 | F2/2 G2/2 | Ab2/2 G2/2 | F2/2 G2/2 | C3/1 G2 C3 G2 | C2/1 R/3',goal:'“베토벤 바이러스”가 빌려 온 베토벤의 원래 멜로디예요. 8분음표가 많아서 손가락을 또박또박 움직여요.',tip:'처음에는 빠르기 70%로, 오른손만 먼저 연습해요. 시(B)는 제자리표라서 흰 건반이에요.'},
  {id:'m1',t:'아리랑',by:'한국 전래 민요',c:'민요',bpm:96,bar:3,rh:'G4/1.5 A/.5 G/.5 A/.5 | C5/1.5 D/.5 C/.5 D/.5 | E/1 D/.5 C/.5 A4/.5 C5/.5 | A4/.5 G/2.5 | G/.5 A/.5 G/.5 A/.5 C5/.5 D/.5 | C/1.5 D/.5 C/.5 A4/.5 | G/1 A/.5 C5/.5 A4/.5 G/.5 | G/3 | E5/1.5 G/.5 E/.5 D/.5 | C/1.5 D/.5 C/.5 A4/.5 | C5/1 D/.5 C/.5 A4/.5 C5/.5 | A4/.5 G/2.5 | G/.5 A/.5 G/.5 A/.5 C5/.5 D/.5 | C/1.5 D/.5 C/.5 A4/.5 | G/1 A/.5 C5/.5 A4/.5 G/.5 | G/3',
   lh:'C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3 | C3+G3/3',goal:'세마치 장단(덩-덩 덕쿵)처럼 3박자로 흔들며 쳐요.',tip:'왼손은 도와 솔을 함께 길게 눌러 북소리처럼 받쳐 줘요.'},
  {id:'m2',t:'도라지 타령',by:'한국 전래 민요',c:'민요',bpm:100,bar:3,rh:'G4/1.5 A/.5 C5/1 | A4/1.5 G/.5 E/1 | G/1 A/.5 G/.5 E/.5 D/.5 | C/3 | C5/1.5 C/.5 A4/1 | C5/1 D/.5 C/.5 A4/1 | G/1 A/.5 G/.5 E/.5 G/.5 | A/3 | C5/1.5 D/.5 E/1 | D/1 C/.5 A4/.5 G/1 | E/1 G/.5 A/.5 G/.5 E/.5 | D/3 | G4/1.5 A/.5 C5/1 | A4/1.5 G/.5 E/1 | G/1 A/.5 G/.5 E/.5 D/.5 | C/3',
@@ -863,7 +865,7 @@ $('#back').onclick=closePlay;
 function prepare(){
   const L=P.L;
   P.run=false;P.wrong=0;P.hits=0;P.wi=0;P.ai=0;P.prev=new Set();P.done=false;P.lastBeat=null;
-  $('#loopBtn').hidden=$('#backBarBtn').hidden=$('#rampBtn').hidden=!L;loopUI();rampUI();
+  $('#loopBtn').hidden=$('#backBarBtn').hidden=$('#rampBtn').hidden=!L||P.mode==='mem';P.mem=null;loopUI();rampUI();
   $('#recBtn').hidden=!!L||!!P.quiz;$('#gameUI').hidden=true;P.errs=0;P.errBars=new Map();P.errNotes=new Map();
   if(!L){P.notes=[];setRange(48,84);$('#freeNote').hidden=false;$('#freeNote').innerHTML='<small>건반을 눌러 보세요</small>';$('#hud').hidden=true;if(P.quiz)quizShow();return}
   $('#freeNote').hidden=true;
@@ -948,20 +950,23 @@ function showStart(){
   const L=P.L,ov=$('#ov');
   $('#pauseBtn').hidden=true;
   if(!L){if(!(P.quiz&&GAMES[P.quiz.type]))ov.hidden=true;return}
-  const mt={wait:'맞는 건반을 칠 때까지 기다려 줘요.',rhythm:'음악이 멈추지 않아요. 음표가 빛나는 선에 닿을 때 쳐요.',listen:'먼저 들어 보면서 손가락 번호를 봐요.'}[P.mode];
+  const mt={wait:'맞는 건반을 칠 때까지 기다려 줘요.',rhythm:'음악이 멈추지 않아요. 음표가 빛나는 선에 닿을 때 쳐요.',listen:'먼저 들어 보면서 손가락 번호를 봐요.',mem:'앱이 한 마디를 들려주면, 기억해서 똑같이 쳐요. 맞히면 개구리가 다음 연잎으로 건너가요.'}[P.mode];
   ov.hidden=false;
   ov.innerHTML=`<div class="box">
     <h3>${esc(L.t)}</h3>
     <p>${esc(L.goal)}</p>
     <div class="tip"><b>도움말</b> · ${esc(L.tip)}</div>
     <p class="lbl">${esc(mt)}</p>
+    ${P.mode==='mem'?`<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="memStack" ${S.memStack?'checked':''} style="width:22px;height:22px"> 이어서 쌓기: 1마디 → 1~2마디 → 1~3마디 → 1~4마디처럼 늘려 가요</label>
+    <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="memStaff" ${S.memStaff!==false?'checked':''} style="width:22px;height:22px"> 칠 때 악보도 숨기기 (진짜 외워서 치기)</label>`:''}
     <div class="row">${L.mine?'<button class="ghost" id="delMine">곡 지우기</button>':''}${L.mine&&mineOf(L.id)&&mineOf(L.id).src?'<button class="ghost" id="copyMine">코드 복사</button>':''}<button class="go" id="goBtn">${P.mode==='listen'?'들어 보기':'시작하기'}</button></div>
   </div>`;
   if(L.mine)$('#delMine').onclick=()=>delMine(L.id);
+  if($('#memStack')){$('#memStack').onchange=e=>{S.memStack=e.target.checked;save()};$('#memStaff').onchange=e=>{S.memStaff=e.target.checked;save()}}
   if($('#copyMine'))$('#copyMine').onclick=()=>{const t=codeOf(mineOf(L.id));(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>{$('#copyMine').textContent='복사했어요 ✓'}).catch(()=>prompt('아래 코드를 길게 눌러 복사하세요',t))};
   $('#goBtn').onclick=()=>{ov.hidden=true;begin()};
 }
-function begin(){prepare();if(P.loop&&P.loop.b!=null){P.loop.n=0;P.loop.e0=0;seek(P.loop.a-1);loopUI()}P.run=true;P.paused=false;$('#pauseBtn').hidden=false;$('#pauseBtn').textContent='멈춤';ac()}
+function begin(){prepare();if(P.mode==='mem'){P.loop=null;loopUI();memInit()}if(P.loop&&P.loop.b!=null){P.loop.n=0;P.loop.e0=0;seek(P.loop.a-1);loopUI()}P.run=true;P.paused=false;$('#pauseBtn').hidden=false;$('#pauseBtn').textContent='멈춤';ac()}
 function togglePause(){
   if(!P||!P.L||P.done||!$('#ov').hidden&&!P.paused)return;
   if(P.run){P.run=false;P.paused=true;$('#pauseBtn').textContent='계속';}
@@ -969,6 +974,11 @@ function togglePause(){
 }
 
 function judge(n){
+  if(P.mode==='mem'){if(!P.mem||P.mem.ph!=='play')return;const g=P.groups[P.wi];if(!g||g.t>=P.mem.b-1e-6)return;
+    const w=g.notes.find(x=>x.n===n&&!x.ok);
+    if(w){w.ok=true;burst(n,1);if(g.notes.every(x=>x.ok)){P.prev=new Set(g.notes.map(x=>x.n));P.wi++}P.hits++}
+    else if(!g.notes.some(x=>x.n===n)&&!P.prev.has(n)){P.wrong++;flashBad.set(n,performance.now()+400);const e=g.notes.find(x=>!x.ok);markErr(e?e.n:null,g.t);memOops()}
+    return}
   if(P.mode==='wait'){
     const g=P.groups[P.wi];if(!g)return;
     if(P.now<g.t-1.2&&g.notes.some(x=>x.n===n))return;
@@ -985,6 +995,7 @@ function judge(n){
 function hud(){
   if(!P||!P.L)return;
   const N=P.req.length;
+  if(P.mode==='mem'){$('#hud').textContent=P.mem?`🐸 ${P.mem.done} / ${P.mem.segs.length}마디 · 다시 듣기 ${P.mem.oops}번`:'';return}
   $('#hud').textContent=P.mode==='wait'?`${P.wi} / ${P.groups.length}  ·  틀림 ${P.wrong}`:`맞음 ${P.hits} / ${N}`;
 }
 
@@ -996,6 +1007,7 @@ function flushTime(){const p=prof();if(!p||timeAcc<=0)return;const k=dayKey();p.
 function step(dt){
   const L=P.L,bps=L.bpm*P.tempo/60;
   let nt=P.now+dt*bps;
+  if(P.mode==='mem'&&P.mem&&P.mem.ph!=='listen'){const g=P.groups[P.wi];if(P.mem.ph!=='play')nt=P.now;else if(g&&nt>g.t)nt=Math.max(P.now,g.t)}
   if(P.mode==='wait'){const g=P.groups[P.wi];if(g&&nt>g.t)nt=Math.max(P.now,g.t)}
   const b0=Math.floor(P.now+1e-6),b1=Math.floor(nt+1e-6);
   if(b1>b0&&P.mode==='rhythm'){
@@ -1003,6 +1015,7 @@ function step(dt){
     if(b1<0)click(b1===-L.bar);else if(S.metro!==false&&b1<P.end)click(acc);
   }
   P.now=nt;
+  if(P.mode==='mem'&&P.mem&&memStep(bps))return;
   while(P.ai<P.auto.length&&P.auto[P.ai].t<P.now-1e-6){
     const n=P.auto[P.ai++],sec=n.d/bps;
     tone(n.n,sec*.95,.62);burst(n.n,P.mode==='listen'?.8:.45);
@@ -1011,7 +1024,7 @@ function step(dt){
   if(P.mode==='rhythm')for(const x of P.req)if(!x.ok&&!x.miss&&P.now>x.t+WIN){x.miss=true;markErr(x.n,x.t)}
   addTime(dt);
   if(P.loop&&P.loop.b!=null&&P.now>=Math.min(P.loop.b,P.end)-.01){P.loop.n++;if(P.ramp&&P.mode!=='listen'){if(P.errs===P.loop.e0&&P.tempo<1.2){setTempo(P.tempo+.05);seekHint(`실수 없이 성공! 빠르기 ${Math.round(P.tempo*100)}%`)}else if(P.errs!==P.loop.e0)seekHint('한 번 더! 실수 없이 치면 빨라져요')}P.loop.e0=P.errs;seek(P.loop.a-(P.mode==='rhythm'?L.bar:1));loopUI();return}
-  if(P.mode==='wait'?(P.wi>=P.groups.length&&P.now>=P.end-.01):P.now>=P.end+.6)finish();
+  if(P.mode!=='mem'&&(P.mode==='wait'?(P.wi>=P.groups.length&&P.now>=P.end-.01):P.now>=P.end+.6))finish();
   $('#progI').style.width=Math.max(0,Math.min(100,P.now/P.end*100))+'%';
   hud();
 }
@@ -1020,7 +1033,8 @@ function finish(){
   P.run=false;P.done=true;flushTime();$('#pauseBtn').hidden=true;
   const L=P.L,N=P.req.length;
   let acc=1,k=0;
-  if(P.mode==='wait'){acc=N/(N+P.wrong);k=acc>=.9?3:acc>=.75?2:1}
+  if(P.mode==='mem'){const sn=P.mem.segs.length;acc=sn/(sn+P.mem.oops);k=P.mem.oops<=1?3:acc>=.7?2:1;$('#gameUI').hidden=true}
+  else if(P.mode==='wait'){acc=N/(N+P.wrong);k=acc>=.9?3:acc>=.75?2:1}
   else if(P.mode==='rhythm'){acc=N?P.hits/N:0;k=acc>=.9?3:acc>=.7?2:acc>=.4?1:0}
   // 양손 곡을 한 손만 연습했을 때는 별을 최대 2개로
   if(P.mode!=='listen'&&L.hands==='B'&&P.hands!=='B')k=Math.min(k,2);
@@ -1048,7 +1062,7 @@ function finish(){
   ov.innerHTML=`<div class="box">
     ${P.mode!=='listen'?`<div class="big-stars">${[0,1,2].map(j=>starSvg(j<k)).join('')}</div>`:''}
     <h3>${esc(msg)}</h3>
-    ${P.mode!=='listen'?`<p class="lbl">정확도 ${Math.round(acc*100)}%${P.mode==='wait'?` · 틀린 건반 ${P.wrong}번`:` · 맞힌 음 ${P.hits}/${N}`}${best?' · 최고 기록!':''}${L.hands==='B'&&P.hands!=='B'?' · 양손으로 하면 별 3개까지 받을 수 있어요':''}</p>`:''}
+    ${P.mode!=='listen'?`<p class="lbl">정확도 ${Math.round(acc*100)}%${P.mode==='mem'?` · ${P.mem.segs.length}마디를 외웠어요 · 다시 들은 횟수 ${P.mem.oops}번`:P.mode==='wait'?` · 틀린 건반 ${P.wrong}번`:` · 맞힌 음 ${P.hits}/${N}`}${best?' · 최고 기록!':''}${L.hands==='B'&&P.hands!=='B'?' · 양손으로 하면 별 3개까지 받을 수 있어요':''}</p>`:''}
     ${weak.length?`<p class="lbl" style="margin:0">틀린 곳이 많았던 마디예요. 눌러서 그 마디만 연습해요.</p><div class="weak">${weak.map(([b,c])=>`<button class="ghost" data-wb="${b}">${b}마디 (${c}번)</button>`).join('')}</div>`:''}
     ${rampMsg?`<p class="lbl" style="margin:0">⏫ ${esc(rampMsg)}</p>`:''}
     ${nb.map(b=>`<p style="margin:0;font-size:18px">🎉 새 배지: ${b.i} <b>${esc(b.t)}</b></p>`).join('')}
@@ -1097,8 +1111,10 @@ function drawFall(){
     for(let b=Math.ceil(now);b<=now+look;b++){if(b<0)continue;x.fillStyle='rgba(255,255,255,.06)';x.fillRect(0,G.top-(b-now)*pxb,W,1)}
     for(let k=Math.max(0,Math.ceil((now-L.pk)/L.bar));L.pk+k*L.bar<=now+look;k++){const y=G.top-(L.pk+k*L.bar-now)*pxb;x.fillStyle='rgba(255,255,255,.2)';x.fillRect(0,y,W,2)}
     const g=P.mode==='wait'?P.groups[P.wi]:null,pulse=.5+.5*Math.sin(tnow/180);
+    const mh=P.mode==='mem'&&P.mem&&P.mem.ph!=='listen';
     for(const n of P.notes){
       if(n.t>now+look||n.t+n.d<now-.2)continue;
+      if(mh&&n.req&&n.t>=P.mem.a-1e-6&&n.t<P.mem.b-1e-6&&!n.ok)continue;
       const k=G.pos.get(n.n);if(!k)continue;
       let y1=G.top-(n.t-now)*pxb,y0=y1-n.d*pxb+2;
       if(y1>G.top)y1=G.top;if(y0>=y1)continue;
@@ -1122,6 +1138,7 @@ function drawFall(){
     x.fillStyle=gr;x.fillRect(0,G.top-14,W,14);
   }
   if(P.quiz&&GAMES[P.quiz.type]&&P.quiz.ph&&P.quiz.ph!=='menu')GAMES[P.quiz.type].draw(x,G,W);
+  if(P.mode==='mem'&&P.mem&&G.top>90)memDraw(x,G,W);
   // 칠 건반
   const target=new Map();
   if(L&&V.hint&&P.mode==='wait'){const g=P.groups[P.wi];if(g&&now>=g.t-.6)for(const n of g.notes)if(!n.ok)target.set(n.n,n)}
@@ -1238,8 +1255,10 @@ function drawStaff(){
   const pulse=.5+.5*Math.sin(performance.now()/160);
   x.fillStyle=`rgba(255,200,26,${.22+.28*pulse})`;x.fillRect(PH-gp*1.3,tT-gp*3.6,gp*2.6,bT+4*gp-tT+gp*8);
   const g=P.mode==='wait'?P.groups[P.wi]:null;
+  const mhs=P.mode==='mem'&&P.mem&&P.mem.ph!=='listen'&&S.memStaff!==false;
   for(const n of P.notes){
-    const X=PH+(n.t-now)*pxs;if(X<CW+2||X>W+20)continue;
+    const X=PH+(n.t-now)*pxs;
+    if(mhs&&n.req&&n.t>=P.mem.a-1e-6&&n.t<P.mem.b-1e-6&&!n.ok){if(n===P.notes.find(m=>m.req&&m.t>=P.mem.a-1e-6&&!m.ok)){x.font=`${gp*2.4}px Jua,sans-serif`;x.textAlign='center';x.fillStyle='#7350e0';x.fillText('?',X,(n.h==='R'?yT(34):yB(22))+gp)}continue}if(X<CW+2||X>W+20)continue;
     const tr=n.h==='R',y=tr?yT(n.s):yB(n.s);
     let col=ink;
     if(n.ok)col='rgba(127,135,160,.55)';else if(n.miss)col='#e5484d';
@@ -1327,7 +1346,7 @@ $('#loopBtn').onclick=()=>{
 function scrubber(cv,axis){
   let d=null,lastTap=0;
   cv.addEventListener('pointerdown',e=>{
-    if(!P||!P.L)return;
+    if(!P||!P.L||P.mode==='mem')return;
     const r=cv.getBoundingClientRect(),y=e.clientY-r.top;
     if(cv===fallC&&(V.layout==='staff'||!KBG.top||y>=KBG.top-4))return;
     d={id:e.pointerId,x:e.clientX,y:e.clientY,t0:P.now,drag:false};cv.setPointerCapture(e.pointerId);
@@ -1363,6 +1382,53 @@ const up=e=>{if(!ptr.has(e.pointerId))return;noteOff(ptr.get(e.pointerId));ptr.d
 fallC.addEventListener('pointerup',up);fallC.addEventListener('pointercancel',up);
 fallC.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(P&&P.run)togglePause();flushTime()}});
+
+/* ---------- 🐸 기억하기: 한 마디씩 듣고 외워서 치기 ---------- */
+function memInit(){
+  const L=P.L,pk=L.pk||0,b=[0];let t=pk>0?pk+L.bar:L.bar;
+  while(t<P.end-1e-6){b.push(t);t+=L.bar}b.push(P.end+.01);
+  const segs=[];
+  for(let i=0;i<b.length-1;i++){const has=P.req.some(n=>n.t>=b[i]-1e-6&&n.t<b[i+1]-1e-6);if(has||!segs.length)segs.push([b[i],b[i+1]]);else segs[segs.length-1][1]=b[i+1]}
+  if(segs.length>1&&!P.req.some(n=>n.t<segs[0][1]-1e-6)){segs[1][0]=segs[0][0];segs.shift()}
+  P.mem={segs,i:0,c0:0,done:0,oops:0,stack:!!S.memStack,ph:'listen',fx:null};
+  $('#gameUI').hidden=false;$('#gameBtns').innerHTML='<button id="memRe">🔊 다시 듣기</button>';
+  $('#memRe').onclick=()=>{if(P.mem&&P.mem.ph==='play'){P.mem.oops++;memListen()}};
+  memListen();
+}
+function memRange(){const m=P.mem;return [m.segs[m.stack?m.c0:m.i][0],m.segs[m.i][1]]}
+function memListen(){
+  const m=P.mem,[a,b]=memRange();m.a=a;m.b=b;m.ph='listen';
+  seek(a-1);P.run=true;P.paused=false;$('#pauseBtn').textContent='멈춤';
+  m.ri=P.req.findIndex(n=>n.t>=a-1e-6);if(m.ri<0)m.ri=P.req.length;
+  memHud(m.stack&&m.i>m.c0?`${m.i-m.c0+1}마디를 이어서 잘 들어 봐요 👂`:'잘 들어 봐요 👂');
+}
+function memHud(msg){const m=P.mem;if(msg)m.msg=msg;const bn=k=>barNo(Math.max(0,m.segs[k][0]+.01));
+  $('#gameHud').innerHTML=`🐸 ${m.done} / ${m.segs.length}마디 · ${m.stack&&m.i>m.c0?bn(m.c0)+'~'+bn(m.i):bn(m.i)}마디<br><small style="font-size:15px">${esc(m.msg||'')}</small>`;hud()}
+function memOops(){const m=P.mem;m.ph='oops';m.oops++;m.wt=performance.now()+1300;memHud('앗, 퐁당! 다시 들어 봐요')}
+// 반환값 true면 step의 나머지를 건너뛰어요
+function memStep(bps){
+  const m=P.mem,now=performance.now();
+  if(m.ph==='listen'){
+    while(m.ri<P.req.length&&P.req[m.ri].t<P.now-1e-6){const n=P.req[m.ri++];if(n.t>=m.b-1e-6)continue;const sec=n.d/bps;tone(n.n,sec*.95,.75);lit.set(n.n,now+sec*900);burst(n.n,.6)}
+    if(P.now>=m.b-1e-6){m.ph='play';seek(m.a-.001);P.run=true;P.paused=false;memHud(S.memStaff!==false?'이제 기억해서 쳐 봐요! 🎹 (악보가 숨었어요)':'이제 기억해서 쳐 봐요! 🎹')}
+    return false;
+  }
+  if(m.ph==='play'){const g=P.groups[P.wi];
+    if(!g||g.t>=m.b-1e-6){m.ph='win';m.wt=now+1000;m.done=Math.max(m.done,m.i+1);memHud(m.i+1>=m.segs.length?'끝까지 다 외웠어요! 🎉':'성공! 개구리가 건너가요 🎉')}
+    return false}
+  if(m.ph==='win'&&now>m.wt){m.i++;if(m.i>=m.segs.length){finish();return true}if(!m.stack||m.i-m.c0>=4)m.c0=m.i;memListen();return true}
+  if(m.ph==='oops'&&now>m.wt){memListen();return true}
+  return m.ph!=='listen';
+}
+function memDraw(x,G,W){
+  const m=P.mem,N=m.segs.length,y=Math.min(G.top-30,108),gap=Math.min(56,(W-80)/Math.max(1,N)),x0=(W-gap*(N-1))/2;
+  x.save();x.globalAlpha=.9;
+  for(let i=0;i<N;i++){const px=x0+i*gap,cur=i===m.i,done=i<m.done,inR=m.stack&&i>=m.c0&&i<=m.i;
+    x.fillStyle=done?'#3daa4c':cur?'#ffc81a':inR?'#8fd19e':'rgba(255,255,255,.18)';x.beginPath();x.ellipse(px,y,Math.min(20,gap*.42),Math.min(9,gap*.2),0,0,7);x.fill()}
+  const tx=x0+Math.min(m.i,N-1)*gap;m.fx=m.fx==null?tx:m.fx+(tx-m.fx)*.15;const hop=Math.abs(tx-m.fx)>2?-Math.sin(Math.min(1,Math.abs(tx-m.fx)/gap)*Math.PI)*22:0;
+  x.globalAlpha=1;x.font=`${Math.max(22,Math.min(34,gap*.8))}px sans-serif`;x.textAlign='center';x.fillText(m.ph==='oops'?'😵':'🐸',m.fx,y-6+hop);
+  x.restore();
+}
 
 /* ---------- 공통 도우미 ---------- */
 const barAt=bn=>{const L=P.L,pk=L.pk||0;return Math.max(0,pk+(bn-(pk>0?2:1))*L.bar)};
