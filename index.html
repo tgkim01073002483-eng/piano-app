@@ -98,6 +98,21 @@ details.lvx .in{padding:0 16px 16px}
 .lrow b{font-family:Jua;font-weight:400;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrow span{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrow .stars{grid-row:span 2}
+.rdf{max-width:780px!important;max-height:94vh;overflow:auto}
+.rdf h2{font-size:26px;margin:0}
+.rtop{display:flex;align-items:center;gap:10px;font-family:Jua;color:var(--mute)}
+.rtop b{font-weight:400;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtop .ghost{min-height:40px;padding:0 12px}
+.rdots{display:flex;gap:5px}.rdots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.rdots i.on{background:#3daa4c}.rdots i.cur{background:var(--blue);transform:scale(1.3)}
+.rvis{display:grid;gap:10px;justify-items:center}
+.rsvg{display:block;max-width:100%;height:auto;background:#fffdf7;border-radius:14px}
+.rtx{font-size:19px;line-height:1.65;margin:0}
+.ropts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ropts button{min-height:58px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:inherit;font-family:Jua;font-size:21px}
+.ropts button.ok{background:#d9f5df;border-color:#3daa4c;color:#18203a}.ropts button.no{background:#fde2e1;border-color:#e5484d;color:#18203a;opacity:.7}
+.rnav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.rnav .go{min-width:150px}
+.lhrow{border-color:#b9c8f5}
 .lgh{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-family:Jua;font-size:20px}
 .lgh:first-child{margin-top:0}
 .lgh small{font-family:"Gowun Dodum";font-size:13px;color:var(--mute)}
@@ -252,6 +267,7 @@ select.ib{appearance:none;padding-inline-end:12px}
   <div class="wrap">
     <nav class="tabs" id="tabs" aria-label="홈 메뉴">
       <button data-t="today">🏠 오늘</button>
+      <button data-t="read">📖 악보 읽기 <small id="tRead"></small></button>
       <button data-t="lv">📚 단계별 레슨 <small id="tLv"></small></button>
       <button data-t="lib">🎵 자유곡 <small id="tLib"></small></button>
       <button data-t="game">🎮 게임</button>
@@ -260,6 +276,7 @@ select.ib{appearance:none;padding-inline-end:12px}
     <section class="today" id="today" data-tab="today"></section>
     <section class="lv tabpane" id="recentS" data-tab="today"></section>
     <section class="rew" id="rew" data-tab="rec"></section>
+    <section class="lv tabpane" id="readS" data-tab="read"></section>
     <main id="cur" data-tab="lv" class="tabpane"></main>
     <section class="lv games tabpane" data-tab="game">
       <div class="lvh"><h2>연습 게임</h2><span class="tag">악보 읽기 · 셈여림</span></div>
@@ -308,7 +325,7 @@ select.ib{appearance:none;padding-inline-end:12px}
         <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="unlockAll" style="width:22px;height:22px"> 모든 레슨 열기 (보호자용)</label></p>
       </div>
     </section>
-    <footer><b>앱 버전 2026.12.22-1 (곡 코드에 선생님 반주)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
+    <footer><b>앱 버전 2026.12.22-2 (악보 읽기 교실)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
       <details style="margin-top:12px"><summary>악보 출처와 라이선스</summary>
         <p>5단계 전체 버전 곡과 그린슬리브스(반주 포함), 첫 번째 노엘은 <a href="https://www.mutopiaproject.org">Mutopia Project</a>의 공개 악보를 앱 형식으로 바꾼 거예요. 곡 자체는 모두 저작권이 끝났고, 악보 입력본의 라이선스는 다음과 같아요.</p>
         <ul>
@@ -817,7 +834,7 @@ function renderHome(){
   $('#tLv').textContent=`${ALL.filter(L=>p&&(p.stars[L.id]||0)>=1).length}/${ALL.length}`;
   renderRecent(p,N);
   $('#unlockAll').checked=!!S.unlockAll;
-  renderRew(p);renderGames(p);
+  renderRew(p);renderGames(p);renderRead(p);
   renderLib();setTab(S.tab||'today');
 }
 let libCat='전체';
@@ -1040,7 +1057,7 @@ function openPlay(id,opts){
   view='play';$('#home').hidden=true;$('#play').hidden=false;scrollTo(0,0);
   P={L,mode:'wait',hands:L?L.hands:'B',tempo:+$('#tempo').value,run:false,now:0,ramp:!!S.ramp,quiz:opts&&opts.quiz||null};
   if(L&&opts&&opts.hands)P.hands=opts.hands;if(L&&opts&&opts.mode)P.mode=opts.mode;
-  $('#ptitle').textContent=P.quiz?(GAMES[P.quiz.type]?GAMES[P.quiz.type].t:P.quiz.type==='dyn'?'동물 소리 셈여림':'음표 퀴즈 · '+QZ[P.quiz.lvl].t):L?(L.lv>=0?`${ALL.indexOf(L)+1}. ${L.t}`:L.exam?`🎓 졸업 시험 · ${L.t}`:L.drillOf?`② ${L.t}`:`${L.mine?'내 곡':'자유곡'} · ${L.t}`):'자유 연주 · 연결 확인';
+  $('#ptitle').textContent=P.quiz?(GAMES[P.quiz.type]?GAMES[P.quiz.type].t:P.quiz.type==='dyn'?'동물 소리 셈여림':(P.quiz.cfg?'📖 '+P.quiz.cfg.t:'음표 퀴즈 · '+QZ[P.quiz.lvl].t)):L?(L.lv>=0?`${ALL.indexOf(L)+1}. ${L.t}`:L.exam?`🎓 졸업 시험 · ${L.t}`:L.drillOf?`② ${L.t}`:`${L.mine?'내 곡':'자유곡'} · ${L.t}`):'자유 연주 · 연결 확인';
   for(const s of ['#modeSeg','#handSeg','#tempo','#metroBtn'])$(s).hidden=!L;
   if(L){
     $('#handSeg').querySelectorAll('button').forEach(b=>{b.disabled=(b.dataset.h==='R'&&!L.rh)||(b.dataset.h==='L'&&!L.lh)||(b.dataset.h==='B'&&L.hands!=='B')});
@@ -1898,8 +1915,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-game]');if
 function quizNext(){
   const z=P.quiz;z.tries=0;z.lock=false;
   if(z.type==='dyn'){const o=['p','mf','f'];let t;do t=o[Math.floor(Math.random()*3)];while(t===z.want&&Math.random()<.7);z.want=t}
-  else{const L=QZ[z.lvl].ns;let n;do n=L[Math.floor(Math.random()*L.length)];while(n===z.want);z.want=n;
-    const cl=QZ[z.lvl].cl;z.clef=cl==='M'?(n<60?'B':n>60?'T':(Math.random()<.5?'T':'B')):cl;z.flat=QZ[z.lvl].cl==='T'&&isB(n)&&Math.random()<.5}
+  else{const Q=z.cfg||QZ[z.lvl],L=Q.ns;let n;do n=L[Math.floor(Math.random()*L.length)];while(n===z.want);z.want=n;
+    const cl=Q.cl;z.clef=cl==='M'?(n<60?'B':n>60?'T':(Math.random()<.5?'T':'B')):cl;z.flat=cl==='T'&&isB(n)&&Math.random()<.5}
   z.msg=z.type==='dyn'?'이 세기로 아무 건반이나 쳐요':'이 음은 어떤 건반일까요?';
   quizShow();
 }
@@ -1918,7 +1935,7 @@ function staffSvg(n,clef,flat){
 function quizShow(){
   const z=P.quiz;if(GAMES[z.type]){gameMenu();return}if(z.want==null&&!z.over){quizNext();return}
   const fn=$('#freeNote');fn.hidden=false;
-  const head=`<div class="cnt">${Math.min(z.i+1,z.type==='dyn'?8:QN)} / ${z.type==='dyn'?8:QN} 문제 · 맞힘 ${z.score}</div>`;
+  const head=`<div class="cnt">${Math.min(z.i+1,z.type==='dyn'?8:z.cfg?z.cfg.n:QN)} / ${z.type==='dyn'?8:z.cfg?z.cfg.n:QN} 문제 · 맞힘 ${z.score}</div>`;
   if(z.type==='dyn'){
     const lab={p:'여리게',mf:'보통으로',f:'세게'}[z.want];
     const AN={p:'🐭',mf:'🐶',f:'🦁'},AT={p:'생쥐처럼 살금살금',mf:'강아지처럼 보통으로',f:'사자처럼 어흥!'};
@@ -1941,9 +1958,20 @@ function quizKey(n,vel,src){
 }
 function quizAdvance(){
   const z=P.quiz;z.i++;z.vel=null;
-  const N=z.type==='dyn'?8:QN;
+  const N=z.type==='dyn'?8:z.cfg?z.cfg.n:QN;
   if(z.i<N){quizNext();return}
   z.over=true;const p=prof();let best=false;
+  if(z.read){ // 악보 읽기 교실의 건반 확인
+    const pass=z.score>=Math.ceil(N*.6);if(pass)rMark(z.read,'k',1);const nb=checkBadges(p);
+    const k=z.score>=N?3:z.score>=Math.ceil(N*.8)?2:pass?1:0,ov=$('#ov');ov.hidden=false;
+    ov.innerHTML=`<div class="box"><div class="big-stars">${[0,1,2].map(j=>starSvg(j<k)).join('')}</div>
+      <h3>${N}문제 중 ${z.score}개를 한 번에 맞혔어요! ${pass?'통과! 🎉':`(${Math.ceil(N*.6)}개면 통과예요)`}</h3>
+      ${nb.map(b=>`<p style="margin:0;font-size:18px">🎉 새 배지: ${b.i} <b>${esc(b.t)}</b></p>`).join('')}
+      <div class="row"><button class="ghost" id="qAgain">한 번 더</button><button class="go" id="qBack">강의로 돌아가기</button></div></div>`;
+    $('#qBack').onclick=()=>{ov.hidden=true;closePlay();setTab('read');const L=RD.find(x=>x.id===z.read);RS={id:L.id,i:L.sl.length,ans:{}};rShow()};
+    $('#qAgain').onclick=()=>{ov.hidden=true;Object.assign(z,{i:0,score:0,over:false,want:null});quizShow()};
+    return;
+  }
   if(p){if(z.type==='dyn'){if(p.dyn==null||z.score>p.dyn){p.dyn=z.score;best=true}}else{p.quiz=p.quiz||{};if(p.quiz[z.lvl]==null||z.score>p.quiz[z.lvl]){p.quiz[z.lvl]=z.score;best=true}}save()}
   const nb=checkBadges(p);
   const k=z.type==='dyn'?(z.score>=8?3:z.score>=6?2:z.score>=4?1:0):(z.score>=10?3:z.score>=8?2:z.score>=5?1:0);
@@ -2118,6 +2146,313 @@ function examFinish(){
   $('#xBack').onclick=()=>{closePlay();openExam(li)};
 }
 
+/* ---------- 📖 악보 읽기 교실 ---------- */
+// 악보 그림 (SVG): 오선·자리표·음표·쉼표·세로줄·박자표·기호
+function svgS(o){
+  const gp=14,ink='#18203a',W=o.w||560,its=o.items||[],grand=o.clef==='GS';
+  const top0=o.pad??50;
+  const sts=grand?[{c:'T',top:top0},{c:'B',top:top0+4*gp+76}]:[{c:o.clef==='B'?'B':'T',top:top0}];
+  const botY=sts[sts.length-1].top+4*gp,H=o.h||botY+(o.lab===false?34:72);
+  const bs=c=>c==='B'?18:30,Y=(st,s)=>st.top+4*gp-(s-bs(st.c))*gp/2;
+  let h=`<svg class="rsvg" viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${esc(o.alt||'악보 그림')}">`;
+  for(const m of o.mark||[]){const st=sts[m.st||0];
+    if(m.line){const y=st.top+(5-m.line)*gp;h+=`<rect x="10" y="${y-4}" width="${W-20}" height="8" rx="4" fill="${m.col||'#ffd84d'}" opacity=".75"/>`}
+    else{const y=st.top+(4-m.space)*gp;h+=`<rect x="10" y="${y+2}" width="${W-20}" height="${gp-4}" rx="4" fill="${m.col||'#9fd9ff'}" opacity=".75"/>`}}
+  h+=`<g stroke="${ink}" stroke-width="1.3">`;
+  for(const st of sts)for(let i=0;i<5;i++)h+=`<line x1="10" x2="${W-10}" y1="${st.top+i*gp}" y2="${st.top+i*gp}"/>`;
+  if(grand)h+=`<line x1="10" x2="10" y1="${sts[0].top}" y2="${botY}" stroke-width="2.4"/><line x1="${W-10}" x2="${W-10}" y1="${sts[0].top}" y2="${botY}"/>`;
+  h+='</g>';
+  if(o.clef!=='none')for(const st of sts)h+=st.c==='T'?`<text x="14" y="${st.top+gp*4.4}" font-size="${gp*6.4}" font-family="Noto Music,serif" fill="${ink}">\u{1D11E}</text>`:`<text x="16" y="${st.top+gp*2.6}" font-size="${gp*3.4}" font-family="Noto Music,serif" fill="${ink}">\u{1D122}</text>`;
+  const badge=(x,y,t,c)=>`<circle cx="${x}" cy="${y}" r="6.6" fill="#fff" stroke="${c}" stroke-width="1.6"/><text x="${x}" y="${y+4}" font-size="10.5" font-weight="700" fill="${c}" text-anchor="middle">${t}</text>`;
+  if(o.nums==='lines')for(const st of sts)for(let k=1;k<=5;k++)h+=badge(o.clef==='none'?28:W-34,st.top+(5-k)*gp,k,'#d0342c');
+  if(o.nums==='spaces')for(const st of sts)for(let k=1;k<=4;k++)h+=badge(o.clef==='none'?28:W-34,st.top+(4-k)*gp+gp/2,k,'#1f7ae0');
+  let x=o.x0||(o.clef==='none'?84:96);const step=o.step||64,xs=[],hy=[],tips=[];
+  const lab=(cx,t,c,y)=>t?`<text x="${cx}" y="${y||botY+gp*3}" font-size="17" font-weight="700" fill="${c||'#2c56e0'}" text-anchor="middle" font-family="Jua,sans-serif">${esc(t)}</text>`:'';
+  const cap=(cx,t,c)=>t?`<text x="${cx}" y="${sts[0].top-gp*1.3}" font-size="15" font-weight="700" fill="${c||'#d0342c'}" text-anchor="middle">${esc(t)}</text>`:'';
+  for(const it of its){
+    if(it.gap){x+=it.gap;xs.push(x);hy.push(0);continue}
+    if(it.ts){const [a,b]=it.ts.split('/');for(const st of sts)h+=`<g font-size="${gp*2.3}" font-weight="900" font-family="Georgia,serif" fill="${ink}" text-anchor="middle"><text x="${x}" y="${st.top+gp*1.85}">${a}</text><text x="${x}" y="${st.top+gp*3.85}">${b}</text></g>`;
+      xs.push(x);hy.push(0);x+=44;continue}
+    if(it.bar){const y1=sts[0].top,y2=botY;
+      if(it.bar===4){h+=`<rect x="${x-3}" y="${y1}" width="5" height="${y2-y1}" fill="${ink}"/><line x1="${x+6}" x2="${x+6}" y1="${y1}" y2="${y2}" stroke="${ink}" stroke-width="1.4"/>`;for(const st of sts)h+=`<circle cx="${x+13}" cy="${st.top+gp*1.5}" r="2.6" fill="${ink}"/><circle cx="${x+13}" cy="${st.top+gp*2.5}" r="2.6" fill="${ink}"/>`;x+=40}
+      else if(it.bar===3){for(const st of sts)h+=`<circle cx="${x-14}" cy="${st.top+gp*1.5}" r="2.6" fill="${ink}"/><circle cx="${x-14}" cy="${st.top+gp*2.5}" r="2.6" fill="${ink}"/>`;h+=`<line x1="${x-6}" x2="${x-6}" y1="${y1}" y2="${y2}" stroke="${ink}" stroke-width="1.4"/><rect x="${x-1}" y="${y1}" width="5" height="${y2-y1}" fill="${ink}"/>`;x+=30}
+      else if(it.bar===2){h+=`<line x1="${x-6}" x2="${x-6}" y1="${y1}" y2="${y2}" stroke="${ink}" stroke-width="1.4"/><rect x="${x-1}" y="${y1}" width="5" height="${y2-y1}" fill="${ink}"/>`;x+=30}
+      else{h+=`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="${ink}" stroke-width="1.4"/>`;x+=30}
+      xs.push(x);hy.push(0);continue}
+    if(it.sym){const up=it.up;h+=`<text x="${x}" y="${up?sts[0].top-gp*1.1:botY+gp*2.2}" font-size="${it.big||28}" font-style="italic" font-weight="900" font-family="Georgia,serif" fill="${ink}" text-anchor="middle">${esc(it.sym)}</text>`+lab(x,it.lab,it.lc,botY+gp*4.2);
+      xs.push(x);hy.push(0);x+=step*(it.w||1);continue}
+    const cx=x;xs.push(cx);
+    if(it.r!=null){const st=sts[it.st||0],m=st.top+2*gp;
+      if(it.r===4)h+=`<rect x="${cx-gp*.7}" y="${st.top+gp}" width="${gp*1.4}" height="${gp*.55}" fill="${ink}"/>`;
+      else if(it.r===2)h+=`<rect x="${cx-gp*.7}" y="${m-gp*.55}" width="${gp*1.4}" height="${gp*.55}" fill="${ink}"/>`;
+      else if(it.r===1)h+=`<path d="M${cx-3} ${m-gp*1.5} L${cx+5} ${m-gp*.55} L${cx-2} ${m+gp*.15} L${cx+5} ${m+gp*.85} C${cx-5} ${m+gp*.45} ${cx-6} ${m+gp*1.2} ${cx} ${m+gp*1.6}" fill="none" stroke="${ink}" stroke-width="3.4" stroke-linejoin="round"/>`;
+      else h+=`<circle cx="${cx-4}" cy="${m-gp*.45}" r="3.4" fill="${ink}"/><path d="M${cx-4} ${m-gp*.3} Q${cx+2} ${m-gp*.1} ${cx+5} ${m-gp*.75} L${cx-2} ${m+gp*1.1}" fill="none" stroke="${ink}" stroke-width="2"/>`;
+      hy.push(m);h+=lab(cx,it.lab,it.lc)+cap(cx,it.cap,it.cc);x+=step*(it.w||1);continue}
+    const d=it.d??1,open=d>=2,col=it.col||ink;
+    const grp=[[],[]];
+    const list=it.gs?[[it.gs[0],0],[it.gs[1],1]]:(it.ch||[it.n]).map(n=>[n,it.st??(grand?(n>=60?0:1):0)]);
+    for(const [n,si] of list)grp[si].push(n);
+    let firstY=0;
+    grp.forEach((g,si)=>{if(!g.length)return;const st=sts[si],b=bs(st.c);
+      const sp=g.map(n=>spell(n,it.acc==='b'));let lo=99,hi=-99;
+      for(const p of sp){lo=Math.min(lo,p.s);hi=Math.max(hi,p.s);
+        for(let ls=b-2;ls>=p.s;ls-=2)h+=`<line x1="${cx-gp*1.1}" x2="${cx+gp*1.1}" y1="${Y(st,ls)}" y2="${Y(st,ls)}" stroke="${ink}" stroke-width="1.4"/>`;
+        for(let ls=b+10;ls<=p.s;ls+=2)h+=`<line x1="${cx-gp*1.1}" x2="${cx+gp*1.1}" y1="${Y(st,ls)}" y2="${Y(st,ls)}" stroke="${ink}" stroke-width="1.4"/>`;
+        const y=Y(st,p.s);if(!firstY)firstY=y;
+        h+=open?`<ellipse cx="${cx}" cy="${y}" rx="${gp*.66}" ry="${gp*.46}" transform="rotate(-20 ${cx} ${y})" fill="#fffdf7" stroke="${col}" stroke-width="${d>=4?3:2.6}"/>`:`<ellipse cx="${cx}" cy="${y}" rx="${gp*.68}" ry="${gp*.48}" transform="rotate(-20 ${cx} ${y})" fill="${col}"/>`;
+        if(d===1.5||d===3){const dy=(p.s-b)%2===0?-gp*.5:0;h+=`<circle cx="${cx+gp*1.15}" cy="${y+dy}" r="2.8" fill="${ink}"/>`}
+        if(it.acc)h+=`<text x="${cx-gp*1.7}" y="${y+gp*.6}" font-size="${gp*2}" text-anchor="middle" font-family="Noto Music,serif" fill="${it.ac2||'#d0342c'}">${it.acc==='#'?'♯':it.acc==='b'?'♭':'♮'}</text>`;
+        if(it.stc){const up0=(lo+hi)/2<b+4;h+=`<circle cx="${cx}" cy="${up0?y+gp*1.1:y-gp*1.1}" r="2.8" fill="${ink}"/>`}
+      }
+      if(d<4){const up=it.up??((lo+hi)/2<b+4),sx=up?cx+gp*.6:cx-gp*.6,y1=Y(st,up?lo:hi),y2=up?Y(st,hi)-gp*3.4:Y(st,lo)+gp*3.4;
+        h+=`<line x1="${sx}" x2="${sx}" y1="${y1}" y2="${y2}" stroke="${ink}" stroke-width="1.7"/>`;tips.push({x:sx,y:y2,up});
+        if(d===.5&&!it.bm)h+=up?`<path d="M${sx} ${y2} q ${gp*.2} ${gp*1.2} ${gp*1.1} ${gp*1.6} q ${gp*.4} ${gp*.6} 0 ${gp*1.4}" fill="none" stroke="${ink}" stroke-width="2.4"/>`:`<path d="M${sx} ${y2} q ${gp*.2} ${-gp*1.2} ${gp*1.1} ${-gp*1.6} q ${gp*.4} ${-gp*.6} 0 ${-gp*1.4}" fill="none" stroke="${ink}" stroke-width="2.4"/>`;
+      }else tips.push(null);
+      if(it.fer)h+=`<path d="M${cx-gp} ${sts[0].top-gp*.6} a ${gp} ${gp} 0 0 1 ${gp*2} 0" fill="none" stroke="${ink}" stroke-width="2.4"/><circle cx="${cx}" cy="${sts[0].top-gp*.9}" r="2.6" fill="${ink}"/>`;
+    });
+    hy.push(firstY);
+    h+=lab(cx,it.lab,it.lc)+cap(cx,it.cap,it.cc);
+    x+=step*(it.w||1);
+  }
+  // 8분음표 묶음 막대: 연속한 음표의 기둥 끝을 이어요
+  for(const [i,j] of o.beams||[]){const a=tips[i],b=tips[j];if(a&&b)h+=`<line x1="${a.x}" x2="${b.x}" y1="${a.y}" y2="${b.y}" stroke="${ink}" stroke-width="5.5"/>`}
+  for(const [i,j,pos] of o.arcs||[]){const a=xs[i],b=xs[j],y=Math.max(hy[i],hy[j]),dn=pos!=='up',yy=dn?y+gp*.9:Math.min(hy[i],hy[j])-gp*.9,c=dn?yy+gp*1.3:yy-gp*1.3;
+    h+=`<path d="M${a+4} ${yy} Q${(a+b)/2} ${c} ${b-4} ${yy}" fill="none" stroke="${o.arcCol||'#d0342c'}" stroke-width="2.6"/>`}
+  for(const t of o.notes||[])h+=`<text x="${t.x}" y="${t.y}" font-size="${t.s||15}" font-weight="700" fill="${t.c||'#d0342c'}" text-anchor="${t.a||'start'}">${esc(t.t)}</text>`;
+  return h+'</svg>';
+}
+// 건반 그림 (SVG)
+function svgK(lo,hi,o={}){
+  const W7=[0,2,4,5,7,9,11],wh=[];for(let n=lo;n<=hi;n++)if(W7.includes(n%12))wh.push(n);
+  const wk=o.wk||Math.min(44,Math.floor(560/wh.length)),bw=wk*.6,H=o.h||140,Wd=wh.length*wk+2,hl=o.hl||{},lb=o.lab||{};
+  let h=`<svg class="rsvg ksvg" viewBox="0 0 ${Wd} ${H+4}" width="${Wd}" role="img" aria-label="${esc(o.alt||'건반 그림')}">`;
+  wh.forEach((n,i)=>{h+=`<rect x="${1+i*wk}" y="1" width="${wk-2}" height="${H}" rx="5" fill="${hl[n]||'#fff'}" stroke="#18203a" stroke-width="1.4"/>`;
+    if(lb[n]!=null)h+=`<text x="${1+i*wk+wk/2-1}" y="${H-12}" font-size="${String(lb[n]).length>2?12:16}" font-weight="700" text-anchor="middle" fill="#18203a" font-family="Jua,sans-serif">${esc(lb[n])}</text>`});
+  for(let n=lo;n<=hi;n++)if(!W7.includes(n%12)){const i=wh.findIndex(w=>w>n);if(i<=0)continue;const bx=1+i*wk-bw/2;
+    h+=`<rect x="${bx}" y="1" width="${bw}" height="${H*.6}" rx="4" fill="${hl[n]||'#18203a'}" stroke="#18203a"/>`;
+    if(lb[n]!=null)h+=`<text x="${bx+bw/2}" y="${H*.6-10}" font-size="11" font-weight="700" text-anchor="middle" fill="${hl[n]?'#18203a':'#fff'}">${esc(lb[n])}</text>`}
+  return h+'</svg>';
+}
+const HL='#ffd84d',HL2='#9fd9ff',HL3='#a8e6a1';
+const KN=n=>({0:'도',2:'레',4:'미',5:'파',7:'솔',9:'라',11:'시'})[n%12];
+const kLab=(ns,f)=>Object.fromEntries(ns.map((n,i)=>[n,f?f(n,i):KN(n)]));
+const kHl=(ns,c=HL)=>Object.fromEntries(ns.map(n=>[n,c]));
+const notesOf=(ns,d=1,o={})=>ns.map(n=>({n,d,lab:o.lab===false?'':KN(n),...o}));
+const T=(items,o={})=>svgS({clef:'T',items,...o}),B=(items,o={})=>svgS({clef:'B',items,...o});
+
+// 강의 목록: 슬라이드(설명·그림·소리) → 확인 문제 → (필요하면) 건반으로 확인
+const RD=[
+ {g:'기초',id:'r1',t:'오선 — 줄과 칸',i:'🎼',d:'악보의 다섯 줄과 네 칸을 세는 법',sl:[
+  {h:'악보의 집, 오선',v:svgS({clef:'none',nums:'lines',lab:false}),t:'악보는 <b>다섯 줄</b> 위에 적어요. 이걸 <b>오선</b>이라고 해요.<br>줄은 꼭 <b>아래에서부터</b> 1줄, 2줄, … 5줄이라고 세요.'},
+  {h:'줄 사이는 칸',v:svgS({clef:'none',nums:'spaces',lab:false}),t:'줄과 줄 사이 빈 곳은 <b>칸</b>이에요. 칸은 모두 <b>4개</b>, 이것도 <b>아래부터</b> 1칸~4칸이에요.'},
+  {h:'줄 음표와 칸 음표',v:svgS({clef:'none',step:180,x0:150,items:[{n:64,lab:'줄 음표'},{n:65,lab:'칸 음표'}]}),t:'음표 머리 <b>한가운데로 줄이 지나가면</b> 줄 음표, 줄 사이에 <b>쏙 들어가 있으면</b> 칸 음표예요.'},
+  {h:'위로 갈수록 높은 소리',v:svgS({clef:'none',step:52,items:notesOf([60,62,64,65,67,69,71,72],1,{lab:false})}),play:[60,62,64,65,67,69,71,72].map(n=>[n,1]),t:'악보에서 <b>위에 있을수록 높은 소리</b>, 아래에 있을수록 낮은 소리예요. 피아노에서는 <b>오른쪽으로 갈수록</b> 높은 소리고요. 🔊 들어 보세요!'},
+  {q:'이 음표는 몇 번째 줄에 있을까요? (아래부터 세요)',v:svgS({clef:'none',nums:'lines',x0:260,items:[{n:71,lab:false}],lab:false}),o:['1줄','2줄','3줄','5줄'],a:2,ok:'아래부터 1, 2, 3! <b>3번째 줄</b>이에요.'},
+  {q:'이 음표는 몇 번째 칸에 있을까요?',v:svgS({clef:'none',nums:'spaces',x0:260,items:[{n:69}],lab:false}),o:['1칸','2칸','3칸','4칸'],a:1,ok:'아래부터 1칸, 2칸! <b>2번째 칸</b>이에요.'},
+  {q:'두 음표 중 더 높은 소리는?',v:svgS({clef:'none',step:180,x0:150,items:[{n:64,lab:'가'},{n:72,lab:'나'}]}),o:['가','나'],a:1,ok:'더 <b>위에 있는 나</b>가 높은 소리예요.'},
+ ]},
+ {g:'기초',id:'r2',t:'높은음자리표와 가운데 도',i:'🎹',d:'오른손 악보의 시작',ck:{ns:[60,67],cl:'T',n:6,t:'가운데 도와 솔 찾기'},sl:[
+  {h:'높은음자리표 = 오른손 자리',v:T([],{lab:false}),t:'오선 맨 앞의 꼬불꼬불한 기호가 <b>높은음자리표</b>예요. 이 줄은 주로 <b>오른손</b>이 쳐요.'},
+  {h:'2번째 줄은 솔',v:T([{n:67,lab:'솔',col:'#d0342c'}],{x0:220,mark:[{line:2}]}),play:[[67,2]],t:'높은음자리표는 <b>2번째 줄을 동그랗게 감싸며</b> 그려요. 그래서 <b>2번째 줄 = 솔</b>! (그래서 "솔 자리표"라고도 불러요.)'},
+  {h:'가운데 도는 아래 덧줄 위',v:T([{n:60,lab:'가운데 도',col:'#d0342c'}],{x0:220})+svgK(48,72,{hl:{60:HL},lab:{60:'도',48:'도',72:'도'}}),play:[[60,2]],t:'오선 아래에 <b>짧은 줄(덧줄)</b>을 하나 더 긋고, 그 줄에 꿰인 음이 <b>가운데 도</b>예요.<br>건반에서는 피아노 한가운데쯤, <b>검은 건반 2개 묶음의 바로 왼쪽</b> 흰 건반이에요.'},
+  {q:'이 음은 무엇일까요?',v:T([{n:60}],{x0:240,lab:false}),o:['도','레','미','솔'],a:0,ok:'아래 덧줄에 꿰인 음 = <b>가운데 도</b>!'},
+  {q:'이 음은 무엇일까요?',v:T([{n:67}],{x0:240,lab:false}),o:['미','솔','시','도'],a:1,ok:'높은음자리표가 감싸는 <b>2번째 줄 = 솔</b>!'},
+ ]},
+ {g:'기초',id:'r3',t:'오른손 도레미파솔',i:'🖐️',d:'가운데 도부터 한 계단씩',ck:{ns:[60,62,64,65,67],cl:'T',n:8,t:'도~솔 찾기'},sl:[
+  {h:'도에서 한 계단씩',v:T(notesOf([60,62,64,65,67])),play:[60,62,64,65,67].map(n=>[n,1]),t:'가운데 도부터 <b>줄 → 칸 → 줄 → 칸</b> 순서로 한 계단씩 올라가요.<br>도(덧줄) · 레(1줄 바로 아래) · 미(1줄) · 파(1칸) · 솔(2줄)'},
+  {h:'오른손 다섯 손가락',v:svgK(60,67,{hl:kHl([60,62,64,65,67]),lab:{60:'1',62:'2',64:'3',65:'4',67:'5'}}),t:'오른손 <b>엄지(1)</b>를 도에 올리면 1·2·3·4·5번 손가락이 도·레·미·파·솔에 하나씩 놓여요. 이걸 <b>도 자리</b>라고 해요.'},
+  {h:'줄 음표 두 개만 기억해요',v:T([{n:64,lab:'미 (1줄)',col:'#d0342c'},{n:65,lab:'파'},{n:67,lab:'솔 (2줄)',col:'#d0342c'}],{step:120,x0:150,mark:[{line:1},{line:2}]}),t:'<b>1줄 = 미</b>, <b>2줄 = 솔</b>. 이 둘만 기억하면 그 사이 칸은 <b>파</b>예요!'},
+  {q:'이 음은 무엇일까요?',v:T([{n:65}],{x0:240,lab:false}),o:['미','파','솔','라'],a:1,ok:'1번째 칸 = <b>파</b>!'},
+  {q:'이 음은 무엇일까요?',v:T([{n:62}],{x0:240,lab:false}),o:['도','레','미'],a:1,ok:'1줄 바로 아래에 붙은 음 = <b>레</b>!'},
+  {q:'이 음은 무엇일까요?',v:T([{n:64}],{x0:240,lab:false}),o:['레','미','파','솔'],a:1,ok:'1번째 줄 = <b>미</b>!'},
+ ]},
+ {g:'기초',id:'r4',t:'라 · 시 · 높은 도',i:'🪜',d:'한 옥타브 끝까지 올라가기',ck:{ns:[60,62,64,65,67,69,71,72],cl:'T',n:10,t:'도~높은 도 찾기'},sl:[
+  {h:'계속 올라가요',v:T(notesOf([67,69,71,72]),{step:90}),play:[60,62,64,65,67,69,71,72].map(n=>[n,1]),t:'솔(2줄) 다음은 <b>라(2칸) · 시(3줄) · 높은 도(3칸)</b>!<br>도에서 다음 도까지 8계단을 <b>옥타브</b>라고 해요.'},
+  {h:'도는 여러 개',v:T([{n:60,lab:'가운데 도'},{n:72,lab:'높은 도'}],{step:200,x0:150})+svgK(48,84,{hl:{60:HL,72:HL},lab:{60:'도',72:'도'}}),play:[[60,1],[72,1]],t:'두 음은 이름이 같고 <b>높이만 달라요</b>. 건반에서도 둘 다 <b>검은 건반 2개 묶음의 왼쪽</b>에 있어요.'},
+  {q:'3번째 줄의 음은?',v:T([{n:71}],{x0:240,lab:false}),o:['라','시','도'],a:1,ok:'3번째 줄 = <b>시</b>!'},
+  {q:'이 음은 어떤 도일까요?',v:T([{n:72}],{x0:240,lab:false}),o:['가운데 도','높은 도'],a:1,ok:'3번째 칸 = <b>높은 도</b>!'},
+  {q:'2번째 칸의 음은?',v:T([{n:69}],{x0:240,lab:false}),o:['솔','라','시'],a:1,ok:'2번째 칸 = <b>라</b>!'},
+ ]},
+ {g:'기초',id:'r5',t:'계단과 건너뛰기',i:'🐾',d:'음 이름을 다 세지 않고 빨리 읽는 비결',sl:[
+  {h:'한 계단',v:T([{n:64,lab:'미'},{n:65,lab:'파'},{n:67,lab:'솔'}],{step:110,x0:150}),play:[[64,1],[65,1],[67,1]],t:'줄 → <b>바로 위 칸</b>(또는 칸 → 바로 위 줄)으로 가면 <b>한 계단</b>이에요. 건반에서는 <b>바로 옆 건반</b>이에요.'},
+  {h:'한 칸 건너뛰기',v:T([{n:64,lab:'미'},{n:67,lab:'솔'},{gap:40},{n:65,lab:'파'},{n:69,lab:'라'}],{step:90,x0:120}),play:[[64,1],[67,1],[65,1],[69,1]],t:'줄 → <b>바로 위 줄</b>(또는 칸 → 바로 위 칸)으로 가면 <b>건너뛰기</b>예요. 건반 하나를 건너뛰어요 (미 → 솔).'},
+  {h:'악보를 빨리 읽는 비결',v:T(notesOf([60,62,64,62,60,64,67],1,{lab:false}),{step:58}),play:[[60,1],[62,1],[64,1],[62,1],[60,1],[64,1],[67,2]],t:'첫 음만 이름을 읽고, 그다음부터는 <b>올라가나? 내려가나? 계단인가? 건너뛰나?</b>만 보세요. 손가락이 저절로 따라가요!'},
+  {q:'두 음은 어떤 관계일까요?',v:T([{n:60},{n:62}],{step:120,x0:200,lab:false}),o:['한 계단','건너뛰기','같은 음'],a:0,ok:'덧줄 → 바로 위 칸, <b>한 계단</b>!'},
+  {q:'두 음은 어떤 관계일까요?',v:T([{n:62},{n:65}],{step:120,x0:200,lab:false}),o:['한 계단','건너뛰기','같은 음'],a:1,ok:'칸 → 바로 위 칸, <b>건너뛰기</b>!'},
+  {q:'두 음은 어떤 관계일까요?',v:T([{n:67},{n:67}],{step:120,x0:200,lab:false}),o:['한 계단','건너뛰기','같은 음'],a:2,ok:'높이가 똑같으면 <b>같은 음</b>을 두 번!'},
+ ]},
+ {g:'왼손',id:'r6',t:'낮은음자리표 = 왼손 자리',i:'👂',d:'왼손 악보는 이름이 달라요. 딱 하나만 먼저!',sl:[
+  {h:'낮은음자리표',v:B([],{lab:false}),t:'왼손 악보 맨 앞에는 귀처럼 생긴 <b>낮은음자리표</b>가 있어요. 이 줄은 주로 <b>왼손</b>이 쳐요.<br>오른손 악보와 <b>줄 이름이 달라서</b> 처음엔 헷갈리는 게 당연해요. 천천히 하나씩!'},
+  {h:'두 점 사이 = 파',v:B([{n:53,lab:'파',col:'#d0342c'}],{x0:240,mark:[{line:4}]}),play:[[53,2]],t:'낮은음자리표의 <b>두 점 사이를 지나는 줄(4번째 줄)</b>이 <b>파</b>예요. 그래서 "파 자리표"라고도 불러요.<br>오늘은 이것 하나만 외워요: <b>두 점 사이 = 파!</b>'},
+  {h:'이 파는 건반 어디?',v:svgK(48,64,{hl:{53:HL,60:HL2},lab:{53:'파',60:'가운데 도',55:'솔',57:'라',59:'시'}}),play:[[60,1],[59,1],[57,1],[55,1],[53,2]],t:'가운데 도에서 <b>왼쪽으로 한 계단씩</b> 내려가요: 도 → 시 → 라 → 솔 → <b>파</b>. 가운데 도에서 왼쪽으로 4번째 흰 건반이에요.'},
+  {q:'낮은음자리표의 두 점 사이 줄은?',v:B([{n:53}],{x0:240,lab:false}),o:['도','파','솔','라'],a:1,ok:'<b>두 점 사이 = 파</b>! 이것만 알면 왼손 악보의 반은 시작한 거예요.'},
+  {q:'왼손 악보에서 파는 몇 번째 줄일까요?',v:B([],{nums:'lines',lab:false}),o:['2번째 줄','3번째 줄','4번째 줄'],a:2,ok:'<b>4번째 줄</b>(아래부터 넷째) = 파!'},
+ ]},
+ {g:'왼손',id:'r7',t:'가운데 도에서 내려가기',i:'⬇️',d:'도 · 시 · 라 · 솔 · 파 (왼손 엄지 자리)',ck:{ns:[53,55,57,59,60],cl:'B',n:8,t:'왼손 도~파 찾기'},sl:[
+  {h:'왼손 악보의 가운데 도',v:svgS({clef:'GS',step:150,x0:170,items:[{n:60,st:0,lab:'오른손 악보의 도'},{n:60,st:1,lab:'왼손 악보의 도'}]}),play:[[60,2]],t:'가운데 도는 <b>오른손 악보에서는 아래 덧줄</b>, <b>왼손 악보에서는 위 덧줄</b>에 있어요. 모양은 달라도 <b>같은 건반</b>이에요!'},
+  {h:'도 · 시 · 라 · 솔 · 파',v:B(notesOf([60,59,57,55,53]),{mark:[{line:4,col:HL}]}),play:[60,59,57,55,53].map(n=>[n,1]),t:'가운데 도(위 덧줄)에서 한 계단씩 내려와요.<br>도(덧줄) · 시(5줄 바로 위) · 라(5줄) · 솔(4칸) · <b>파(4줄, 두 점 사이!)</b>'},
+  {h:'왼손 엄지는 가운데 도',v:svgK(53,60,{hl:kHl([53,55,57,59,60]),lab:{60:'1',59:'2',57:'3',55:'4',53:'5'}}),t:'왼손 <b>엄지(1)</b>를 가운데 도에, <b>새끼(5)</b>를 파에 놓아요.<br>왼손은 엄지가 오른쪽에 있어서 번호가 <b>오른쪽부터</b> 1·2·3·4·5예요.'},
+  {q:'5번째 줄(맨 위 줄)의 음은?',v:B([{n:57}],{x0:240,lab:false}),o:['솔','라','시'],a:1,ok:'왼손 악보 맨 위 줄 = <b>라</b>!'},
+  {q:'이 음은 무엇일까요?',v:B([{n:55}],{x0:240,lab:false}),o:['파','솔','라'],a:1,ok:'두 점 사이 파 바로 위 칸 = <b>솔</b>!'},
+  {q:'이 음은 무엇일까요?',v:B([{n:60}],{x0:240,lab:false}),o:['가운데 도','낮은 도','시'],a:0,ok:'왼손 악보 <b>위 덧줄 = 가운데 도</b>!'},
+ ]},
+ {g:'왼손',id:'r8',t:'왼손 낮은 도 자리',i:'🖐️',d:'낮은 도 · 레 · 미 · 파 · 솔 (반주에 가장 많이 나와요)',ck:{ns:[48,50,52,53,55],cl:'B',n:8,t:'왼손 낮은 도~솔 찾기'},sl:[
+  {h:'낮은 도는 2번째 칸',v:B([{n:48,lab:'낮은 도',col:'#d0342c'}],{x0:240,mark:[{space:2}]})+svgK(48,72,{hl:{48:HL,60:HL2},lab:{48:'낮은 도',60:'가운데'}}),play:[[60,1],[48,2]],t:'가운데 도에서 <b>한 옥타브(8계단) 아래</b>가 <b>낮은 도</b>예요. 왼손 악보의 <b>2번째 칸</b>에 있어요.<br>동요 반주와 징글벨 왼손에서 가장 많이 나오는 음이에요!'},
+  {h:'낮은 도 · 레 · 미 · 파 · 솔',v:B(notesOf([48,50,52,53,55])),play:[48,50,52,53,55].map(n=>[n,1]),t:'낮은 도부터 한 계단씩 올라가요.<br>도(2칸) · 레(3줄) · 미(3칸) · <b>파(4줄, 두 점 사이)</b> · 솔(4칸)'},
+  {h:'왼손 손가락은 거꾸로',v:svgK(48,55,{hl:kHl([48,50,52,53,55]),lab:{48:'5',50:'4',52:'3',53:'2',55:'1'}}),t:'왼손 <b>새끼(5)</b>를 낮은 도에, <b>엄지(1)</b>를 솔에 놓아요.<br>오른손과 반대라서 <b>도 = 5번, 솔 = 1번</b>이에요.'},
+  {q:'2번째 칸의 음은?',v:B([{n:48}],{x0:240,lab:false}),o:['라','낮은 도','레'],a:1,ok:'왼손 악보 <b>2번째 칸 = 낮은 도</b>!'},
+  {q:'이 음은 무엇일까요?',v:B([{n:52}],{x0:240,lab:false}),o:['레','미','파'],a:1,ok:'3번째 칸 = <b>미</b>! (파 바로 아래 칸)'},
+  {q:'왼손 도 자리에서 솔은 몇 번 손가락일까요?',o:['1번 (엄지)','3번','5번 (새끼)'],a:0,ok:'왼손은 거꾸로! 솔 = <b>1번(엄지)</b>.'},
+ ]},
+ {g:'왼손',id:'r9',t:'왼손 줄·칸 이름 외우기',i:'🧠',d:'외우는 노래와 길잡이 음 3개',ck:{ns:rngN(43,60,1),cl:'B',n:10,t:'왼손 악보 음 모두 찾기'},sl:[
+  {h:'줄 이름: 솔 · 시 · 레 · 파 · 라',v:B(notesOf([43,47,50,53,57]),{nums:'lines'}),play:[43,47,50,53,57].map(n=>[n,1]),t:'왼손 악보 줄은 아래부터 <b>솔 · 시 · 레 · 파 · 라</b>. 한 계단씩 건너뛰며 올라가요.<br>입으로 세 번: <b>"솔시레파라!"</b>'},
+  {h:'칸 이름: 라 · 도 · 미 · 솔',v:B(notesOf([45,48,52,55]),{nums:'spaces',step:80}),play:[45,48,52,55].map(n=>[n,1]),t:'칸은 아래부터 <b>라 · 도 · 미 · 솔</b>. 2번째 칸 도가 바로 <b>낮은 도</b>예요.<br>입으로 세 번: <b>"라도미솔!"</b>'},
+  {h:'오른손 악보와 비교하는 비법',v:svgS({clef:'GS',step:180,x0:200,lab:false,items:[{gs:[64,43]},{gs:[67,47]}],mark:[{line:1,st:0},{line:1,st:1}],notes:[{x:200,y:30,t:'오른손 1줄 = 미',a:'middle'},{x:380,y:30,t:'2줄 = 솔',a:'middle'},{x:200,y:282,t:'왼손 1줄 = 솔',a:'middle',c:'#2c56e0'},{x:380,y:282,t:'2줄 = 시',a:'middle',c:'#2c56e0'}],h:296}),t:'<b>같은 자리</b>(예: 1번째 줄)여도 오른손 악보는 <b>미</b>, 왼손 악보는 <b>솔</b>이에요.<br>비법: <b>왼손 악보 이름 = 오른손 악보 이름에서 두 계단 위</b>! (미 → 파 → <b>솔</b>, 솔 → 라 → <b>시</b>)'},
+  {h:'길잡이 음 3개',v:B([{n:60,lab:'가운데 도',col:'#d0342c'},{n:53,lab:'파',col:'#d0342c'},{n:48,lab:'낮은 도',col:'#d0342c'}],{step:130,x0:150}),play:[[60,1],[53,1],[48,2]],t:'다 외우기 어려우면 <b>길잡이 음 세 개</b>만 기억해요.<br>위 덧줄 = <b>가운데 도</b> · 두 점 사이 = <b>파</b> · 2번째 칸 = <b>낮은 도</b><br>나머지는 길잡이에서 한두 계단만 세면 돼요!'},
+  {q:'3번째 줄(가운데 줄)의 음은?',v:B([{n:50}],{x0:240,lab:false}),o:['레','미','파'],a:0,ok:'솔·시·<b>레</b>·파·라 — 3번째 줄 = <b>레</b>!'},
+  {q:'1번째 줄(맨 아래 줄)의 음은?',v:B([{n:43}],{x0:240,lab:false}),o:['미','솔','시'],a:1,ok:'<b>솔</b>·시·레·파·라 — 맨 아래 줄 = <b>솔</b>!'},
+  {q:'3번째 칸의 음은?',v:B([{n:52}],{x0:240,lab:false}),o:['도','미','솔'],a:1,ok:'라·도·<b>미</b>·솔 — 3번째 칸 = <b>미</b>!'},
+  {q:'이 음은 무엇일까요?',v:B([{n:57}],{x0:240,lab:false}),o:['솔','라','시'],a:1,ok:'맨 위 줄 = <b>라</b>! (솔시레파<b>라</b>)'},
+ ]},
+ {g:'왼손',id:'r10',t:'왼손 두 음 함께 (화음)',i:'🔔',d:'징글벨 왼손처럼 두 음을 동시에',sl:[
+  {h:'위아래로 붙은 음표',v:B([{ch:[48,55],d:4,lab:'낮은 도 + 솔'}],{x0:240}),play:[[[48,55],3]],t:'음표가 <b>위아래로 한 줄에 겹쳐</b> 있으면 <b>동시에</b> 눌러요.<br>징글벨 후렴 왼손이 바로 이 <b>낮은 도 + 솔</b>! (왼손 5번 + 1번)'},
+  {h:'아래 음부터 읽어요',v:B([{ch:[48,52],d:2,lab:'도 + 미'},{ch:[48,55],d:2,lab:'도 + 솔'},{ch:[43,47],d:2,lab:'솔 + 시'}],{step:150,x0:120}),play:[[[48,52],2],[[48,55],2],[[43,47],2]],t:'<b>아래 음 이름</b>을 먼저 읽고, 위 음은 <b>계단을 세서</b> 찾아요.<br>도(2칸)에서 칸을 하나 올라가면 미(3칸), 두 개 올라가면 솔(4칸)이에요.'},
+  {q:'이 화음은 무엇일까요?',v:B([{ch:[48,55],d:4}],{x0:240,lab:false}),o:['도 + 미','도 + 솔','레 + 솔'],a:1,ok:'2칸(낮은 도) + 4칸(솔) = <b>도 + 솔</b>!'},
+  {q:'이 화음은 무엇일까요?',v:B([{ch:[48,52],d:4}],{x0:240,lab:false}),o:['도 + 미','도 + 솔','미 + 솔'],a:0,ok:'2칸(도) + 3칸(미) = <b>도 + 미</b>!'},
+ ]},
+ {g:'왼손',id:'r11',t:'큰보표 — 두 손 함께 읽기',i:'🤝',d:'오른손 악보와 왼손 악보를 한 번에',ck:{ns:rngN(48,72,1),cl:'M',n:10,t:'두 자리표 섞어서 찾기'},sl:[
+  {h:'두 줄 악보 = 큰보표',v:svgS({clef:'GS',items:[],lab:false,notes:[{x:300,y:40,t:'↑ 오른손 (높은음자리표)',a:'middle'},{x:300,y:262,t:'↓ 왼손 (낮은음자리표)',a:'middle',c:'#2c56e0'}],h:280}),t:'피아노 악보는 <b>위 줄(오른손)</b>과 <b>아래 줄(왼손)</b>이 묶여 있어요. 이걸 <b>큰보표</b>라고 해요.'},
+  {h:'세로로 같은 자리 = 동시에',v:svgS({clef:'GS',step:110,x0:130,items:[{gs:[64,48],lab:'미+도'},{gs:[67,48],lab:'솔+도'},{gs:[65,43],lab:'파+솔'},{gs:[64,48],d:2,lab:'미+도'}]}),play:[[[64,48],1],[[67,48],1],[[65,43],1],[[64,48],2]],t:'위아래 음표가 <b>세로로 같은 자리</b>에 있으면 오른손·왼손을 <b>함께</b> 눌러요. 따로따로 연습한 뒤 합치면 쉬워요.'},
+  {q:'세로로 같은 자리에 있는 두 음은 어떻게 칠까요?',o:['오른손 먼저, 왼손 나중','두 손 동시에','왼손 먼저'],a:1,ok:'세로로 같은 자리 = <b>동시에</b>!'},
+  {q:'이 두 음은 무엇일까요?',v:svgS({clef:'GS',x0:260,items:[{gs:[67,48]}],lab:false,h:250}),o:['오른손 솔 + 왼손 낮은 도','오른손 미 + 왼손 솔','오른손 솔 + 왼손 미'],a:0,ok:'위: 2번째 줄 = 솔, 아래: 2번째 칸 = 낮은 도!'},
+ ]},
+ {g:'리듬',id:'r12',t:'마디와 박자표',i:'📏',d:'세로줄 · 마디 · 4/4 · 3/4',sl:[
+  {h:'세로줄과 마디',v:T([{n:60,lab:'1마디'},{n:62},{n:64},{n:65},{bar:1},{n:67,lab:'2마디'},{n:67},{n:67},{n:67},{bar:2}],{step:46}),play:[60,62,64,65,67,67,67,67].map(n=>[n,1]),t:'오선을 세로로 자르는 줄이 <b>세로줄</b>, 세로줄과 세로줄 사이가 <b>마디</b>예요. 곡이 끝나는 곳에는 굵은 <b>끝세로줄</b>이 있어요.'},
+  {h:'박자표',v:T([{ts:'4/4'},{n:67,lab:'하나'},{n:67,lab:'둘'},{n:67,lab:'셋'},{n:67,lab:'넷'},{bar:1},{ts:'3/4'},{n:64,lab:'하나'},{n:64,lab:'둘'},{n:64,lab:'셋'}],{step:44}),play:[[67,1],[67,1],[67,1],[67,1],[64,1],[64,1],[64,1]],t:'자리표 옆 숫자 두 개가 <b>박자표</b>예요. <b>위 숫자 = 한 마디에 몇 박</b>, 아래 4는 "4분음표를 1박으로 센다"는 뜻이에요.<br>4/4는 "하나 둘 셋 넷", 3/4는 "하나 둘 셋" (왈츠·저 들밖에).'},
+  {q:'3/4 박자는 한 마디에 몇 박일까요?',o:['2박','3박','4박'],a:1,ok:'위 숫자 3 = <b>3박</b>!'},
+  {q:'마디는 어디일까요?',o:['세로줄과 세로줄 사이','오선의 줄 하나','음표 하나'],a:0,ok:'세로줄 사이 한 칸이 <b>마디</b>예요.'},
+ ]},
+ {g:'리듬',id:'r13',t:'음표의 길이',i:'⏱️',d:'4분 · 2분 · 점2분 · 온음표',link:{t:'🥁 리듬 따라 치기',li:0,part:1},sl:[
+  {h:'음표의 길이',v:T([{n:67,d:1,lab:'1박'},{n:67,d:2,lab:'2박'},{n:67,d:3,lab:'3박'},{n:67,d:4,lab:'4박'}],{step:110,x0:110}),play:[[67,1],[67,2],[67,3],[67,4]],t:'<b>4분음표</b>(까만 머리+기둥) 1박 · <b>2분음표</b>(하얀 머리+기둥) 2박 · <b>점2분음표</b>(2분음표+점) 3박 · <b>온음표</b>(하얀 머리만) 4박'},
+  {h:'점은 절반을 더해요',v:T([{n:67,d:2,lab:'2박'},{n:67,d:3,lab:'2 + 1 = 3박'}],{step:200,x0:150}),t:'음표 옆 <b>점</b>은 그 음표 길이의 <b>절반을 더해요</b>. 2분음표(2박)에 점 → 2 + 1 = <b>3박</b>.'},
+  {h:'박을 세면서 쳐요',v:T([{ts:'4/4'},{n:60,lab:'하나'},{n:60,lab:'둘'},{n:60,d:2,lab:'셋-넷'},{bar:1},{n:62,d:3,lab:'하나-둘-셋'},{n:62,lab:'넷'},{bar:2}],{step:62}),play:[[60,1],[60,1],[60,2],[62,3],[62,1]],t:'긴 음은 손을 떼지 말고 <b>입으로 박을 세요</b>. "셋-넷" 동안 건반을 계속 누르고 있어요.'},
+  {q:'이 음표는 몇 박일까요?',v:T([{n:67,d:2}],{x0:240,lab:false}),o:['1박','2박','3박','4박'],a:1,ok:'하얀 머리 + 기둥 = 2분음표, <b>2박</b>!'},
+  {q:'이 음표는 몇 박일까요?',v:T([{n:67,d:4}],{x0:240,lab:false}),o:['1박','2박','3박','4박'],a:3,ok:'기둥 없는 하얀 머리 = 온음표, <b>4박</b>!'},
+  {q:'이 음표는 몇 박일까요?',v:T([{n:67,d:3}],{x0:240,lab:false}),o:['1박','2박','3박','4박'],a:2,ok:'2분음표 + 점 = <b>3박</b>!'},
+ ]},
+ {g:'리듬',id:'r14',t:'쉼표',i:'🤫',d:'쉬는 것도 박자예요',sl:[
+  {h:'쉼표 = 쉬는 표',v:T([{r:1,lab:'1박 쉼'},{r:2,lab:'2박 쉼'},{r:4,lab:'4박 쉼'}],{step:150,x0:140}),t:'쉼표가 나오면 그 길이만큼 <b>손을 떼고 쉬어요</b>. 쉬는 동안에도 <b>박은 계속 세요</b>!<br>4분쉼표 1박 · 2분쉼표 2박 · 온쉼표 4박(한 마디 통째로)'},
+  {h:'모자와 구멍',v:T([{r:2,lab:'모자 (2박)'},{r:4,lab:'구멍 (4박)'}],{step:200,x0:170}),t:'2분쉼표는 줄 <b>위에 앉은 모자</b>, 온쉼표는 줄에 <b>매달린 구멍</b>처럼 생겼어요.<br>"모자는 가볍게 앉고(2박), 구멍은 깊어요(4박)!"'},
+  {h:'징글벨 첫 마디',v:T([{ts:'4/4'},{r:1,lab:'(쉬고)'},{n:64,lab:'눈'},{n:62,lab:'사'},{n:60,lab:'이'},{bar:1}],{step:70}),play:[[null,1],[64,1],[62,1],[60,1]],t:'징글벨처럼 <b>4분쉼표로 시작</b>하면 "(하나) 둘 셋 넷" 중 <b>둘부터</b> 쳐요. 징글벨에서는 그 첫 박을 왼손이 쳐요!'},
+  {q:'이 쉼표는 몇 박 쉴까요?',v:T([{r:1}],{x0:260,lab:false}),o:['1박','2박','4박'],a:0,ok:'번개 모양 = 4분쉼표, <b>1박</b>!'},
+  {q:'이 쉼표는 몇 박 쉴까요?',v:T([{r:2}],{x0:260,lab:false}),o:['1박','2박','4박'],a:1,ok:'줄 위에 앉은 모자 = 2분쉼표, <b>2박</b>!'},
+  {q:'이 쉼표는 몇 박 쉴까요?',v:T([{r:4}],{x0:260,lab:false}),o:['1박','2박','4박'],a:2,ok:'줄에 매달린 구멍 = 온쉼표, <b>4박</b>!'},
+ ]},
+ {g:'리듬',id:'r15',t:'8분음표와 점4분음표',i:'🎵',d:'반 박으로 쪼개기',sl:[
+  {h:'8분음표 = 반 박',v:T([{n:67,d:.5,bm:1,lab:'반'},{n:65,d:.5,bm:1,lab:'반'},{n:64,d:1,lab:'1박'},{gap:30},{n:67,d:.5,lab:'꼬리 1개'}],{step:58,x0:140,beams:[[0,1]]}),play:[[67,.5],[65,.5],[64,1],[67,.5]],t:'꼬리(깃발)가 달린 음표는 <b>8분음표</b>, <b>반 박</b>이에요. 두 개가 막대로 묶이면 합쳐서 <b>1박</b> — "하나-<b>앤</b>"으로 빠르게 세요.'},
+  {h:'점4분음표 = 1박 반',v:T([{ts:'3/4'},{n:64,d:1.5,lab:'1박 반'},{n:62,d:.5,lab:'반'},{n:60,d:1,lab:'1박'},{bar:1}],{step:80}),play:[[64,1.5],[62,.5],[60,1]],t:'4분음표(1박)에 점 → 1 + 반 = <b>1박 반</b>. 뒤에 8분음표가 붙어서 둘이 합쳐 2박이 되는 경우가 많아요. ("저 들밖에 한 밤중에" 첫 마디가 이 리듬!)'},
+  {q:'묶인 8분음표 두 개는 합쳐서 몇 박?',v:T([{n:67,d:.5,bm:1},{n:65,d:.5,bm:1}],{x0:240,step:50,lab:false,beams:[[0,1]]}),o:['반 박','1박','2박'],a:1,ok:'반 + 반 = <b>1박</b>!'},
+  {q:'점4분음표는 몇 박일까요?',v:T([{n:64,d:1.5}],{x0:260,lab:false}),o:['1박','1박 반','2박'],a:1,ok:'1박 + 반 박 = <b>1박 반</b>!'},
+ ]},
+ {g:'리듬',id:'r16',t:'붙임줄 · 이음줄 · 못갖춘마디',i:'〰️',d:'곡선이 두 가지예요',sl:[
+  {h:'붙임줄 (같은 음)',v:T([{n:67,d:2,lab:'솔'},{n:67,d:2,lab:'(계속 누름)'}],{step:160,x0:180,arcs:[[0,1]]}),play:[[67,4]],t:'<b>같은 높이</b>의 두 음표를 곡선으로 이으면 <b>붙임줄</b>이에요. 두 번째 음은 <b>다시 치지 않고 계속 누르고</b> 있어요. (2박 + 2박 = 4박)'},
+  {h:'이음줄 (다른 음)',v:T(notesOf([60,62,64,65,67],1,{lab:false}),{step:70,x0:120,arcs:[[0,4,'up']]}),play:[60,62,64,65,67].map(n=>[n,1]),t:'<b>다른 높이</b>의 음들을 큰 곡선으로 묶으면 <b>이음줄</b>이에요. 끊지 말고 <b>부드럽게 이어서</b> 쳐요.'},
+  {h:'못갖춘마디',v:T([{ts:'3/4'},{n:64,d:.5,bm:1,lab:'저'},{n:62,d:.5,bm:1,lab:'들'},{bar:1},{n:60,d:1.5,lab:'밖'},{n:62,d:.5},{n:64,d:.5,bm:1},{n:65,d:.5,bm:1},{bar:1}],{step:56,beams:[[0,1],[4,5]]}),play:[[64,.5],[62,.5],[60,1.5],[62,.5],[64,.5],[65,.5]],t:'첫 마디가 박자표보다 <b>짧게</b> 시작하는 걸 <b>못갖춘마디</b>라고 해요. 노래가 "준비~" 하고 들어오는 느낌! ("저 들밖에 한 밤중에"가 이렇게 시작해요.)'},
+  {q:'붙임줄로 이어진 두 번째 솔은 어떻게 할까요?',v:T([{n:67,d:2},{n:67,d:2}],{step:160,x0:180,arcs:[[0,1]],lab:false}),o:['다시 친다','계속 누르고 있는다'],a:1,ok:'붙임줄 = 다시 치지 않고 <b>계속 누르기</b>!'},
+  {q:'이음줄은 어떤 뜻일까요?',o:['같은 음을 길게','다른 음들을 부드럽게 이어서'],a:1,ok:'이음줄 = <b>부드럽게 이어서</b>!'},
+ ]},
+ {g:'기호',id:'r17',t:'올림표 ♯ · 내림표 ♭ · 제자리표 ♮',i:'⬛',d:'검은 건반 읽기',ck:{ns:rngN(60,72,0),cl:'T',n:10,t:'검은 건반까지 찾기'},sl:[
+  {h:'검은 건반의 이름',v:svgK(60,72,{lab:{60:'도',61:'도♯',62:'레',63:'미♭',64:'미',65:'파',66:'파♯',67:'솔',68:'솔♯',69:'라',70:'시♭',71:'시',72:'도'}}),t:'검은 건반은 이름이 따로 없고, 옆 흰 건반 이름에 <b>♯(올림)</b>이나 <b>♭(내림)</b>을 붙여 불러요.'},
+  {h:'♯ 올림표 = 바로 오른쪽',v:T([{n:66,acc:'#',lab:'파♯'}],{x0:260})+svgK(60,72,{hl:{65:HL2,66:HL},lab:{65:'파',66:'♯'}}),play:[[65,1],[66,2]],t:'음표 앞에 <b>♯</b>가 있으면 <b>바로 오른쪽 건반</b>(반음 위)을 쳐요. 파♯ = 파 바로 오른쪽 검은 건반.'},
+  {h:'♭ 내림표 = 바로 왼쪽',v:T([{n:70,acc:'b',lab:'시♭'}],{x0:260})+svgK(60,72,{hl:{71:HL2,70:HL},lab:{71:'시',70:'♭'}}),play:[[71,1],[70,2]],t:'<b>♭</b>이 있으면 <b>바로 왼쪽 건반</b>(반음 아래)을 쳐요. 시♭ = 시 바로 왼쪽 검은 건반.'},
+  {h:'한 마디 규칙과 ♮',v:T([{n:66,acc:'#',lab:'파♯'},{n:66,lab:'파♯ (계속)'},{bar:1},{n:65,lab:'파'},{n:66,acc:'#',lab:'파♯'},{n:65,acc:'n',lab:'파 (♮)'}],{step:84}),play:[[66,1],[66,1],[65,1],[66,1],[65,1]],t:'♯·♭은 <b>그 마디 끝까지</b> 계속 효과가 있어요. 세로줄을 넘으면 원래대로!<br>마디 안에서 원래 음으로 돌리려면 <b>♮(제자리표)</b>를 붙여요.'},
+  {q:'♯(올림표)가 붙으면 어느 건반을 칠까요?',o:['바로 오른쪽 건반','바로 왼쪽 건반'],a:0,ok:'♯ = 반음 위 = <b>바로 오른쪽</b>!'},
+  {q:'이 음은 어떤 건반일까요?',v:T([{n:70,acc:'b'}],{x0:260,lab:false}),o:['시 바로 왼쪽 검은 건반','시 바로 오른쪽 검은 건반','시 흰 건반'],a:0,ok:'시♭ = 시 <b>바로 왼쪽</b> 검은 건반!'},
+ ]},
+ {g:'기호',id:'r18',t:'셈여림과 여러 기호',i:'🔊',d:'p · f · 스타카토 · rit. · 도돌이표',sl:[
+  {h:'셈여림 = 소리 크기',v:svgS({clef:'none',lab:false,items:[{sym:'p',lab:'여리게'},{sym:'mp',lab:'조금 여리게'},{sym:'mf',lab:'조금 세게'},{sym:'f',lab:'세게'}],step:120,x0:90,h:170}),t:'<b>p</b>(피아노) 여리게 · <b>mp</b> 조금 여리게 · <b>mf</b> 조금 세게 · <b>f</b>(포르테) 세게.<br>점점 세게는 <b>&lt;</b>(크레셴도), 점점 여리게는 <b>&gt;</b>(디미누엔도)예요.'},
+  {h:'짧게 · 길게',v:T([{n:67,stc:1,lab:'스타카토'},{n:67,stc:1},{gap:60},{n:67,d:2,fer:1,lab:'페르마타'}],{step:70,x0:120}),play:[[67,.4],[null,.6],[67,.4],[null,.6],[67,3]],t:'음표 위·아래의 <b>작은 점</b>은 <b>스타카토</b> — 짧게 톡! 끊어요.<br>음표 위 <b>눈썹 모양</b>은 <b>페르마타</b> — 원하는 만큼 길게 늘여요.'},
+  {h:'빠르기 말',t:'<b>rit.</b>(리타르단도) = <b>점점 느리게</b>. 곡 끝에서 자주 나와요.<br>곡 첫머리의 "즐겁게", "보통 빠르기로" 같은 말은 곡의 <b>빠르기와 느낌</b>을 알려 줘요.'},
+  {h:'도돌이표',v:T([{bar:4},{n:60},{n:62},{n:64},{n:65},{bar:3},{n:67,d:4}],{step:50}),t:'<b>𝄆 … 𝄇</b> 도돌이표 사이는 <b>한 번 더</b> 쳐요. 앞쪽 도돌이표가 없으면 <b>처음으로</b> 돌아가요.'},
+  {q:'f 는 어떻게 칠까요?',o:['여리게','세게'],a:1,ok:'f(포르테) = <b>세게</b>!'},
+  {q:'음표에 붙은 작은 점(스타카토)은?',o:['짧게 끊어서','길게 늘여서'],a:0,ok:'스타카토 = <b>짧게 톡!</b>'},
+  {q:'rit. 은 무슨 뜻일까요?',o:['점점 느리게','점점 빠르게','점점 세게'],a:0,ok:'rit. = <b>점점 느리게</b>!'},
+ ]},
+ {g:'기호',id:'r19',t:'손가락 번호와 손 이동',i:'✋',d:'악보의 작은 숫자 읽기',sl:[
+  {h:'손가락 번호',v:T([{n:60,cap:'1'},{n:62,cap:'2'},{n:64,cap:'3'},{n:65,cap:'4'},{n:67,cap:'5'}],{lab:false})+svgK(60,67,{hl:kHl([60,62,64,65,67]),lab:{60:'엄지',62:'검지',64:'중지',65:'약지',67:'새끼'}}),t:'양손 모두 <b>엄지 1 · 검지 2 · 가운뎃손가락 3 · 약지 4 · 새끼 5</b>.<br>음표 위(오른손)나 아래(왼손)의 작은 숫자가 손가락 번호예요.'},
+  {h:'"이동"이 나오면',v:T([{r:1},{n:65,cap:'이동 3'},{n:64},{n:62}],{step:80,lab:false}),t:'악보에 <b>"이동"</b>이라고 적혀 있거나 번호가 갑자기 바뀌면, 손 전체를 <b>새 자리로 옮기라는 뜻</b>이에요.<br>징글벨의 "이동 3"은 <b>3번 손가락이 파에 오도록</b> 손을 옮겨요.'},
+  {q:'엄지는 몇 번 손가락일까요?',o:['1번','3번','5번'],a:0,ok:'엄지 = <b>1번</b>! 양손 모두 같아요.'},
+  {q:'왼손을 낮은 도 자리에 놓으면, 낮은 도는 몇 번 손가락?',o:['1번','5번'],a:1,ok:'왼손은 새끼(<b>5번</b>)가 낮은 도예요.'},
+ ]},
+ {g:'마무리',id:'r20',t:'처음 보는 악보 읽고 치기',i:'🏁',d:'배운 것을 모두 써 봐요',link:{t:'📖 처음 보는 악보 치기',li:0,part:0},sl:[
+  {h:'악보 읽는 5단계',t:'처음 보는 악보는 이 순서로 봐요.<br>① <b>자리표</b> — 오른손(높은음)? 왼손(낮은음)?<br>② <b>박자표</b> — 한 마디에 몇 박?<br>③ <b>첫 음</b> 이름과 손가락 자리<br>④ <b>올라가나·내려가나·계단·건너뛰기</b> 훑어보기<br>⑤ 천천히, <b>박을 세며</b> 치기'},
+  {h:'이제 직접 해 봐요!',t:'아래 버튼을 누르면 앱이 <b>매번 새로 만드는 짧은 악보</b>가 나와요. 기다리기 모드라서 틀려도 앱이 기다려 줘요.<br>계이름 표시를 끄고(보기 설정) 악보만 보고 도전해 보세요!'},
+ ]},
+];
+window.__RD=RD;
+const RDG=[['기초','오선과 오른손 악보','#3daa4c'],['왼손','왼손 악보 집중 (낮은음자리표)','#2c56e0'],['리듬','리듬 — 박 세기','#f27f1b'],['기호','여러 기호','#7350e0'],['마무리','마무리','#e5484d']];
+const rDone=(p,id)=>!!(p&&p.read&&p.read[id]&&p.read[id].d);
+function renderRead(p){
+  const el=$('#readS');if(!el)return;
+  const done=RD.filter(r=>rDone(p,r.id)).length;$('#tRead').textContent=done?`${done}/${RD.length}`:'';
+  const nx=RD.find(r=>!rDone(p,r.id));
+  el.innerHTML=`<div class="lvh"><h2>악보 읽기 교실</h2><span class="tag">${done} / ${RD.length}강 완료</span></div>
+    <p class="lvd">피아노를 처음 배운다면 <b>1강부터 차례대로</b> 들어요. 한 강의는 그림 설명 몇 장과 확인 문제로 3~5분이면 끝나요.<br><b>왼손 악보가 어렵다면 6~11강</b>(파란색)을 먼저 들어도 좋아요.</p>
+    ${nx?`<button class="go" data-read="${nx.id}" style="margin-bottom:14px">${nx.i} 이어서 듣기 · ${RD.indexOf(nx)+1}강 ${esc(nx.t)}</button>`:'<p class="lvd">🎉 모든 강의를 끝냈어요! 이제 어떤 악보든 읽을 수 있어요.</p>'}
+    ${RDG.map(([g,gt,c])=>{const ls=RD.filter(r=>r.g===g);return `<div class="lgh"><i style="width:12px;height:12px;border-radius:50%;background:${c}"></i>${esc(gt)} <small>${ls.filter(r=>rDone(p,r.id)).length}/${ls.length}</small></div>
+      <div class="lrows">${ls.map(r=>`<button class="lrow${g==='왼손'?' lhrow':''}" data-read="${r.id}"><i style="background:${c}"></i><b>${RD.indexOf(r)+1}강 · ${esc(r.t)}</b><span style="grid-row:span 2;font-size:22px">${rDone(p,r.id)?'✅':r.i}</span><span>${esc(r.d)}${r.ck?' · 🎹 건반 확인':''}</span></button>`).join('')}</div>`}).join('')}`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-read]');if(b)openRead(b.dataset.read)});
+function rPlay(seq,bpm=96){
+  if(!ac())return;const spb=60/bpm;let t=AC.currentTime+.06;
+  for(const [ns,d] of seq){if(ns!=null)for(const n of [].concat(ns))tone(n,d*spb*.92,.7,t);t+=d*spb}
+}
+let RS=null;
+function openRead(id){RS={id,i:0,ans:{}};rShow()}
+function rMark(id,k,v){const p=prof();if(!p)return;p.read=p.read||{};const r=p.read[id]=p.read[id]||{};r[k]=v;
+  const L=RD.find(x=>x.id===id);r.d=!!(r.s&&(!L.ck||r.k));save()}
+function rShow(){
+  const L=RD.find(x=>x.id===RS.id),n=L.sl.length,m=$('#modal');m.hidden=false;
+  if(RS.i>=n){ // 강의 끝
+    rMark(L.id,'s',1);const p=prof(),r=(p&&p.read&&p.read[L.id])||{},nx=RD[RD.indexOf(L)+1];
+    m.innerHTML=`<form class="rdf" onsubmit="return false"><div style="text-align:center;font-size:54px">${L.ck&&!r.k?'🎹':'🎉'}</div>
+      <h2 style="text-align:center">${RD.indexOf(L)+1}강 ${L.ck&&!r.k?'설명 끝! 마지막으로 건반 확인':'완료!'}</h2>
+      <p class="rtx" style="text-align:center">${L.ck?(r.k?'건반 확인까지 통과했어요. 잘했어요!':`이제 <b>${esc(L.ck.t)}</b>를 해 봐요. 악보에 나온 음을 피아노(또는 화면 건반)에서 찾아 눌러요. ${Math.ceil(L.ck.n*.6)}개 이상 맞히면 통과!`):'배운 내용을 곡에서 만나면 오늘 배운 걸 떠올려 보세요.'}</p>
+      ${!p?'<p class="lbl" style="text-align:center">연습할 사람을 등록하면 완료 표시가 저장돼요.</p>':''}
+      <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button type="button" class="ghost" id="rAgain">처음부터 다시</button>
+        ${L.ck?`<button type="button" class="${r.k?'ghost':'go'}" id="rCk">🎹 ${esc(L.ck.t)}</button>`:''}
+        ${L.link?`<button type="button" class="go" id="rLink">${esc(L.link.t)}</button>`:''}
+        ${nx&&(!L.ck||r.k)?`<button type="button" class="go" id="rNext">다음: ${RD.indexOf(nx)+1}강 ${esc(nx.t)} →</button>`:''}
+        <button type="button" class="ghost" id="rClose">닫기</button></div></form>`;
+    $('#rAgain').onclick=()=>{RS.i=0;RS.ans={};rShow()};
+    $('#rClose').onclick=()=>{m.hidden=true;renderHome()};
+    if($('#rNext'))$('#rNext').onclick=()=>openRead(nx.id);
+    if($('#rCk'))$('#rCk').onclick=()=>{m.hidden=true;openPlay('free',{quiz:{type:'note',cfg:{...L.ck},read:L.id,i:0,score:0,tries:0}})};
+    if($('#rLink'))$('#rLink').onclick=()=>{m.hidden=true;const X=genExam(L.link.li,L.link.part);X.t=L.link.t.replace(/^\S+\s/,'');delete X.exam;openPlay(X.id)};
+    renderHome();return;
+  }
+  const s=L.sl[RS.i],q=!!s.q,got=RS.ans[RS.i];
+  m.innerHTML=`<form class="rdf" onsubmit="return false">
+    <div class="rtop"><b>${L.i} ${RD.indexOf(L)+1}강 · ${esc(L.t)}</b><span class="rdots">${L.sl.map((_,k)=>`<i class="${k<RS.i?'on':k===RS.i?'cur':''}"></i>`).join('')}</span><button type="button" class="ghost" id="rX" aria-label="닫기">✕</button></div>
+    <h2>${q?'🤔 확인 문제':esc(s.h)}</h2>
+    ${s.v?`<div class="rvis">${s.v}</div>`:''}
+    ${q?`<p class="rtx"><b>${esc(s.q)}</b></p><div class="ropts">${s.o.map((t,k)=>`<button type="button" data-o="${k}" class="${got!=null&&k===s.a?'ok':''}">${esc(t)}</button>`).join('')}</div><p class="rtx" id="rFb" role="status">${got!=null?'⭕ '+s.ok:''}</p>`:`<p class="rtx">${s.t}</p>`}
+    <div class="rnav">
+      <button type="button" class="ghost" id="rPrev" ${RS.i?'':'disabled'}>← 이전</button>
+      ${s.play?'<button type="button" class="ghost" id="rPlay">🔊 들어 보기</button>':''}
+      <button type="button" class="go" id="rNx" ${q&&got==null?'disabled':''}>${RS.i===n-1?'끝내기 ✓':'다음 →'}</button>
+    </div></form>`;
+  $('#rX').onclick=()=>{m.hidden=true;renderHome()};
+  $('#rPrev').onclick=()=>{RS.i--;rShow()};
+  $('#rNx').onclick=()=>{RS.i++;rShow()};
+  if(s.play)$('#rPlay').onclick=()=>rPlay(s.play);
+  if(q)m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.o;
+    if(k===s.a){RS.ans[RS.i]=1;b.classList.add('ok');$('#rFb').innerHTML='⭕ '+s.ok;$('#rNx').disabled=false;m.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);b.disabled=false}
+    else{b.classList.add('no');b.disabled=true;$('#rFb').innerHTML='🙂 아쉬워요! 그림을 다시 보고 골라 봐요.'}});
+}
+
 /* ---------- 칭찬 배지 · 스티커 달력 ---------- */
 const BADGES=[
   {id:'first',i:'🌱',t:'첫 별',d:'별을 처음 받았어요',ok:p=>tStars(p)>=1},
@@ -2135,6 +2470,8 @@ const BADGES=[
   {id:'frog',i:'🐸',t:'기억력 왕',d:'개구리 7음 성공',ok:p=>Object.entries(p.games||{}).some(([k,v])=>k.startsWith('frog')&&v>=7)},
   {id:'ear',i:'👂',t:'소리 탐정',d:'소리 맞히기 만점',ok:p=>Object.entries(p.games||{}).some(([k,v])=>k.startsWith('ear')&&v>=10)},
   {id:'maker',i:'🎙️',t:'꼬마 작곡가',d:'내 곡 녹음하기',ok:p=>!!p.made},
+  {id:'rdL',i:'🎼',t:'왼손 악보 박사',d:'악보 읽기 6~11강(왼손) 끝내기',ok:p=>RD.filter(r=>r.g==='왼손').every(r=>rDone(p,r.id))},
+  {id:'rdA',i:'📖',t:'악보 박사',d:'악보 읽기 교실 모두 끝내기',ok:p=>RD.every(r=>rDone(p,r.id))},
 ];
 const tStars=p=>Object.values(p.stars||{}).reduce((a,b)=>a+b,0);
 function checkBadges(p){
