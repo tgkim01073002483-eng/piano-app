@@ -691,7 +691,7 @@ body.lite .keys button,body.lite .pwch button,body.lite .pwst4 button{min-height
 .ordbar .ol{font-weight:800;font-size:14px;color:var(--silver)}.ordbar .seg{justify-self:start}
 .olist{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:14px}.olist span{padding:5px 10px;border-radius:999px;background:#ffffff12;font-weight:700}.olist small{color:#ffd23f;font-weight:400}.olist i{color:var(--mute);font-style:normal}
 .opgo{background:linear-gradient(90deg,#2a0a12,#5a0f1f);color:#ffd9de;box-shadow:inset 0 0 0 1px #ff4d5e88}.opgo small,.pwgo small{font-size:12px;opacity:.8;margin-left:6px;font-weight:400}
-.musbar .opb{box-shadow:inset 0 0 0 1px #ff4d5e99}.musbar{flex-wrap:wrap;justify-content:flex-end}@media (max-width:430px){.musbar{max-width:calc(100% - 20px)}.musbar button{font-size:11.5px;padding:6px 8px}}.opb.cupb2{box-shadow:inset 0 0 0 1px #ffd23f99;color:#ffe08a}.opgo.cupb2{background:linear-gradient(90deg,#3a1d05,#5a2a08);color:#ffd23f;box-shadow:inset 0 0 0 1px #ffd23f66}
+.musbar .opb{box-shadow:inset 0 0 0 1px #ff4d5e99}.musbar{flex-wrap:wrap;justify-content:flex-end}@media (max-width:430px){.musbar{max-width:calc(100% - 20px)}.musbar button{font-size:11.5px;padding:6px 8px}}.opb.instb{box-shadow:inset 0 0 0 1px #5ec8ff99;color:#bfe9ff}.opb.cupb2{box-shadow:inset 0 0 0 1px #ffd23f99;color:#ffe08a}.opgo.cupb2{background:linear-gradient(90deg,#3a1d05,#5a2a08);color:#ffd23f;box-shadow:inset 0 0 0 1px #ffd23f66}
 .opening{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,#3a0a14,#05040a 70%)}
 .opening[hidden]{display:none}.opening [hidden]{display:none!important}
 .opbox{width:min(760px,100%);display:grid;gap:14px;justify-items:center;text-align:center}
@@ -979,7 +979,7 @@ aside .undob{justify-content:stretch}aside .undob button{flex:1}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".06 .55 .86 .97"/><feFuncG type="table" tableValues=".05 .09 .84 .97"/><feFuncB type="table" tableValues=".08 .16 .88 .99"/></feComponentTransfer></filter></svg>
 <header class="hero">
- <div class="musbar" role="group" aria-label="내 음악"><button type="button" data-opening="1" class="opb">🎙️ 오프닝 (일반)</button><button type="button" data-opening="cup" class="opb cupb2">🏟️ 오프닝 (대회)</button><button type="button" id="musOpen">♪ 내 음악</button><button type="button" id="musTog" hidden></button></div>
+ <div class="musbar" role="group" aria-label="내 음악"><button type="button" id="instB" class="opb instb" hidden>📲 앱 설치</button><button type="button" data-opening="1" class="opb">🎙️ 오프닝 (일반)</button><button type="button" data-opening="cup" class="opb cupb2">🏟️ 오프닝 (대회)</button><button type="button" id="musOpen">♪ 내 음악</button><button type="button" id="musTog" hidden></button></div>
  <div class="smoke" aria-hidden="true"><i></i><i></i><i></i></div>
  <svg class="hero-art" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
@@ -1068,9 +1068,9 @@ aside .undob{justify-content:stretch}aside .undob button{flex:1}
   <div class="setc row"><div><b>🤖 목소리 기계 효과</b><p>목소리를 낮추고 시작·끝에 전자음을 넣어요</p></div><button type="button" class="tg" id="setVf"></button></div>
   <div class="setc"><b>📱 홈 화면에 추가</b><p>아이폰은 사파리 <b>공유 → 홈 화면에 추가</b>, 안드로이드는 크롬 <b>메뉴 → 홈 화면에 추가</b>를 누르면 앱처럼 바로 열 수 있어요.</p></div>
   <div class="setc"><b>🧹 새 매치</b><p>점수판의 모든 점수와 기록을 지우고 새로 시작해요. 참가자는 그대로예요.</p><button type="button" class="ghost" id="setNew">새 매치 시작</button></div>
-  <div class="setc"><b>ℹ️ 버전 정보</b><p><span class="verT">v1.120 · 업데이트 120회 · 2026.12.22</span><br>처음 만든 뒤로 지금까지 120번 고쳤어요. 새로 바뀐 내용은 새로고침하면 바로 적용돼요.</p></div>
+  <div class="setc"><b>ℹ️ 버전 정보</b><p><span class="verT">v1.121 · 업데이트 121회 · 2026.12.22</span><br>처음 만든 뒤로 지금까지 121번 고쳤어요. 새로 바뀐 내용은 새로고침하면 바로 적용돼요.</p></div>
  </div></div></section>
-<p class="ver" id="ver">태경쓰 플랜 <span class="verT">v1.120 · 업데이트 120회 · 2026.12.22</span></p>
+<p class="ver" id="ver">태경쓰 플랜 <span class="verT">v1.121 · 업데이트 121회 · 2026.12.22</span></p>
 <div class="opening" id="opening" hidden role="dialog" aria-modal="true" aria-label="오프닝 멘트"><div class="opbox">
  <div class="optop"><span class="opk">TAEKYUNG'S PLAN · OPENING</span><button type="button" class="ghost sm" id="opClose">닫기</button></div>
  <div class="opic" id="opIc">🎬</div><p class="opsec" id="opSec">환영</p><p class="optxt in" id="opTxt"></p><div class="opx" id="opX"></div>
@@ -3716,6 +3716,20 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cup],#cupC
   $('#cupsheet').hidden=true;SFX.go();setTab('game');startGame(plan[0])}
  else if(t.dataset.cupreset){if(t.dataset.sure){SFX.end();S.cup=null;save();cupPaint()}else{SFX.click();t.dataset.sure=1;t.textContent='정말 지울까요? 한 번 더 누르면 지워져요'}}});
 document.addEventListener('input',e=>{const t=e.target.closest('[data-cpz]');if(!t)return;const [k,j]=t.dataset.cpz.split(':');cupD().pz[k][+j]=t.value;save()});
+
+/* ---------- 앱 설치 ---------- */
+const APPURL='https://tgkim01073002483-eng.github.io/piano-app/taekyung/';
+const INST={ev:null,
+ standalone(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone}catch(_){return false}},
+ onGh(){return /github\.io$/.test(location.hostname)},
+ show(){const b=$('#instB');if(!b)return;b.hidden=INST.standalone()}};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST.ev=e;INST.show()});
+addEventListener('appinstalled',()=>{INST.ev=null;const b=$('#instB');if(b)b.hidden=true;try{SFX.win()}catch(_){}});
+INST.show();
+document.addEventListener('click',async e=>{if(!e.target.closest('#instB'))return;try{SFX.click()}catch(_){}
+ if(INST.ev){const ev=INST.ev;INST.ev=null;ev.prompt();try{await ev.userChoice}catch(_){}return}
+ if(!INST.onGh()){window.open(APPURL,'_blank','noopener');alert('새 창에서 태경쓰 플랜이 열려요.\n거기서 다시 "📲 앱 설치"를 누르면 흰 바 없는 앱으로 설치돼요.');return}
+ alert(/iPhone|iPad|iPod/.test(navigator.userAgent)?'Safari 아래쪽 공유 버튼(⬆️) → "홈 화면에 추가"를 눌러 주세요.':'Chrome 오른쪽 위 ⋮ 메뉴 → "홈 화면에 추가" 또는 "앱 설치"를 눌러 주세요.\n(이미 설치했다면 홈 화면의 태경쓰 플랜 아이콘으로 열어 주세요.)')});
 
 /* ---------- 이벤트 ---------- */
 $('#screen').addEventListener('click',e=>{
