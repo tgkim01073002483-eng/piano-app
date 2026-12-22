@@ -308,7 +308,7 @@ select.ib{appearance:none;padding-inline-end:12px}
         <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="unlockAll" style="width:22px;height:22px"> 모든 레슨 열기 (보호자용)</label></p>
       </div>
     </section>
-    <footer><b>앱 버전 2026.12.21-5 (바이엘 · 체르니 · 부르크뮐러 · 졸업 시험)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
+    <footer><b>앱 버전 2026.12.22-1 (곡 코드에 선생님 반주)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
       <details style="margin-top:12px"><summary>악보 출처와 라이선스</summary>
         <p>5단계 전체 버전 곡과 그린슬리브스(반주 포함), 첫 번째 노엘은 <a href="https://www.mutopiaproject.org">Mutopia Project</a>의 공개 악보를 앱 형식으로 바꾼 거예요. 곡 자체는 모두 저작권이 끝났고, 악보 입력본의 라이선스는 다음과 같아요.</p>
         <ul>
@@ -342,6 +342,7 @@ select.ib{appearance:none;padding-inline-end:12px}
     <button class="ib" id="viewBtn" aria-expanded="false">보기 설정</button>
     <button class="ib" id="soundBtn">앱 소리 켜짐</button>
     <button class="ib" id="metroBtn">메트로놈 켜짐</button>
+    <button class="ib" id="accBtn" hidden>🎹 선생님 반주 켜짐</button>
     <button class="ib" id="fsBtn" aria-label="전체 화면">전체 화면</button>
     <span class="hudt" id="hud" hidden></span>
     <button class="ib" id="recBtn" hidden>● 녹음</button>
@@ -1065,10 +1066,10 @@ function prepare(){
   $('#freeNote').hidden=true;
   P.notes=[...L.rn,...L.ln].map(n=>({...n})).sort((a,b)=>a.t-b.t||a.n-b.n);
   for(const n of P.notes)n.req=P.mode!=='listen'&&(P.hands==='B'||n.h===P.hands);
-  P.req=P.notes.filter(n=>n.req);P.auto=P.notes.filter(n=>!n.req);
+  P.req=P.notes.filter(n=>n.req);P.now=-(P.mode==='rhythm'?L.bar:2);buildAuto();
   const gm=new Map();for(const n of P.req){const k=Math.round(n.t*1000);if(!gm.has(k))gm.set(k,{t:n.t,notes:[]});gm.get(k).notes.push(n)}
   P.groups=[...gm.values()].sort((a,b)=>a.t-b.t);
-  P.end=Math.max(...P.notes.map(n=>n.t+n.d));
+  P.end=Math.max(...P.notes.map(n=>n.t+n.d),...(L.an||[]).map(n=>n.t+n.d));
   P.now=-(P.mode==='rhythm'?L.bar:2);
   const ns=P.notes.map(n=>n.n);setRange(Math.min(...ns),Math.max(...ns));
   $('#hud').hidden=P.mode==='listen';hud();
@@ -1101,7 +1102,17 @@ function syncBar(){
   $('#modeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===P.mode));
   $('#handSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.h===P.hands));
   $('#metroBtn').textContent=S.metro===false?'메트로놈 꺼짐':'메트로놈 켜짐';
+  $('#accBtn').hidden=!(P&&P.L&&P.L.an&&P.L.an.length);
+  $('#accBtn').textContent=S.accOn===false?'🎹 선생님 반주 꺼짐':'🎹 선생님 반주 켜짐';
 }
+// 선생님 반주: 자동으로 연주되고, 칠 건반으로는 표시하지 않아요
+function buildAuto(){
+  const L=P.L;P.auto=P.notes.filter(n=>!n.req);
+  if(L&&L.an&&L.an.length&&S.accOn!==false)P.auto.push(...L.an.map(n=>({...n})));
+  P.auto.sort((a,b)=>a.t-b.t);
+  P.ai=P.auto.findIndex(n=>n.t>=P.now-1e-6);if(P.ai<0)P.ai=P.auto.length;
+}
+$('#accBtn').onclick=()=>{S.accOn=S.accOn===false;save();buildAuto();syncBar()};
 function soundBtnTxt(){$('#soundBtn').textContent=appSound?'앱 소리 켜짐':'앱 소리 꺼짐 (피아노 소리)'}
 $('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.mode=b.dataset.m;prepare();syncBar();showStart()};
 $('#handSeg').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;P.hands=b.dataset.h;prepare();syncBar();showStart()};
@@ -1222,7 +1233,9 @@ function step(dt){
   const la=(P.mode==='listen'||P.mode==='rhythm')&&AC?.08*bps:0;
   while(P.ai<P.auto.length&&P.auto[P.ai].t<P.now+la-1e-6){
     const n=P.auto[P.ai++],sec=n.d/bps;
-    tone(n.n,sec*.95,n.v||(n.h==='L'?.5:.66),la&&n.t>P.now?AC.currentTime+(n.t-P.now)/bps:0);burst(n.n,P.mode==='listen'?.8:.45);
+    tone(n.n,sec*.95,n.v||(n.h==='A'?.42:n.h==='L'?.5:.66),la&&n.t>P.now?AC.currentTime+(n.t-P.now)/bps:0);
+    if(n.h==='A')continue;
+    burst(n.n,P.mode==='listen'?.8:.45);
     lit.set(n.n,performance.now()+sec*1000*.95);
   }
   if(P.mode==='rhythm')for(const x of P.req)if(!x.ok&&!x.miss&&P.now>x.t+WIN){x.miss=true;markErr(x.n,x.t)}
@@ -1659,7 +1672,7 @@ const dynName=v=>v<.42?'여리게 (p)':v<.7?'보통 (mf)':'세게 (f)';
 function mkMine(m){
   const L={id:m.id,t:m.t,by:m.by||'내가 만든 곡',c:'내 곡',bpm:m.bpm,bar:m.bar,pk:0,lv:-1,mine:true,goal:m.goal||'피아노로 직접 녹음한 곡이에요.',tip:'녹음할 때처럼 천천히, 박자를 세며 쳐 봐요.',rn:[],ln:[]};
   if(m.src){L.by='교재에서 옮긴 곡';L.goal=m.goal||'교재 악보를 옮긴 곡이에요.';L.tip=m.tip||'처음에는 기다리기 모드로 천천히 쳐 봐요.';L.ts=m.ts;L.pk=m.pk||0;
-    L.rn=parse(m.src.rh,4,'R');L.ln=parse(m.src.lh,3,'L');}
+    L.rn=parse(m.src.rh,4,'R');L.ln=parse(m.src.lh,3,'L');L.an=parse(m.src.acc||'',3,'A');}
   else for(const [t,d,n,h] of m.n){const o={t,d,h:h?'L':'R',...spell(n)};(h?L.ln:L.rn).push(o)}
   autoFinger(L.rn,'R',null,L);autoFinger(L.ln,'L',null,L);
   for(const n of [...L.rn,...L.ln])if(n.fx)n.f=n.fx;
@@ -1804,23 +1817,23 @@ function mp3Result(tr,name,mode,bar){
 
 /* ---------- 곡 코드 붙여넣기 (교재 사진을 옮긴 곡) ---------- */
 const mineOf=id=>S.mine.find(m=>m.id===id);
-const KEYS={'제목':'t','박자':'ts','빠르기':'bpm','못갖춘마디':'pk','오른손':'rh','왼손':'lh','목표':'goal','도움말':'tip'};
+const KEYS={'반주':'acc','선생님반주':'acc','제목':'t','박자':'ts','빠르기':'bpm','못갖춘마디':'pk','오른손':'rh','왼손':'lh','목표':'goal','도움말':'tip'};
 function readCode(txt){
   const o={};let cur=null;
   for(let line of txt.replace(/\r/g,'').split('\n')){
     line=line.trim();if(!line||/^\[.*\]$/.test(line)||line.startsWith('//'))continue;
     const m=line.match(/^([가-힣]+)\s*[:：]\s*(.*)$/);
     if(m&&KEYS[m[1]]){cur=KEYS[m[1]];o[cur]=m[2].trim();}
-    else if(cur==='rh'||cur==='lh')o[cur]+=' '+line;
+    else if(cur==='rh'||cur==='lh'||cur==='acc')o[cur]+=' '+line;
     else throw new Error('알 수 없는 줄이에요: '+line.slice(0,30));
   }
   if(!o.rh&&!o.lh)throw new Error('“오른손:” 또는 “왼손:” 줄이 필요해요');
   const ts=(o.ts||'4/4').match(/^(\d+)\s*\/\s*(\d+)$/);if(!ts)throw new Error('박자는 4/4처럼 적어요');
   const bar=+ts[1]*4/+ts[2],bpm=Math.max(30,Math.min(200,parseInt(o.bpm)||90)),pk=parseFloat(o.pk)||0;
-  const m={id:'c'+Date.now(),t:(o.t||'교재 곡').slice(0,30),ts:ts[1]+'/'+ts[2],bar,bpm,pk,src:{rh:o.rh||'',lh:o.lh||''},goal:o.goal,tip:o.tip};
+  const m={id:'c'+Date.now(),t:(o.t||'교재 곡').slice(0,30),ts:ts[1]+'/'+ts[2],bar,bpm,pk,src:{rh:o.rh||'',lh:o.lh||'',acc:o.acc||''},goal:o.goal,tip:o.tip};
   // 마디 길이 검사
   const warn=[];
-  for(const [k,nm2] of [['rh','오른손'],['lh','왼손']]){if(!m.src[k])continue;
+  for(const [k,nm2] of [['rh','오른손'],['lh','왼손'],['acc','반주']]){if(!m.src[k])continue;
     const ns=parse(m.src[k],k==='rh'?4:3,'');
     let d=1;const bars=m.src[k].split('|').map(b=>{let sum=0;for(const tok of b.trim().split(/\s+/).filter(Boolean)){const du=tok.split('/')[1];if(du)d=parseFloat(du);sum+=d}return sum});
     bars.forEach((v,i)=>{const want=i===0&&pk?pk:bar;if(Math.abs(v-want)>1e-6&&!(i===bars.length-1&&v<want))warn.push(`${nm2} ${i+1}번째 마디가 ${v}박이에요 (${want}박이어야 해요)`)});
@@ -1830,7 +1843,7 @@ function readCode(txt){
 }
 function codeOf(m){
   const o=[`[건반친구 곡]`,`제목: ${m.t}`,`박자: ${m.ts||m.bar+'/4'}`,`빠르기: ${m.bpm}`];
-  if(m.pk)o.push(`못갖춘마디: ${m.pk}`);if(m.src.rh)o.push(`오른손: ${m.src.rh}`);if(m.src.lh)o.push(`왼손: ${m.src.lh}`);
+  if(m.pk)o.push(`못갖춘마디: ${m.pk}`);if(m.src.rh)o.push(`오른손: ${m.src.rh}`);if(m.src.lh)o.push(`왼손: ${m.src.lh}`);if(m.src.acc)o.push(`반주: ${m.src.acc}`);
   if(m.goal)o.push(`목표: ${m.goal}`);if(m.tip)o.push(`도움말: ${m.tip}`);return o.join('\n');
 }
 $('#codeBtn').onclick=()=>{
@@ -1848,7 +1861,7 @@ $('#codeBtn').onclick=()=>{
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="ghost" id="codeCancel">취소</button><button type="button" class="ghost" id="codeTry">확인해 보기</button><button class="go">저장하고 열기</button></div>
   </form>`;
   const msg=$('#codeMsg'),chk=()=>{try{const r=readCode($('#codeT').value);const L=mkMine(r.m);
-      msg.innerHTML=`✅ <b>${esc(r.m.t)}</b> · ${r.m.ts} · 빠르기 ${r.m.bpm} · 음표 ${L.rn.length+L.ln.length}개 (${L.hands==='B'?'양손':L.hands==='R'?'오른손':'왼손'})`+(r.warn.length?`<br>⚠️ ${r.warn.slice(0,4).map(esc).join('<br>⚠️ ')}`:'');return r}
+      msg.innerHTML=`✅ <b>${esc(r.m.t)}</b> · ${r.m.ts} · 빠르기 ${r.m.bpm} · 음표 ${L.rn.length+L.ln.length}개 (${L.hands==='B'?'양손':L.hands==='R'?'오른손':'왼손'})${L.an&&L.an.length?` · 🎹 선생님 반주 ${L.an.length}음`:''}`+(r.warn.length?`<br>⚠️ ${r.warn.slice(0,4).map(esc).join('<br>⚠️ ')}`:'');return r}
     catch(e){msg.innerHTML='❌ '+esc(e.message);return null}};
   $('#codeCancel').onclick=()=>{md.hidden=true};
   $('#codeTry').onclick=chk;
