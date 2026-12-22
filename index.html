@@ -110,8 +110,14 @@ details.lvx .in{padding:0 16px 16px}
 .ropts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .ropts button{min-height:58px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:inherit;font-family:Jua;font-size:21px}
 .ropts button.ok{background:#d9f5df;border-color:#3daa4c;color:#18203a}.ropts button.no{background:#fde2e1;border-color:#e5484d;color:#18203a;opacity:.7}
+.rctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:15px;color:var(--mute)}
+.rctl button,.rctl select{min-height:38px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:inherit;font:inherit}
+.rctl button.on{border-color:var(--blue);font-weight:700}
+.rctl label{display:flex!important;align-items:center;gap:6px;margin:0}.rctl label select{width:auto;margin:0}
+.rctl small{flex-basis:100%;color:#d0342c}
+.rbar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.rbar i{display:block;height:100%;width:0;background:var(--blue)}
 .rnav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
-.rnav .go{min-width:150px}
+.rnav .go{min-width:150px}.rnav button:disabled{opacity:.4}
 .lhrow{border-color:#b9c8f5}
 .lgh{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-family:Jua;font-size:20px}
 .lgh:first-child{margin-top:0}
@@ -325,7 +331,7 @@ select.ib{appearance:none;padding-inline-end:12px}
         <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="unlockAll" style="width:22px;height:22px"> 모든 레슨 열기 (보호자용)</label></p>
       </div>
     </section>
-    <footer><b>앱 버전 2026.12.22-2 (악보 읽기 교실)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
+    <footer><b>앱 버전 2026.12.22-3 (강의 읽어 주기)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
       <details style="margin-top:12px"><summary>악보 출처와 라이선스</summary>
         <p>5단계 전체 버전 곡과 그린슬리브스(반주 포함), 첫 번째 노엘은 <a href="https://www.mutopiaproject.org">Mutopia Project</a>의 공개 악보를 앱 형식으로 바꾼 거예요. 곡 자체는 모두 저작권이 끝났고, 악보 입력본의 라이선스는 다음과 같아요.</p>
         <ul>
@@ -2405,18 +2411,160 @@ function renderRead(p){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-read]');if(b)openRead(b.dataset.read)});
 function rPlay(seq,bpm=96){
   if(!ac())return;const spb=60/bpm;let t=AC.currentTime+.06;
-  for(const [ns,d] of seq){if(ns!=null)for(const n of [].concat(ns))tone(n,d*spb*.92,.7,t);t+=d*spb}
+  const t0=t;for(const [ns,d] of seq){if(ns!=null)for(const n of [].concat(ns))tone(n,d*spb*.92,.7,t);t+=d*spb}
+  return t-t0;
 }
 let RS=null;
-function openRead(id){RS={id,i:0,ans:{}};rShow()}
+// 강의 목소리 대본: 화면 글을 그대로 읽지 않고, 선생님이 말하듯 자연스럽게 풀어 써요.
+// 설명 장은 문자열, 확인 문제 장은 [묻는 말, 맞혔을 때 말].
+const NAR={
+ r1:["안녕하세요! 오늘은 악보의 집, 오선을 알아볼 거예요. 악보에는 가로줄이 다섯 개 있죠? 이걸 오선이라고 불러요. 줄을 셀 때는 꼭 아래에서부터 세요. 맨 아래가 첫 번째 줄, 맨 위가 다섯 번째 줄이에요.",
+  "줄과 줄 사이에는 빈 곳이 있죠. 이걸 칸이라고 해요. 칸은 모두 네 개예요. 칸도 똑같이 아래에서부터, 첫 번째 칸, 두 번째 칸, 이렇게 세요.",
+  "음표는 줄 위에도 있고, 칸 안에도 있어요. 음표 머리 한가운데로 줄이 쭉 지나가면 줄 음표, 줄 사이에 쏙 들어가 있으면 칸 음표예요.",
+  "이번엔 소리를 들어 볼까요? 악보에서 위로 올라갈수록 소리도 높아져요. 피아노에서는 오른쪽으로 갈수록 높은 소리가 나고요. 잘 들어 보세요.",
+  ["이 음표는 몇 번째 줄에 있을까요? 아래에서부터 세어 보세요.","맞아요! 아래에서부터 하나, 둘, 셋. 세 번째 줄이에요."],
+  ["그럼 이 음표는 몇 번째 칸에 있을까요?","잘했어요! 아래에서 두 번째 칸이에요."],
+  ["두 음표 중에서 어느 쪽이 더 높은 소리일까요?","정답! 더 위에 있는 나가 더 높은 소리예요."]],
+ r2:["오선 맨 앞에 꼬불꼬불한 기호가 보이죠? 이게 높은음자리표예요. 높은음자리표가 붙은 줄은 주로 오른손으로 쳐요.",
+  "높은음자리표는 두 번째 줄을 동그랗게 감싸면서 그려요. 그래서 두 번째 줄이 바로 솔이에요. 그래서 솔 자리표라고도 부른답니다.",
+  "이번엔 가운데 도를 찾아볼게요. 오선 아래에 짧은 줄을 하나 더 긋고, 그 줄에 꿰어 있는 음이 가운데 도예요. 피아노에서는 한가운데쯤, 검은 건반 두 개 묶음 바로 왼쪽에 있는 흰 건반이에요.",
+  ["이 음은 무엇일까요?","맞아요! 아래 짧은 줄에 꿰인 음, 가운데 도예요."],
+  ["이 음은 무엇일까요?","정답! 높은음자리표가 감싸는 두 번째 줄, 솔이에요."]],
+ r3:["가운데 도부터 한 계단씩 올라가 볼게요. 줄, 칸, 줄, 칸, 이렇게 번갈아 올라가요. 도, 레, 미, 파, 솔. 같이 들어 봐요.",
+  "이번엔 손가락이에요. 오른손 엄지를 도에 올려 보세요. 그러면 다섯 손가락이 도, 레, 미, 파, 솔에 하나씩 딱 놓여요. 이 자리를 도 자리라고 해요.",
+  "다 외우기 어렵다면 두 개만 기억하세요. 첫 번째 줄은 미, 두 번째 줄은 솔. 그럼 그 사이 칸은 자연스럽게 파가 되겠죠?",
+  ["이 음은 무엇일까요?","잘했어요! 첫 번째 칸, 파예요."],
+  ["이 음은 무엇일까요?","맞아요! 첫 번째 줄 바로 아래에 붙어 있는 음, 레예요."],
+  ["이번 음은 무엇일까요?","정답! 첫 번째 줄, 미예요."]],
+ r4:["솔에서 계속 올라가 볼까요? 라, 시, 그리고 높은 도! 도에서 다음 도까지 여덟 계단을 옥타브라고 불러요.",
+  "도는 피아노에 여러 개가 있어요. 가운데 도와 높은 도는 이름은 같고 높이만 달라요. 건반에서도 둘 다 검은 건반 두 개 묶음의 왼쪽에 있어요.",
+  ["세 번째 줄에 있는 음은 뭘까요?","맞아요! 세 번째 줄은 시예요."],
+  ["이 음은 어떤 도일까요?","정답! 세 번째 칸에 있는 높은 도예요."],
+  ["두 번째 칸의 음은 뭘까요?","잘했어요! 두 번째 칸은 라예요."]],
+ r5:["음표가 줄에서 바로 위 칸으로 가면 한 계단이에요. 피아노에서는 바로 옆 건반을 치면 돼요.",
+  "이번엔 줄에서 바로 위 줄로 가 볼게요. 이건 건너뛰기예요. 건반 하나를 건너뛰고 쳐요. 미 다음에 솔처럼요.",
+  "악보를 빨리 읽는 비결을 알려 줄게요. 첫 음만 이름을 읽고, 그다음부터는 올라가는지 내려가는지, 계단인지 건너뛰기인지만 보세요. 그러면 손가락이 저절로 따라가요.",
+  ["두 음은 어떤 관계일까요?","맞아요! 바로 위 칸으로 갔으니까 한 계단이에요."],
+  ["이 두 음은 어떤 관계일까요?","정답! 칸에서 바로 위 칸으로, 건너뛰기예요."],
+  ["이번엔 어떤 관계일까요?","잘했어요! 높이가 똑같으니까 같은 음을 두 번 치는 거예요."]],
+ r6:["이제 왼손 악보를 배워 볼 거예요. 왼손 악보 맨 앞에는 귀처럼 생긴 낮은음자리표가 있어요. 오른손 악보랑 줄 이름이 달라서 처음엔 헷갈리는 게 당연해요. 괜찮아요, 천천히 하나씩 해 봐요.",
+  "오늘은 딱 하나만 외울 거예요. 낮은음자리표 옆에 점 두 개가 있죠? 그 두 점 사이를 지나가는 줄이 바로 파예요. 같이 한 번 말해 볼까요? 두 점 사이는 파!",
+  "이 파는 피아노 어디에 있을까요? 가운데 도에서 왼쪽으로 한 칸씩 내려가 봐요. 도, 시, 라, 솔, 그리고 파! 가운데 도에서 왼쪽으로 네 번째 흰 건반이에요.",
+  ["낮은음자리표의 두 점 사이에 있는 줄은 무슨 음일까요?","맞아요! 두 점 사이는 파! 이것만 알아도 왼손 악보를 절반은 시작한 거예요."],
+  ["그럼 왼손 악보에서 파는 아래에서 몇 번째 줄일까요?","정답! 아래에서 네 번째 줄이 파예요."]],
+ r7:["가운데 도는 악보마다 자리가 달라요. 오른손 악보에서는 아래쪽 짧은 줄에, 왼손 악보에서는 위쪽 짧은 줄에 있어요. 모양은 달라도 피아노에서는 똑같은 건반이에요.",
+  "왼손 악보의 가운데 도에서 한 계단씩 내려와 볼게요. 도, 시, 라, 솔, 그리고 두 점 사이의 파. 소리를 들으면서 따라가 보세요.",
+  "왼손을 피아노에 올려 볼까요? 엄지를 가운데 도에, 새끼손가락을 파에 놓아요. 왼손은 엄지가 오른쪽에 있어서, 오른쪽부터 일, 이, 삼, 사, 오번이에요.",
+  ["왼손 악보 맨 위 줄, 다섯 번째 줄의 음은 뭘까요?","맞아요! 맨 위 줄은 라예요."],
+  ["이 음은 무엇일까요?","정답! 두 점 사이 파 바로 위 칸이니까 솔이에요."],
+  ["위쪽 짧은 줄에 있는 이 음은 뭘까요?","잘했어요! 왼손 악보 위쪽 짧은 줄은 가운데 도예요."]],
+ r8:["이번엔 낮은 도를 찾아볼게요. 가운데 도에서 여덟 계단, 한 옥타브 아래로 내려가면 낮은 도예요. 왼손 악보에서는 두 번째 칸에 있어요. 동요 반주랑 징글벨 왼손에 정말 많이 나오는 음이에요.",
+  "낮은 도에서 한 계단씩 올라가 볼게요. 도는 두 번째 칸, 레는 세 번째 줄, 미는 세 번째 칸, 파는 두 점 사이 네 번째 줄, 솔은 네 번째 칸이에요.",
+  "왼손 손가락을 올려 볼까요? 새끼손가락을 낮은 도에, 엄지를 솔에 놓아요. 오른손이랑 반대라서 도가 오번, 솔이 일번이에요.",
+  ["두 번째 칸의 음은 뭘까요?","맞아요! 왼손 악보 두 번째 칸은 낮은 도예요."],
+  ["이 음은 무엇일까요?","정답! 세 번째 칸, 파 바로 아래 칸이라서 미예요."],
+  ["왼손을 도 자리에 놓았을 때, 솔은 몇 번 손가락일까요?","잘했어요! 왼손은 거꾸로라서 솔은 엄지, 일번이에요."]],
+ r9:["이제 왼손 악보 줄 이름을 한 번에 외워 볼게요. 아래에서부터 솔, 시, 레, 파, 라. 입으로 세 번 말해 봐요. 솔시레파라, 솔시레파라, 솔시레파라!",
+  "칸 이름도 있어요. 아래에서부터 라, 도, 미, 솔. 두 번째 칸 도가 바로 낮은 도예요. 이것도 세 번! 라도미솔, 라도미솔, 라도미솔!",
+  "재미있는 비법이 하나 있어요. 똑같은 첫 번째 줄인데, 오른손 악보에서는 미, 왼손 악보에서는 솔이죠? 왼손 악보 이름은 오른손 이름에서 두 계단 위라고 생각하면 돼요. 미, 파, 솔! 이렇게요.",
+  "다 외우기 어려우면 길잡이 음 세 개만 기억해요. 위쪽 짧은 줄은 가운데 도, 두 점 사이는 파, 두 번째 칸은 낮은 도. 나머지는 길잡이에서 한두 계단만 세면 돼요.",
+  ["가운데, 세 번째 줄의 음은 뭘까요?","맞아요! 솔, 시, 레. 세 번째 줄은 레예요."],
+  ["맨 아래 첫 번째 줄의 음은 뭘까요?","정답! 솔시레파라의 첫 글자, 솔이에요."],
+  ["세 번째 칸의 음은 뭘까요?","잘했어요! 라, 도, 미. 세 번째 칸은 미예요."],
+  ["이 음은 무엇일까요?","맞아요! 맨 위 줄은 라예요."]],
+ r10:["음표 두 개가 위아래로 붙어 있으면 동시에 눌러요. 징글벨 후렴에서 왼손이 치는 게 바로 이 낮은 도랑 솔이에요. 왼손 오번이랑 일번으로 함께 눌러요.",
+  "화음을 읽을 때는 아래 음 이름을 먼저 읽고, 위 음은 계단을 세서 찾으면 쉬워요. 도에서 칸을 하나 올라가면 미, 두 개 올라가면 솔이에요.",
+  ["이 화음은 무엇일까요?","맞아요! 두 번째 칸 낮은 도랑 네 번째 칸 솔이에요."],
+  ["이 화음은 무엇일까요?","정답! 도랑 미예요."]],
+ r11:["피아노 악보는 보통 두 줄이 묶여 있어요. 위 줄은 오른손, 아래 줄은 왼손이에요. 이렇게 묶인 악보를 큰보표라고 해요.",
+  "위아래 음표가 세로로 같은 자리에 있으면 두 손으로 동시에 눌러요. 처음엔 한 손씩 따로 연습하고, 그다음에 합치면 훨씬 쉬워요.",
+  ["세로로 같은 자리에 있는 두 음은 어떻게 칠까요?","맞아요! 두 손으로 동시에 쳐요."],
+  ["이 두 음은 무엇일까요?","정답! 위는 두 번째 줄 솔, 아래는 두 번째 칸 낮은 도예요."]],
+ r12:["오선을 세로로 자르는 줄을 세로줄이라고 하고, 세로줄과 세로줄 사이를 마디라고 해요. 곡이 끝나는 곳에는 굵은 끝세로줄이 있어요.",
+  "자리표 옆에 숫자 두 개가 보이죠? 이게 박자표예요. 위 숫자는 한 마디에 몇 박인지 알려 줘요. 사분의 사박자는 하나 둘 셋 넷, 사분의 삼박자는 하나 둘 셋이에요.",
+  ["사분의 삼박자는 한 마디에 몇 박일까요?","맞아요! 위 숫자가 삼이니까 세 박이에요."],
+  ["마디는 어디를 말할까요?","정답! 세로줄과 세로줄 사이예요."]],
+ r13:["음표는 모양에 따라 길이가 달라요. 까만 머리에 기둥이 있으면 한 박, 하얀 머리에 기둥이 있으면 두 박, 거기에 점이 붙으면 세 박, 기둥 없이 하얀 머리만 있으면 네 박이에요.",
+  "음표 옆에 붙은 점은 그 음표 길이의 절반을 더해 줘요. 두 박짜리에 점이 붙으면, 두 박 더하기 한 박, 그래서 세 박이에요.",
+  "긴 음은 건반을 누른 채로 입으로 박을 세어 보세요. 셋, 넷 하는 동안 손을 떼지 말고 계속 누르고 있는 거예요.",
+  ["이 음표는 몇 박일까요?","맞아요! 하얀 머리에 기둥, 두 박이에요."],
+  ["이 음표는 몇 박일까요?","정답! 기둥 없는 온음표, 네 박이에요."],
+  ["점이 붙은 이 음표는 몇 박일까요?","잘했어요! 두 박에 한 박을 더해서 세 박이에요."]],
+ r14:["쉼표가 나오면 그 길이만큼 손을 떼고 쉬어요. 쉬는 동안에도 박은 계속 세야 해요. 사분쉼표는 한 박, 이분쉼표는 두 박, 온쉼표는 네 박, 한 마디를 통째로 쉬어요.",
+  "이분쉼표랑 온쉼표는 생긴 게 비슷해서 헷갈리죠? 이분쉼표는 줄 위에 살짝 앉은 모자, 온쉼표는 줄에 매달린 구멍이라고 기억해요. 모자는 가볍게 두 박, 구멍은 깊게 네 박!",
+  "징글벨은 쉼표로 시작해요. 첫 박은 쉬고, 둘부터 쳐요. 그 첫 박은 왼손이 대신 쳐 준답니다.",
+  ["이 쉼표는 몇 박 쉴까요?","맞아요! 번개 모양 사분쉼표, 한 박이에요."],
+  ["이 쉼표는 몇 박 쉴까요?","정답! 줄 위에 앉은 모자, 두 박이에요."],
+  ["이 쉼표는 몇 박 쉴까요?","잘했어요! 줄에 매달린 구멍, 네 박이에요."]],
+ r15:["꼬리가 달린 음표는 팔분음표예요. 반 박짜리라서 빠르게 쳐요. 두 개가 막대로 묶여 있으면 합쳐서 한 박이에요. 하나, 앤, 하고 세어 보세요.",
+  "사분음표에 점이 붙으면 한 박 반이에요. 뒤에 반 박짜리가 붙어서 둘이 합쳐 두 박이 되는 경우가 많아요. 저 들밖에 한 밤중에, 첫 부분이 바로 이 리듬이에요.",
+  ["묶인 팔분음표 두 개는 합쳐서 몇 박일까요?","맞아요! 반 박 더하기 반 박, 한 박이에요."],
+  ["점사분음표는 몇 박일까요?","정답! 한 박 반이에요."]],
+ r16:["높이가 같은 음표 두 개를 곡선으로 이으면 붙임줄이에요. 두 번째 음은 다시 치지 않고, 처음 친 건반을 계속 누르고 있어요.",
+  "높이가 다른 음들을 큰 곡선으로 묶으면 이음줄이에요. 끊지 말고 부드럽게 이어서 쳐요.",
+  "첫 마디가 박자표보다 짧게 시작하는 걸 못갖춘마디라고 해요. 노래가 준비, 하고 살짝 먼저 들어오는 느낌이에요.",
+  ["붙임줄로 이어진 두 번째 솔은 어떻게 할까요?","맞아요! 다시 치지 않고 계속 누르고 있어요."],
+  ["이음줄은 어떤 뜻일까요?","정답! 다른 음들을 부드럽게 이어서 치라는 뜻이에요."]],
+ r17:["검은 건반은 이름이 따로 없어요. 옆에 있는 흰 건반 이름에 샵이나 플랫을 붙여서 불러요.",
+  "음표 앞에 우물 정 자처럼 생긴 샵이 붙으면 바로 오른쪽 건반을 쳐요. 파 샵은 파 바로 오른쪽 검은 건반이에요.",
+  "플랫이 붙으면 반대로 바로 왼쪽 건반을 쳐요. 시 플랫은 시 바로 왼쪽 검은 건반이에요.",
+  "샵이나 플랫은 그 마디 끝까지 계속 효과가 있어요. 세로줄을 넘어가면 원래대로 돌아오고요. 마디 안에서 원래 음으로 돌아가고 싶으면 제자리표를 붙여요.",
+  ["샵이 붙으면 어느 건반을 칠까요?","맞아요! 바로 오른쪽 건반이에요."],
+  ["이 음은 어떤 건반일까요?","정답! 시 플랫, 시 바로 왼쪽 검은 건반이에요."]],
+ r18:["셈여림은 소리 크기를 알려 줘요. 피아노는 여리게, 메조피아노는 조금 여리게, 메조포르테는 조금 세게, 포르테는 세게 쳐요.",
+  "음표에 작은 점이 붙어 있으면 스타카토예요. 톡! 하고 짧게 끊어 쳐요. 눈썹 모양이 있으면 페르마타, 원하는 만큼 길게 늘여요.",
+  "곡 끝에 리타르단도라는 말이 나오면 점점 느리게 쳐요. 곡 처음에 적힌 즐겁게, 보통 빠르기로 같은 말은 곡의 빠르기와 느낌을 알려 줘요.",
+  "점이 찍힌 굵은 세로줄, 도돌이표 사이는 한 번 더 쳐요. 앞쪽 도돌이표가 없으면 맨 처음으로 돌아가요.",
+  ["포르테는 어떻게 칠까요?","맞아요! 포르테는 세게!"],
+  ["음표에 붙은 작은 점, 스타카토는 어떻게 칠까요?","정답! 짧게 톡 끊어서 쳐요."],
+  ["리타르단도는 무슨 뜻일까요?","잘했어요! 점점 느리게라는 뜻이에요."]],
+ r19:["손가락에는 번호가 있어요. 양손 모두 엄지가 일번, 검지가 이번, 가운뎃손가락이 삼번, 약지가 사번, 새끼손가락이 오번이에요. 악보에 적힌 작은 숫자가 바로 이 손가락 번호예요.",
+  "악보에 이동이라고 적혀 있거나 번호가 갑자기 바뀌면, 손 전체를 새 자리로 옮기라는 뜻이에요. 징글벨의 이동 삼은 삼번 손가락이 파에 오도록 손을 옮기는 거예요.",
+  ["엄지는 몇 번 손가락일까요?","맞아요! 엄지는 양손 모두 일번이에요."],
+  ["왼손을 낮은 도 자리에 놓으면, 낮은 도는 몇 번 손가락일까요?","정답! 왼손은 새끼손가락, 오번이 낮은 도예요."]],
+ r20:["처음 보는 악보는 이렇게 읽어요. 먼저 자리표를 보고 오른손인지 왼손인지 확인해요. 다음은 박자표, 한 마디에 몇 박인지 보고요. 그리고 첫 음 이름과 손가락 자리를 찾아요. 음표들이 올라가는지 내려가는지 한 번 훑어보고, 마지막으로 천천히 박을 세면서 쳐요.",
+  "이제 직접 해 볼 차례예요! 아래 버튼을 누르면 매번 새로운 짧은 악보가 나와요. 틀려도 앱이 기다려 주니까, 걱정 말고 도전해 보세요."],
+};
+window.__NAR=NAR;
+// 목소리: 기기의 한국어 음성(가능하면 Google 한국어)을 써요.
+let RTOK=0;const RVO={};
+function rVoice(){
+  if(!('speechSynthesis' in window))return null;
+  const all=speechSynthesis.getVoices();if(!all.length)return 'any';
+  const vs=all.filter(v=>/^ko/i.test(v.lang));if(!vs.length)return null;
+  return vs.find(v=>/google/i.test(v.name))||vs.find(v=>/neural|natural|online|premium|enhanced/i.test(v.name))||vs[0];
+}
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+const rPlain=h=>String(h).replace(/<br>/g,' ').replace(/<[^>]+>/g,'');
+function rStop(){RTOK++;clearTimeout(RVO.tm);clearTimeout(RVO.wd);if('speechSynthesis' in window)speechSynthesis.cancel();rBar(0)}
+function rBar(ms){const b=document.querySelector('.rbar i');if(!b)return;b.style.transition='none';b.style.width='0';if(ms){b.offsetWidth;b.style.transition=`width ${ms}ms linear`;b.style.width='100%'}}
+// 말하기: 문장마다 나눠 읽어요(긴 글이 중간에 끊기는 크롬 문제 예방). 목소리를 끄면 읽는 시간만큼 기다려요.
+function rSay(txt,tok,done){
+  const fin=()=>{if(tok===RTOK&&done)done()};
+  const v=S.rdVoice===false?null:rVoice();
+  if(!v){if(done)RVO.tm=setTimeout(fin,2500+rPlain(txt).length*85);return}
+  speechSynthesis.cancel();
+  const parts=(txt.match(/[^.!?]+[.!?]*/g)||[txt]).map(x=>x.trim()).filter(Boolean);let i=0;
+  const next=()=>{clearTimeout(RVO.wd);if(tok!==RTOK)return;if(i>=parts.length)return fin();
+    const p=parts[i++],u=new SpeechSynthesisUtterance(p);
+    if(v!=='any')u.voice=v;u.lang=v==='any'?'ko-KR':v.lang;u.rate=S.rdRate||1;u.pitch=1.05;
+    let fired=false;const go=()=>{if(fired)return;fired=true;next()};
+    u.onend=go;u.onerror=go;RVO.wd=setTimeout(go,4000+p.length*280/u.rate);
+    speechSynthesis.speak(u)};
+  RVO.tm=setTimeout(next,80);
+}
+function rWait(tok,ms,fn,bar){if(tok!==RTOK)return;if(bar)rBar(ms);RVO.tm=setTimeout(()=>{if(tok===RTOK)fn()},ms)}
+function openRead(id){rStop();ac();RS={id,i:0,ans:{}};rShow()}
 function rMark(id,k,v){const p=prof();if(!p)return;p.read=p.read||{};const r=p.read[id]=p.read[id]||{};r[k]=v;
   const L=RD.find(x=>x.id===id);r.d=!!(r.s&&(!L.ck||r.k));save()}
 function rShow(){
-  const L=RD.find(x=>x.id===RS.id),n=L.sl.length,m=$('#modal');m.hidden=false;
+  rStop();const tok=RTOK;
+  const L=RD.find(x=>x.id===RS.id),n=L.sl.length,m=$('#modal'),num=RD.indexOf(L)+1;m.hidden=false;
+  const close=()=>{rStop();m.hidden=true;renderHome()};
   if(RS.i>=n){ // 강의 끝
     rMark(L.id,'s',1);const p=prof(),r=(p&&p.read&&p.read[L.id])||{},nx=RD[RD.indexOf(L)+1];
     m.innerHTML=`<form class="rdf" onsubmit="return false"><div style="text-align:center;font-size:54px">${L.ck&&!r.k?'🎹':'🎉'}</div>
-      <h2 style="text-align:center">${RD.indexOf(L)+1}강 ${L.ck&&!r.k?'설명 끝! 마지막으로 건반 확인':'완료!'}</h2>
+      <h2 style="text-align:center">${num}강 ${L.ck&&!r.k?'설명 끝! 마지막으로 건반 확인':'완료!'}</h2>
       <p class="rtx" style="text-align:center">${L.ck?(r.k?'건반 확인까지 통과했어요. 잘했어요!':`이제 <b>${esc(L.ck.t)}</b>를 해 봐요. 악보에 나온 음을 피아노(또는 화면 건반)에서 찾아 눌러요. ${Math.ceil(L.ck.n*.6)}개 이상 맞히면 통과!`):'배운 내용을 곡에서 만나면 오늘 배운 걸 떠올려 보세요.'}</p>
       ${!p?'<p class="lbl" style="text-align:center">연습할 사람을 등록하면 완료 표시가 저장돼요.</p>':''}
       <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
@@ -2426,31 +2574,58 @@ function rShow(){
         ${nx&&(!L.ck||r.k)?`<button type="button" class="go" id="rNext">다음: ${RD.indexOf(nx)+1}강 ${esc(nx.t)} →</button>`:''}
         <button type="button" class="ghost" id="rClose">닫기</button></div></form>`;
     $('#rAgain').onclick=()=>{RS.i=0;RS.ans={};rShow()};
-    $('#rClose').onclick=()=>{m.hidden=true;renderHome()};
+    $('#rClose').onclick=close;
     if($('#rNext'))$('#rNext').onclick=()=>openRead(nx.id);
-    if($('#rCk'))$('#rCk').onclick=()=>{m.hidden=true;openPlay('free',{quiz:{type:'note',cfg:{...L.ck},read:L.id,i:0,score:0,tries:0}})};
-    if($('#rLink'))$('#rLink').onclick=()=>{m.hidden=true;const X=genExam(L.link.li,L.link.part);X.t=L.link.t.replace(/^\S+\s/,'');delete X.exam;openPlay(X.id)};
+    if($('#rCk'))$('#rCk').onclick=()=>{rStop();m.hidden=true;openPlay('free',{quiz:{type:'note',cfg:{...L.ck},read:L.id,i:0,score:0,tries:0}})};
+    if($('#rLink'))$('#rLink').onclick=()=>{rStop();m.hidden=true;const X=genExam(L.link.li,L.link.part);X.t=L.link.t.replace(/^\S+\s/,'');delete X.exam;openPlay(X.id)};
+    if(!RS.paused&&S.rdVoice!==false)rSay(L.ck&&!r.k?`${num}강 설명을 다 들었어요! 이제 건반으로 확인해 볼까요? 아래 노란 버튼을 눌러 보세요.`
+      :L.link?`${num}강을 다 들었어요! 이제 아래 노란 버튼을 눌러서 직접 쳐 볼까요?`
+      :`${num}강을 모두 마쳤어요. 정말 잘했어요!${nx?' 다음 강의도 들어 볼까요?':''}`,tok,null);
     renderHome();return;
   }
-  const s=L.sl[RS.i],q=!!s.q,got=RS.ans[RS.i];
+  const s=L.sl[RS.i],q=!!s.q,got=RS.ans[RS.i],nar=(NAR[L.id]||[])[RS.i],vo=S.rdVoice!==false,au=S.rdAuto!==false;
+  const noKo=vo&&rVoice()===null;
   m.innerHTML=`<form class="rdf" onsubmit="return false">
-    <div class="rtop"><b>${L.i} ${RD.indexOf(L)+1}강 · ${esc(L.t)}</b><span class="rdots">${L.sl.map((_,k)=>`<i class="${k<RS.i?'on':k===RS.i?'cur':''}"></i>`).join('')}</span><button type="button" class="ghost" id="rX" aria-label="닫기">✕</button></div>
+    <div class="rtop"><b>${L.i} ${num}강 · ${esc(L.t)}</b><span class="rdots">${L.sl.map((_,k)=>`<i class="${k<RS.i?'on':k===RS.i?'cur':''}"></i>`).join('')}</span><button type="button" class="ghost" id="rX" aria-label="닫기">✕</button></div>
+    <div class="rctl">
+      <button type="button" id="rVo" class="${vo?'on':''}" aria-pressed="${vo}">${vo?'🔊 읽어 주기 켬':'🔇 읽어 주기 끔'}</button>
+      <button type="button" id="rAu" class="${au?'on':''}" aria-pressed="${au}">${au?'⏩ 자동 넘김 켬':'⏹ 자동 넘김 끔'}</button>
+      <button type="button" id="rPa">${RS.paused?'▶ 이어 듣기':'⏸ 잠깐 멈춤'}</button>
+      <label>말 빠르기 <select id="rRt">${[['.85','천천히'],['1','보통'],['1.15','빠르게']].map(([v,t])=>`<option value="${v}" ${+v===(S.rdRate||1)?'selected':''}>${t}</option>`).join('')}</select></label>
+      ${noKo?'<small>이 기기에서 한국어 목소리를 찾지 못했어요. 안드로이드 설정 → 텍스트 음성 변환에서 Google 한국어 음성을 받아 주세요.</small>':''}
+    </div>
     <h2>${q?'🤔 확인 문제':esc(s.h)}</h2>
     ${s.v?`<div class="rvis">${s.v}</div>`:''}
     ${q?`<p class="rtx"><b>${esc(s.q)}</b></p><div class="ropts">${s.o.map((t,k)=>`<button type="button" data-o="${k}" class="${got!=null&&k===s.a?'ok':''}">${esc(t)}</button>`).join('')}</div><p class="rtx" id="rFb" role="status">${got!=null?'⭕ '+s.ok:''}</p>`:`<p class="rtx">${s.t}</p>`}
+    <div class="rbar" aria-hidden="true"><i></i></div>
     <div class="rnav">
       <button type="button" class="ghost" id="rPrev" ${RS.i?'':'disabled'}>← 이전</button>
       ${s.play?'<button type="button" class="ghost" id="rPlay">🔊 들어 보기</button>':''}
       <button type="button" class="go" id="rNx" ${q&&got==null?'disabled':''}>${RS.i===n-1?'끝내기 ✓':'다음 →'}</button>
     </div></form>`;
-  $('#rX').onclick=()=>{m.hidden=true;renderHome()};
+  const next=()=>{RS.i++;rShow()};
+  $('#rX').onclick=close;
   $('#rPrev').onclick=()=>{RS.i--;rShow()};
-  $('#rNx').onclick=()=>{RS.i++;rShow()};
+  $('#rNx').onclick=next;
   if(s.play)$('#rPlay').onclick=()=>rPlay(s.play);
+  $('#rVo').onclick=()=>{S.rdVoice=!vo;save();rShow()};
+  $('#rAu').onclick=()=>{S.rdAuto=!au;save();const b=$('#rAu');b.className=S.rdAuto?'on':'';b.setAttribute('aria-pressed',S.rdAuto);b.textContent=S.rdAuto?'⏩ 자동 넘김 켬':'⏹ 자동 넘김 끔';
+    if(!S.rdAuto){clearTimeout(RVO.tm);rBar(0)}};
+  $('#rPa').onclick=()=>{RS.paused=!RS.paused;if(RS.paused){rStop();$('#rPa').textContent='▶ 이어 듣기'}else rShow()};
+  $('#rRt').onchange=e=>{S.rdRate=+e.target.value;save()};
   if(q)m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
-    const k=+b.dataset.o;
-    if(k===s.a){RS.ans[RS.i]=1;b.classList.add('ok');$('#rFb').innerHTML='⭕ '+s.ok;$('#rNx').disabled=false;m.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);b.disabled=false}
-    else{b.classList.add('no');b.disabled=true;$('#rFb').innerHTML='🙂 아쉬워요! 그림을 다시 보고 골라 봐요.'}});
+    const k=+b.dataset.o;rStop();const t2=RTOK;
+    if(k===s.a){RS.ans[RS.i]=1;b.classList.add('ok');$('#rFb').innerHTML='⭕ '+s.ok;$('#rNx').disabled=false;m.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);b.disabled=false;
+      if(!RS.paused)rSay(nar?nar[1]:rPlain(s.ok),t2,()=>{if(S.rdAuto!==false)rWait(t2,1100,next,1)})}
+    else{b.classList.add('no');b.disabled=true;$('#rFb').innerHTML='🙂 아쉬워요! 그림을 다시 보고 골라 봐요.';
+      if(!RS.paused&&vo)rSay('아쉬워요. 그림을 다시 보고 한 번 더 골라 볼까요?',t2,null)}});
+  if(RS.paused)return;
+  if(!q){
+    rSay(nar||rPlain(s.t),tok,()=>{
+      const go=()=>{if(S.rdAuto!==false)rWait(tok,1300,next,1)};
+      if(s.play&&(vo||S.rdAuto!==false)){const d=rPlay(s.play)||0;rWait(tok,d*1000+700,go)}else go();
+    });
+  }else if(got==null&&vo)rSay(nar?nar[0]:s.q,tok,null);
 }
 
 /* ---------- 칭찬 배지 · 스티커 달력 ---------- */
