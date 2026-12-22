@@ -331,7 +331,7 @@ select.ib{appearance:none;padding-inline-end:12px}
         <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="unlockAll" style="width:22px;height:22px"> 모든 레슨 열기 (보호자용)</label></p>
       </div>
     </section>
-    <footer><b>앱 버전 2026.12.22-5 (건반이 목소리 낮추고 천천히)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
+    <footer><b>앱 버전 2026.12.22-6 (퀴즈 건반 범위 고침)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
       <details style="margin-top:12px"><summary>악보 출처와 라이선스</summary>
         <p>5단계 전체 버전 곡과 그린슬리브스(반주 포함), 첫 번째 노엘은 <a href="https://www.mutopiaproject.org">Mutopia Project</a>의 공개 악보를 앱 형식으로 바꾼 거예요. 곡 자체는 모두 저작권이 끝났고, 악보 입력본의 라이선스는 다음과 같아요.</p>
         <ul>
@@ -1106,13 +1106,21 @@ function setRange(a,b){
 }
 function setKeys(lo,hi){if(P.lo===lo&&P.hi===hi&&P.whites)return;P.lo=lo;P.hi=hi;P.whites=[];for(let n=lo;n<=hi;n++)if(!isB(n))P.whites.push(n)}
 // 보이는 건반 범위: 곡은 지금 칠 음표를 따라가고, 자유 연주는 ◀ ▶ 버튼이나 누른 건반을 따라가요
+function qPool(){const z=P&&P.quiz;if(!z)return null;
+  if(z.type==='note'){const Q=z.cfg||QZ[z.lvl];return Q&&Q.ns}
+  const g=GAMES[z.type];return g&&g.lv&&z.lvl!=null&&g.lv[z.lvl]?g.lv[z.lvl].ns:null}
 function updateWindow(){
   const oct=P.L?V.oct:(V.oct||3),span=oct*12;
   if(!oct||span>=P.ahi-P.alo+1){setKeys(P.alo,P.ahi);return}
   let lo=P.lo==null||P.hi-P.lo+1!==span?(P.L?P.alo:48):P.lo;
   const need=[];
   if(P.L){for(const n of P.notes)if(n.t+n.d>P.now-.1&&n.t<P.now+2.5)need.push(n.n)}
-  else for(const n of held.keys())need.push(n);
+  else{ // 퀴즈·게임: 나올 수 있는 음이 모두 보이게 건반 범위를 맞춰요
+    const pl=qPool();
+    if(pl&&pl.length){const a=Math.min(...pl),b=Math.max(...pl);let lo2=Math.max(P.alo,Math.floor(a/12)*12),hi2=Math.min(P.ahi,Math.max(lo2+span-1,Math.ceil((b+1)/12)*12-1));
+      setKeys(lo2,hi2);return}
+    for(const n of held.keys())need.push(n);
+  }
   if(need.length){const mn=Math.min(...need),mx=Math.max(...need);
     if(mn<lo||mx>lo+span-1){lo=Math.floor(mn/12)*12;if(mx>lo+span-1)lo=Math.ceil((mx-span+1)/12)*12}}
   lo=Math.max(P.alo,Math.min(lo,P.ahi+1-span));
@@ -2395,7 +2403,7 @@ const RD=[
   {h:'이제 직접 해 봐요!',t:'아래 버튼을 누르면 앱이 <b>매번 새로 만드는 짧은 악보</b>가 나와요. 기다리기 모드라서 틀려도 앱이 기다려 줘요.<br>계이름 표시를 끄고(보기 설정) 악보만 보고 도전해 보세요!'},
  ]},
 ];
-window.__RD=RD;
+window.__RD=RD;window.__QG=()=>({QZ,GAMES,V,P});
 const RDG=[['기초','오선과 오른손 악보','#3daa4c'],['왼손','왼손 악보 집중 (낮은음자리표)','#2c56e0'],['리듬','리듬 — 박 세기','#f27f1b'],['기호','여러 기호','#7350e0'],['마무리','마무리','#e5484d']];
 const rDone=(p,id)=>!!(p&&p.read&&p.read[id]&&p.read[id].d);
 function renderRead(p){
