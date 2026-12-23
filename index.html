@@ -181,6 +181,25 @@ select.ib{appearance:none;padding-inline-end:12px}
 .chk input{width:22px;height:22px;flex:none}
 .fdot{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-family:Jua;font-size:14px}
 .fdot.r{background:#2c56e0}.fdot.l{background:#e0701b}
+html.hc .fdot.r{background:#e5484d}html.hc .fdot.l{background:#2c56e0}
+.hleg{margin:0;font-size:16px;background:var(--bg);border-radius:12px;padding:8px 12px;line-height:1.5}
+.posb{max-width:620px!important}.posg{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.posg button{display:grid;gap:4px;justify-items:center;padding:12px 8px;border-radius:18px;border:3px solid var(--line);background:var(--bg);color:inherit;font-family:inherit;cursor:pointer}
+.posg button span{font-size:40px;line-height:1}.posg button b{font-family:Jua;font-size:22px}.posg button small{font-size:13px;color:var(--mute);line-height:1.35}
+.posg button.on{background:#d9f5df;border-color:#3daa4c}.posg button.on span::after{content:' ✅';font-size:22px}
+#daily:empty{display:none}
+.dcard{background:var(--card);border-radius:22px;padding:16px 18px;display:grid;gap:12px;box-shadow:0 6px 20px rgba(20,30,60,.08)}
+.dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dh b{font-family:Jua;font-size:21px}.dh button{margin-left:auto;min-height:40px;font-size:15px}
+.dsteps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.dst{display:grid;gap:2px;justify-items:center;text-align:center;padding:10px 6px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:inherit;font-family:inherit;cursor:pointer}
+.dst .di{font-size:28px;line-height:1.1}.dst b{font-family:Jua;font-size:16px;font-weight:400}.dst small{font-size:12px;color:var(--mute)}
+.dst.ok{background:#e6f7e9;border-color:#8fd19b}.dst.nx{border-color:#ffc21a;box-shadow:0 0 0 3px rgba(255,194,26,.35)}
+.dall{margin:0;text-align:center;font-family:Jua;font-size:20px;color:#2a7d37}
+@media (max-width:640px){.dsteps{grid-template-columns:repeat(3,1fr)}}
+.dpop{max-width:560px!important}.dlist{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.dlist li{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:14px;padding:8px 12px;font-size:18px}.dlist li .di{font-size:30px}.dlist li.ok{background:#e6f7e9}
+.drule{margin:0;padding-left:22px;display:grid;gap:6px;font-size:18px;line-height:1.5}
+.tipf{max-width:720px!important}
 .libbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
 .libbar input{flex:1 1 220px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
 #catSeg{flex-wrap:wrap}
@@ -282,6 +301,7 @@ select.ib{appearance:none;padding-inline-end:12px}
       <button data-t="game">🎮 게임</button>
       <button data-t="rec">🏅 내 기록</button>
     </nav>
+    <section id="daily" data-tab="today"></section>
     <section class="today" id="today" data-tab="today"></section>
     <section class="lv tabpane" id="recentS" data-tab="today"></section>
     <section class="rew" id="rew" data-tab="rec"></section>
@@ -333,9 +353,12 @@ select.ib{appearance:none;padding-inline-end:12px}
         </ul>
         <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="unlockAll" style="width:22px;height:22px"> 모든 레슨 열기 (보호자용)</label></p>
         <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center">화면 색 <select id="themeSel" style="width:auto"><option value="light">밝게 (기본)</option><option value="dark">어둡게</option><option value="auto">기기 설정 따라가기</option></select></label></p>
+        <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">🧍 곡 시작 전 자세 체크 <select id="posSel" style="width:auto"><option value="kid">9세 이하만 (기본)</option><option value="on">모두</option><option value="off">끄기</option></select></label></p>
+        <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">📖 건반이 한마디 <select id="tipSel" style="width:auto"><option value="auto">12세 이하 · 곡 3번마다 (기본)</option><option value="2">곡 2번마다</option><option value="3">곡 3번마다</option><option value="off">끄기</option></select></label></p>
+        <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">📋 오늘의 연습 약속 팝업 <select id="dailySel" style="width:auto"><option value="kid">12세 이하 · 하루 처음 열 때 (기본)</option><option value="on">모두</option><option value="off">끄기</option></select></label></p>
       </div>
     </section>
-    <footer><b>앱 버전 2026.12.23-3 (항상 밝은 화면)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
+    <footer><b>앱 버전 2026.12.23-4 (자세 체크 · 손 색 · 연습 약속)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
       <details style="margin-top:12px"><summary>악보 출처와 라이선스</summary>
         <p>5단계 전체 버전 곡과 그린슬리브스(반주 포함), 첫 번째 노엘은 <a href="https://www.mutopiaproject.org">Mutopia Project</a>의 공개 악보를 앱 형식으로 바꾼 거예요. 곡 자체는 모두 저작권이 끝났고, 악보 입력본의 라이선스는 다음과 같아요.</p>
         <ul>
@@ -408,6 +431,7 @@ select.ib{appearance:none;padding-inline-end:12px}
       <label class="chk"><input type="checkbox" id="vKeyNames"> 건반 위 계이름</label>
       <label class="chk"><input type="checkbox" id="vFingers"> 손가락 번호 <span class="fdot r">1</span>오른손 <span class="fdot l">1</span>왼손</label>
       <label class="chk"><input type="checkbox" id="vHint"> 칠 건반에 불 켜기 (힌트)</label>
+      <label class="chk"><input type="checkbox" id="vHandCol"> 손 색으로 보기 (🔴 오른손 · 🔵 왼손)</label>
       <p class="lbl" style="margin:0">손가락 번호: 엄지 1 · 검지 2 · 중지 3 · 약지 4 · 새끼 5</p>
       <button class="go" id="vClose" style="font-size:18px;min-height:48px">닫기</button>
     </div>
@@ -422,6 +446,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KO=['도','도#','레','레#','미','파','파#','솔','솔#','라','라#','시'];
 const EN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const HCOL=h=>h==='L'?'#2c56e0':'#e5484d',FCOL=h=>V.handCol?HCOL(h):h==='R'?'#2c56e0':'#e0701b';
 const COL=['#e5484d','#b8383c','#f27f1b','#c2620f','#f2c200','#3daa4c','#2a7d37','#2e86de','#1f5fa3','#7350e0','#4d36a6','#c94fbf'];
 const isB=n=>[1,3,6,8,10].includes(((n%12)+12)%12);
 const LET='CDEFGAB',SEMI=[0,2,4,5,7,9,11];
@@ -787,7 +812,7 @@ function applyTheme(){const t=S.theme||'light',h=document.documentElement;if(t==
 applyTheme();
 for(const p of S.profiles)if(p.lv==null)p.lv={0:0,6:1,12:2,17:3}[p.start]??0;
 if((S.lvv||1)<2){for(const p of S.profiles)p.lv={0:0,1:1,2:3,3:5,4:8}[p.lv]??p.lv;S.lvv=2}
-const V=Object.assign({layout:'both',sys:'ko',staffNames:true,fallNames:true,keyNames:true,fingers:true,hint:true,oct:0,kbh:'m',fx:'fire'},S.v||{});
+const V=Object.assign({handCol:true,layout:'both',sys:'ko',staffNames:true,fallNames:true,keyNames:true,fingers:true,hint:true,oct:0,kbh:'m',fx:'fire'},S.v||{});
 const KBF={s:.72,m:1,l:1.35,xl:1.75};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const prof=()=>S.profiles.find(p=>p.id===S.cur)||null;
@@ -847,8 +872,9 @@ function renderHome(){
     </details>`}).join('');
   $('#tLv').textContent=`${ALL.filter(L=>p&&(p.stars[L.id]||0)>=1).length}/${ALL.length}`;
   renderRecent(p,N);
-  $('#unlockAll').checked=!!S.unlockAll;$('#themeSel').value=S.theme||'light';
+  $('#unlockAll').checked=!!S.unlockAll;$('#themeSel').value=S.theme||'light';$('#posSel').value=S.posture||'kid';$('#tipSel').value=S.tipEvery||'auto';$('#dailySel').value=S.daily||'kid';
   renderRew(p);renderGames(p);renderRead(p);
+  drawDaily();if(p)setTimeout(dailyMaybe,500);
   renderLib();setTab(S.tab||'today');
 }
 let libCat='전체';
@@ -905,6 +931,9 @@ function toast(el){el.animate?.([{transform:'translateX(0)'},{transform:'transla
 if(S.libSort)$('#libSort').value=S.libSort;
 $('#unlockAll').addEventListener('change',e=>{S.unlockAll=e.target.checked;save();renderHome()});
 $('#themeSel').addEventListener('change',e=>{S.theme=e.target.value;save();applyTheme()});
+$('#posSel').addEventListener('change',e=>{S.posture=e.target.value;save()});
+$('#tipSel').addEventListener('change',e=>{S.tipEvery=e.target.value;save()});
+$('#dailySel').addEventListener('change',e=>{S.daily=e.target.value;save()});
 
 function openAdd(after,ed){
   const m=$('#modal');m.hidden=false;
@@ -1161,13 +1190,14 @@ function setTempo(t){t=Math.round(Math.min(1.2,Math.max(.3,t))*100)/100;P.tempo=
 function rampUI(){const b=$('#rampBtn');if(!P)return;b.classList.toggle('on',!!P.ramp);b.textContent=P.ramp?`⏫ 점점 빠르게 켜짐 (${Math.round(P.tempo*100)}%)`:'⏫ 점점 빠르게'}
 $('#rampBtn').onclick=()=>{P.ramp=!P.ramp;S.ramp=P.ramp;save();rampUI();seekHint(P.ramp?'구간 반복이나 곡을 실수 없이 치면 빠르기가 5%씩 올라가요':'점점 빠르게를 껐어요')};
 function applyView(){
+  document.documentElement.classList.toggle('hc',!!V.handCol);
   const L=P&&P.L;
   staffOn=!!L&&V.layout!=='fall';
   $('#play').dataset.layout=L?V.layout:'fall';
   $('#staffC').hidden=!staffOn;
   $('#laySeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===V.layout));
   $('#sysSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===V.sys));
-  for(const [id,k] of [['vStaffNames','staffNames'],['vFallNames','fallNames'],['vKeyNames','keyNames'],['vFingers','fingers'],['vHint','hint']])$('#'+id).checked=!!V[k];
+  for(const [id,k] of [['vStaffNames','staffNames'],['vFallNames','fallNames'],['vKeyNames','keyNames'],['vFingers','fingers'],['vHint','hint'],['vHandCol','handCol']])$('#'+id).checked=!!V[k];
   $('#octSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.o===V.oct));
   $('#kbhSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.kh===V.kbh));
   $('#fxSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.fx===V.fx));
@@ -1185,7 +1215,7 @@ $('#octSeg').onclick=e=>{const b=e.target.closest('button');if(b){V.oct=+b.datas
 $('#fxSeg').onclick=e=>{const b=e.target.closest('button');if(b){V.fx=b.dataset.fx;saveV()}};
 $('#kbhSeg').onclick=e=>{const b=e.target.closest('button');if(b){V.kbh=b.dataset.kh;saveV()}};
 $('#sysSeg').onclick=e=>{const b=e.target.closest('button');if(b){V.sys=b.dataset.s;saveV()}};
-for(const [id,k] of [['vStaffNames','staffNames'],['vFallNames','fallNames'],['vKeyNames','keyNames'],['vFingers','fingers'],['vHint','hint']])$('#'+id).onchange=e=>{V[k]=e.target.checked;saveV()};
+for(const [id,k] of [['vStaffNames','staffNames'],['vFallNames','fallNames'],['vKeyNames','keyNames'],['vFingers','fingers'],['vHint','hint'],['vHandCol','handCol']])$('#'+id).onchange=e=>{V[k]=e.target.checked;saveV()};
 $('#soundBtn').onclick=()=>{appSound=!appSound;S.appSoundAuto=false;save();soundBtnTxt()};
 $('#metroBtn').onclick=()=>{S.metro=S.metro===false;save();syncBar()};
 $('#fsBtn').onclick=()=>{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>{})};
@@ -1208,6 +1238,7 @@ function showStart(){
     <h3>${esc(L.t)}</h3>
     ${steps||`<p>${esc(L.goal)}</p>`}
     <div class="tip"><b>도움말</b> · ${esc(L.tip)}</div>
+    ${V.handCol&&P.mode!=='listen'?`<p class="hleg">${P.hands==='R'?'🔴 <b>오른손</b>만 치는 곡이에요. 🔵 왼손은 낮은 도 위에 <b>주차</b>!':P.hands==='L'?'🔵 <b>왼손</b>만 치는 곡이에요. 🔴 오른손은 가운데 도 위에 <b>주차</b>!':'🔴 빨간 음표는 <b>오른손</b>, 🔵 파란 음표는 <b>왼손</b>이에요.'}<br><small class="lbl">손등에 같은 색 스티커를 붙이면 더 쉬워요.</small></p>`:''}
     <p class="lbl">${esc(mt)}</p>
     ${P.mode==='mem'?`<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="memStack" ${S.memStack?'checked':''} style="width:22px;height:22px"> 이어서 쌓기: 1마디 → 1~2마디 → 1~3마디 → 1~4마디처럼 늘려 가요</label>
     <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="memStaff" ${S.memStaff!==false?'checked':''} style="width:22px;height:22px"> 칠 때 악보도 숨기기 (진짜 외워서 치기)</label>`:''}
@@ -1216,9 +1247,9 @@ function showStart(){
   if(L.mine)$('#delMine').onclick=()=>delMine(L.id);
   if($('#memStack')){$('#memStack').onchange=e=>{S.memStack=e.target.checked;save()};$('#memStaff').onchange=e=>{S.memStaff=e.target.checked;save()}}
   if($('#copyMine'))$('#copyMine').onclick=()=>{const t=codeOf(mineOf(L.id));(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>{$('#copyMine').textContent='복사했어요 ✓'}).catch(()=>prompt('아래 코드를 길게 눌러 복사하세요',t))};
-  $('#goBtn').onclick=()=>{ov.hidden=true;begin()};
+  $('#goBtn').onclick=()=>{ov.hidden=true;postureThen(begin)};
   if($('#drillBtn'))$('#drillBtn').onclick=()=>openPlay(L.drill.id);
-  for(const h of ['R','L'])if($('#one'+h))$('#one'+h).onclick=()=>{P.hands=h;if(P.mode==='listen')P.mode='wait';prepare();syncBar();ov.hidden=true;begin()};
+  for(const h of ['R','L'])if($('#one'+h))$('#one'+h).onclick=()=>{P.hands=h;if(P.mode==='listen')P.mode='wait';prepare();syncBar();ov.hidden=true;postureThen(begin)};
 }
 function begin(){prepare();if(P.mode==='mem'){P.loop=null;loopUI();memInit()}if(P.loop&&P.loop.b!=null){P.loop.n=0;P.loop.e0=0;seek(P.loop.a-1);loopUI()}P.run=true;P.paused=false;$('#pauseBtn').hidden=false;$('#pauseBtn').textContent='멈춤';ac()}
 function togglePause(){
@@ -1345,6 +1376,8 @@ function finish(){
   if($('#otherHand'))$('#otherHand').onclick=()=>{P.hands=P.hands==='R'?'L':'R';prepare();syncBar();ov.hidden=true;begin()};
   if($('#bothHands'))$('#bothHands').onclick=()=>{P.hands='B';prepare();syncBar();showStart()};
   if(L.lv>=0&&nx&&nx.lv!==L.lv&&p&&examReady(p,L.lv)&&!graded(p,L.lv)){const r=ov.querySelector('.row');if(r){const b=document.createElement('button');b.className='go';b.textContent=`🎓 ${L.lv+1}단계 졸업 시험 보기`;b.onclick=()=>{closePlay();openExam(L.lv)};r.appendChild(b)}}
+  if(P.mode!=='listen'&&k>=1)dayDo(L.rdx?'tip':L.lv>=0?'les':'fav');
+  tipCount(L);
   if(L.rdx){ // 악보 읽기 교실 연습곡
     const LL=RD.find(x=>x.id===L.rdx),ok=P.mode!=='listen'&&k>=1&&(!L.rdB||P.hands==='B');
     if(p&&ok){p.read=p.read||{};const r=p.read[L.rdx]=p.read[L.rdx]||{};(r.x=r.x||{})[L.rde]=1;r.d=!!(r.s&&(!LL.ck||r.k)&&rExDone(p,LL));save();checkBadges(p)}
@@ -1398,7 +1431,7 @@ function drawFall(){
       const c=COL[((n.n%12)+12)%12],pad=k.b?1:3;
       const main=n.req||P.mode==='listen';
       x.globalAlpha=main?(n.miss?.3:1):.38;
-      x.fillStyle=n.miss?'#59607a':c;
+      x.fillStyle=n.miss?'#59607a':V.handCol?HCOL(n.h):c;
       rr(x,k.x+pad,y0,k.w-pad*2,y1-y0,7);x.fill();
       if(n.ok){x.fillStyle='rgba(255,255,255,.45)';x.fill()}
       if(g&&g.notes.includes(n)&&!n.ok){x.globalAlpha=.6+.4*pulse;x.strokeStyle='#fff';x.lineWidth=3;x.stroke()}
@@ -1407,7 +1440,7 @@ function drawFall(){
         const cx=k.x+k.w/2,fs=Math.max(11,Math.min(16,k.w*.5));
         x.fillStyle='#fff';x.font=`${fs}px Jua, sans-serif`;x.textAlign='center';x.textBaseline='alphabetic';
         if(V.fallNames&&k.w>16)x.fillText(nmS(n),cx,y1-6);
-        if(V.fingers&&n.f&&y1-y0>44){x.beginPath();x.arc(cx,y1-fs-16,fs*.72,0,7);x.fillStyle=n.h==='R'?'#2c56e0':'#e0701b';x.fill();x.fillStyle='#fff';x.fillText(n.f,cx,y1-fs-16+fs*.35)}
+        if(V.fingers&&n.f&&y1-y0>44){x.beginPath();x.arc(cx,y1-fs-16,fs*.72,0,7);x.fillStyle=V.handCol?'#18203a':FCOL(n.h);x.fill();x.fillStyle='#fff';x.fillText(n.f,cx,y1-fs-16+fs*.35)}
       }
     }
     // 판정선
@@ -1425,8 +1458,9 @@ function drawFall(){
     const pc=((n%12)+12)%12,c=COL[pc],h=k.b?G.bh:G.kbH;
     const down=held.has(n);let tint=null,ta=0;
     if(lit.get(n)>tnow){tint=c;ta=.5}
-    if(target.has(n)){tint=c;ta=.4+.45*(.5+.5*Math.sin(tnow/160))}
-    if(down){tint=c;ta=.9}
+    const hc=V.handCol&&target.has(n)?HCOL(target.get(n).h):c;
+    if(target.has(n)){tint=hc;ta=.4+.45*(.5+.5*Math.sin(tnow/160))}
+    if(down){tint=hc;ta=.9}
     if(flashBad.get(n)>tnow){tint='#ff3b3b';ta=.95}
     const X=k.x+(k.b?0:1),Y=G.top-4,w=k.w-(k.b?0:2),hh=h+4;
     if(!k.b){
@@ -1463,7 +1497,7 @@ function drawFall(){
     if(V.fingers&&tg&&tg.f){
       const r=Math.max(10,Math.min(16,k.w*(k.b?.46:.4),k.b?99:(G.kbH-G.bh-34)/2)),cy=k.b?G.top+G.bh-r-6:G.top+G.bh+r+5;
       x.fillStyle='#fff';x.beginPath();x.arc(k.x+k.w/2,cy,r+2.5,0,7);x.fill();
-      x.fillStyle=tg.h==='R'?'#2c56e0':'#e0701b';x.beginPath();x.arc(k.x+k.w/2,cy,r,0,7);x.fill();
+      x.fillStyle=FCOL(tg.h);x.beginPath();x.arc(k.x+k.w/2,cy,r,0,7);x.fill();
       x.fillStyle='#fff';x.font=`${r*1.25}px Jua, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(tg.f,k.x+k.w/2,cy+1);x.textBaseline='alphabetic';
     }
   };
@@ -1537,9 +1571,9 @@ function drawStaff(){
     const X=PH+(n.t-now)*pxs;
     if(mhs&&n.req&&n.t>=P.mem.a-1e-6&&n.t<P.mem.b-1e-6&&!n.ok){if(n===P.notes.find(m=>m.req&&m.t>=P.mem.a-1e-6&&!m.ok)){x.font=`${gp*2.4}px Jua,sans-serif`;x.textAlign='center';x.fillStyle='#7350e0';x.fillText('?',X,(n.h==='R'?yT(34):yB(22))+gp)}continue}if(X<CW+2||X>W+20)continue;
     const tr=n.h==='R',y=tr?yT(n.s):yB(n.s);
-    let col=ink;
+    let col=V.handCol?(n.h==='R'?'#a8322e':'#22449c'):ink;
     if(n.ok)col='rgba(127,135,160,.55)';else if(n.miss)col='#e5484d';
-    else if((g&&g.notes.includes(n))||(P.mode!=='wait'&&Math.abs(n.t-now)<.3))col=COL[((n.n%12)+12)%12];
+    else if((g&&g.notes.includes(n))||(P.mode!=='wait'&&Math.abs(n.t-now)<.3))col=V.handCol?HCOL(n.h):COL[((n.n%12)+12)%12];
     if(!n.req&&!n.ok&&P.mode!=='listen')x.globalAlpha=.45;
     x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1.3;
     // 덧줄
@@ -1555,7 +1589,7 @@ function drawStaff(){
       if(n.d<=.75){x.beginPath();const ey=up?y-gp*3.3:y+gp*3.3;x.moveTo(sx,ey);x.quadraticCurveTo(sx+gp*1.1,ey+(up?gp*1.2:-gp*1.2),sx+gp*.8,ey+(up?gp*2.2:-gp*2.2));x.stroke()}}
     if([1.5,3,.75].includes(n.d)){x.beginPath();x.arc(X+gp*1.1,y-(n.s%2?0:gp/2),1.8,0,7);x.fill()}
     if(n.acc){x.font=`${gp*1.6}px "Noto Music",sans-serif`;x.textAlign='center';x.fillText(n.acc>0?'♯':'♭',X-gp*1.6,y+gp*.55)}
-    if(V.fingers&&n.f&&(n.req||P.mode==='listen')){const fy=tr?(up?y+gp*1.8:y-gp*1.5):(up?y+gp*1.9:y+gp*4.6);x.save();x.globalAlpha=Math.min(x.globalAlpha,1);x.font=`${Math.max(11,gp*1.15)}px Jua,sans-serif`;x.textAlign='center';x.fillStyle=n.h==='R'?'#2c56e0':'#e0701b';x.fillText(n.f,X,fy+gp*.4);x.restore()}
+    if(V.fingers&&n.f&&(n.req||P.mode==='listen')){const fy=tr?(up?y+gp*1.8:y-gp*1.5):(up?y+gp*1.9:y+gp*4.6);x.save();x.globalAlpha=Math.min(x.globalAlpha,1);x.font=`${Math.max(11,gp*1.15)}px Jua,sans-serif`;x.textAlign='center';x.fillStyle=FCOL(n.h);x.fillText(n.f,X,fy+gp*.4);x.restore()}
     const t=V.staffNames?nmS(n):'';
     if(t&&(n.req||P.mode==='listen')){x.font=`${Math.max(11,gp*1.2)}px Jua,sans-serif`;x.textAlign='center';x.globalAlpha*=.85;x.fillText(t,X,tr?tT-gp*2.8-(n.s>=40?(n.s-38)*gp/2:0):bT+gp*8.6+(n.s<=16?(18-n.s)*gp/2:0))}
     x.globalAlpha=1;
@@ -1990,7 +2024,7 @@ function quizAdvance(){
   const z=P.quiz;z.i++;z.vel=null;
   const N=z.type==='dyn'?8:z.cfg?z.cfg.n:QN;
   if(z.i<N){quizNext();return}
-  z.over=true;const p=prof();let best=false;
+  z.over=true;const p=prof();let best=false;if(!z.read)dayDo('game');
   if(z.read){ // 악보 읽기 교실의 건반 확인
     const pass=z.score>=Math.ceil(N*.6);if(pass)rMark(z.read,'k',1);const nb=checkBadges(p);
     const k=z.score>=N?3:z.score>=Math.ceil(N*.8)?2:pass?1:0,ov=$('#ov');ov.hidden=false;
@@ -2097,6 +2131,7 @@ function gameMenu(){
   $('#gBack').onclick=()=>{ov.hidden=true;closePlay()};
 }
 function gameOver(score){
+  dayDo('game');
   const z=P.quiz,g=GAMES[z.type],p=prof();z.ph='over';let best=false;
   if(p){p.games=p.games||{};const k=z.type+z.lvl;if(p.games[k]==null||score>p.games[k]){p.games[k]=score;best=true}save()}
   const nb=checkBadges(p);
@@ -2989,6 +3024,118 @@ function rExL(Lc,e){
   LIB.push(L);return L;
 }
 function rExDone(p,L){const r=p&&p.read&&p.read[L.id];return !L.ex||!!(r&&r.x&&L.ex.every(e=>r.x[e.id]))}
+/* ---------- 아이 코치: 자세 체크 · 건반이 한마디 · 오늘의 연습 약속 ---------- */
+const isKidP=p=>!!p&&p.age<=12;
+const optOn=(v,p,kidAge)=>v==='on'||((v||'kid')==='kid'&&!!p&&p.age<=kidAge);
+function sayNow(txt){if(S.rdVoice===false||!('speechSynthesis' in window))return;rStop();rSay(txt,RTOK,null)}
+// 오늘 한 일 표시 (오늘의 연습 순서 체크)
+function dayDo(k){const p=prof();if(!p)return;const d=dayKey();if(!p.dd||p.dd.d!==d)p.dd={d,s:{}};if(p.dd.s[k])return;p.dd.s[k]=1;save();drawDaily();
+  if(DSTEP.every(s=>p.dd.s[s.k])&&!p.dd.all){p.dd.all=1;save();setTimeout(()=>{if(view==='home')openDaily(true)},600)}}
+function drawDaily(){const p=prof();$('#daily').innerHTML=p?dailyCard(p):'';if(p){$('#dRule').onclick=()=>openDaily(false);$('#daily').querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>dayGo(b.dataset.dk))}}
+const dayHas=(p,k)=>!!(p&&p.dd&&p.dd.d===dayKey()&&p.dd.s[k]);
+
+/* ① 곡 시작 전 자세 체크 */
+const POS=[['🦶','발 쿵!','발바닥을 바닥(발받침)에 붙여요'],['🧍','허리 쭉!','의자 앞쪽 절반에 앉아 허리를 펴요'],['🥚','손은 공!','달걀을 쥔 것처럼 둥글게']];
+function postureThen(fn){
+  const p=prof(),L=P.L;
+  if(!L||L.exam||P.posOk||!optOn(S.posture,p,9)){fn();return}
+  const extra=L.hands==='R'?['🅿️','왼손 주차!','왼손은 낮은 도 위에 살짝 올려 둬요']:L.hands==='L'?['🅿️','오른손 주차!','오른손은 가운데 도 위에 살짝 올려 둬요']:['👐','두 손 자리!','오른손 엄지는 가운데 도, 왼손도 자리를 잡아요'];
+  const its=[...POS,extra],got=new Set(),ov=$('#ov');ov.hidden=false;
+  ov.innerHTML=`<div class="box posb"><div style="font-size:46px;line-height:1">🎹</div><h3>건반이의 자세 체크!</h3>
+    <p class="lbl" style="margin:0">하나씩 해 보고 눌러요. 4개 모두 누르면 시작해요.</p>
+    <div class="posg">${its.map((t,i)=>`<button type="button" data-ps="${i}"><span>${t[0]}</span><b>${t[1]}</b><small>${t[2]}</small></button>`).join('')}</div>
+    <div class="row"><button class="ghost" id="posSkip">건너뛰기</button></div></div>`;
+  const kid=rKid();
+  sayNow(kid?`시작하기 전에 자세 체크! ${its.map(t=>t[1]).join(' ')} 하나씩 해 보고 눌러 줘!`:`시작하기 전에 자세를 확인해요. ${its.map(t=>t[1]).join(' ')} 하나씩 해 보고 눌러 주세요.`);
+  const done=()=>{P.posOk=true;dayDo('pos');ov.hidden=true;fn()};
+  ov.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ps;if(got.has(i))return;got.add(i);b.classList.add('on');
+    if(got.size<its.length){sayNow(`${its[i][1]} ${its[i][2]}.`);return}
+    sayNow(kid?'좋아, 자세 최고! 이제 시작하자!':'좋아요, 바른 자세예요! 이제 시작해요.');setTimeout(()=>{if(!ov.hidden&&ov.querySelector('.posb'))done()},1300)});
+  $('#posSkip').onclick=()=>{rStop();P.posOk=true;ov.hidden=true;fn()};
+}
+
+/* ③ 곡 사이 건반이 한마디: 곡을 몇 번 치면 강의 한 장이 나와요 */
+function tipEvery(p){const v=S.tipEvery||'auto';return v==='off'?0:v==='auto'?(isKidP(p)?3:0):+v}
+function tipCount(L){
+  const p=prof();if(!p||!L||L.hide||L.exam||P.mode==='listen')return;
+  const N=tipEvery(p);if(!N)return;p.tipC=(p.tipC||0)+1;save();
+  if(p.tipC%N===0&&tipPick(p))setTimeout(()=>{if(view==='play'&&$('#modal').hidden)showTip(true)},1400);
+}
+function tipPick(p){
+  let t=p.tip&&RD.find(r=>r.id===p.tip.id);
+  if(!t||(p.read&&p.read[t.id]&&p.read[t.id].s)){t=RD.find(r=>!(p.read&&p.read[r.id]&&p.read[r.id].s));p.tip=t?{id:t.id,i:0}:null;save()}
+  return t||null;
+}
+function showTip(fromSong){
+  const p=prof();if(!p)return;const L=tipPick(p);const m=$('#modal');
+  if(!L){m.hidden=false;m.innerHTML=`<form class="rdf" onsubmit="return false" style="text-align:center"><div style="font-size:54px">🏆</div><h2>악보 읽기 강의를 모두 들었어요!</h2><p class="rtx">정말 대단해요. 이제 곡을 마음껏 연습해요.</p><div class="row" style="display:flex;justify-content:center"><button type="button" class="go" id="tpOk">좋아요</button></div></form>`;$('#tpOk').onclick=()=>{m.hidden=true};dayDo('tip');return}
+  const kid=rKid(),i=Math.min(p.tip.i,L.sl.length-1),s=L.sl[i],nq=L.sl[i+1]&&L.sl[i+1].q?i+1:-1,nar=(kid?NARK:NAR)[L.id]||[];
+  let step=0; // 0 설명, 1 문제
+  const end=()=>{rStop();const ni=(nq>=0?nq:i)+1;if(ni>=L.sl.length){rMark(L.id,'s',1);p.tip=null}else p.tip={id:L.id,i:ni};save();dayDo('tip');m.hidden=true;if(view==='home')renderHome()};
+  const draw=()=>{
+    const sl=step?L.sl[nq]:s,q=!!sl.q;
+    m.hidden=false;
+    m.innerHTML=`<form class="rdf tipf" onsubmit="return false">
+      <div class="rtop"><b>🎹 건반이 한마디 · ${rLab(L)} ${esc(L.t)}</b><span class="lbl">${i+1}/${L.sl.length}장</span></div>
+      ${fromSong&&!step?`<p class="lbl" style="margin:0">곡을 ${tipEvery(p)}번 쳤어요! 잠깐 쉬면서 하나만 배우고 가요 🙂</p>`:''}
+      <h2>${q?'🤔 확인 문제':esc(sl.h)}</h2>
+      ${sl.v?`<div class="rvis">${sl.v}</div>`:''}
+      ${q?`<p class="rtx"><b>${esc(sl.q)}</b></p><div class="ropts">${sl.o.map((t,k)=>`<button type="button" data-o="${k}">${esc(t)}</button>`).join('')}</div><p class="rtx" id="tpFb" role="status"></p>`:`<p class="rtx">${sl.t}</p>`}
+      <div class="rnav">
+        <button type="button" class="ghost" id="tpLater">나중에</button>
+        ${!q?'<button type="button" class="ghost" id="tpAgain">🔊 다시 듣기</button>':''}
+        <button type="button" class="go" id="tpNx" ${q?'disabled':''}>${!q&&nq>=0?'문제 풀기 →':'알겠어요! ✓'}</button>
+      </div></form>`;
+    const tok=(rStop(),RTOK);
+    const talk=()=>{const t=step?(nar[nq]||[])[0]:nar[i];if(S.rdVoice!==false&&t)rSay(t,tok,()=>{if(sl.play&&tok===RTOK)rPlay(sl.play)});else if(sl.play)rPlay(sl.play)};
+    talk();
+    $('#tpLater').onclick=()=>{rStop();m.hidden=true};
+    if($('#tpAgain'))$('#tpAgain').onclick=()=>{draw()};
+    $('#tpNx').onclick=()=>{if(!q&&nq>=0){step=1;draw()}else end()};
+    m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const k=+b.dataset.o;
+      if(k===sl.a){b.classList.add('ok');m.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);$('#tpFb').innerHTML='⭕ '+sl.ok;$('#tpNx').disabled=false;rStop();const ok=(nar[nq]||[])[1];if(ok&&S.rdVoice!==false)rSay(ok,RTOK,null)}
+      else{b.classList.add('no');$('#tpFb').textContent='다시 골라 봐요!';sayNow(kid?'괜찮아! 한 번 더 골라 볼까?':'아쉬워요. 한 번 더 골라 볼까요?')}});
+  };
+  draw();
+}
+
+/* ④ 오늘의 연습 약속 (하루 순서 + 규칙) */
+const DSTEP=[
+  {k:'pos',i:'🧍',t:'자세 체크',d:'곡을 시작하면 건반이가 확인해요',m:'30초'},
+  {k:'fav',i:'🎵',t:'좋아하는 곡 마음껏',d:'치고 싶은 곡 먼저!',m:'3분'},
+  {k:'tip',i:'📖',t:'건반이 한마디',d:'악보 읽기 한 장 + 퀴즈',m:'2분'},
+  {k:'les',i:'🎹',t:'오늘의 레슨곡',d:'단계별 레슨 한 곡',m:'5분'},
+  {k:'game',i:'🎈',t:'게임으로 마무리',d:'풍선 · 개구리 · 소리 맞히기',m:'3분'}];
+const DRULE=['피아노 앞에서는 <b>바른 자세</b>로 앉아요','한 손 곡을 칠 때 <b>다른 손은 주차</b>해요','틀려도 괜찮아요. <b>천천히 다시!</b>','다 하면 <b>칭찬 스티커</b>를 받아요 🌟'];
+function dayGo(k){const p=prof(),m=$('#modal');m.hidden=true;rStop();
+  if(k==='fav')setTab('lib',true);else if(k==='tip')showTip(false);else if(k==='les'){const N=ALL[nextIdx(p)];openPlay(N.id)}else if(k==='game')setTab('game',true);else{const N=ALL[nextIdx(p)];openPlay(N.id)}}
+function dailyCard(p){
+  const n=DSTEP.filter(s=>dayHas(p,s.k)).length,nx=DSTEP.find(s=>!dayHas(p,s.k));
+  return `<div class="dcard"><div class="dh"><b>📋 오늘의 연습 순서</b><span class="lbl">${n}/5 · 10~15분</span><button class="ghost" id="dRule">약속 보기</button></div>
+    <div class="dsteps">${DSTEP.map((s,j)=>`<button class="dst ${dayHas(p,s.k)?'ok':''} ${nx===s?'nx':''}" data-dk="${s.k}"><span class="di">${dayHas(p,s.k)?'✅':s.i}</span><b>${j+1}. ${s.t}</b><small>${s.m}</small></button>`).join('')}</div>
+    ${n===5?'<p class="dall">🌟 오늘 연습 끝! 칭찬 스티커 받을 시간이에요 🎉</p>':''}</div>`;
+}
+function openDaily(fin){
+  const p=prof();if(!p)return;const m=$('#modal'),kid=rKid();m.hidden=false;
+  p.dShow=dayKey();save();
+  if(fin){
+    m.innerHTML=`<form class="rdf" onsubmit="return false" style="text-align:center;max-width:520px!important"><div style="font-size:64px">🌟</div><h2>오늘 연습 약속을 모두 지켰어요!</h2><p class="rtx">${esc(p.name)}${p.age<19?'':' 님'} 정말 멋져요. 부모님께 <b>칭찬 스티커</b>를 받아요!</p><div class="row" style="display:flex;justify-content:center"><button type="button" class="go" id="dOk">야호! 🎉</button></div></form>`;
+    sayNow(kid?'우와! 오늘 약속을 다 지켰어! 정말 최고야! 엄마 아빠한테 칭찬 스티커 받자!':'오늘 연습 약속을 모두 지켰어요! 정말 멋져요. 칭찬 스티커를 받아요!');
+    $('#dOk').onclick=()=>{rStop();m.hidden=true;renderHome()};return;
+  }
+  m.innerHTML=`<form class="rdf dpop" onsubmit="return false">
+    <div style="text-align:center"><div style="font-size:50px;line-height:1">🎹</div><h2>${esc(p.name)}의 오늘의 연습 약속</h2><p class="lbl" style="margin:4px 0 0">하루 10~15분, 이 순서대로 해요</p></div>
+    <ol class="dlist">${DSTEP.map(s=>`<li class="${dayHas(p,s.k)?'ok':''}"><span class="di">${dayHas(p,s.k)?'✅':s.i}</span><span><b>${s.t}</b> <small>${s.m}</small><br><small class="lbl">${s.d}</small></span></li>`).join('')}</ol>
+    <h3 style="margin:4px 0 0">🤙 약속해요</h3>
+    <ul class="drule">${DRULE.map(r=>`<li>${r}</li>`).join('')}</ul>
+    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" class="ghost" id="dHear">🔊 다시 듣기</button><button type="button" class="go" id="dOk">약속! 시작하기 🎵</button></div></form>`;
+  const txt=kid?`안녕, ${p.name}! 오늘도 피아노 놀이 하자! 순서를 알려 줄게. 첫째, 자세 체크. 둘째, 좋아하는 곡 마음껏 치기. 셋째, 건반이 한마디 듣기. 넷째, 오늘의 레슨곡. 다섯째, 게임으로 마무리! 그리고 약속 네 가지. 바른 자세로 앉기. 한 손 곡을 칠 때는 다른 손은 주차하기. 틀려도 괜찮아, 천천히 다시! 다 하면 칭찬 스티커! 약속할 수 있지?`
+    :`안녕하세요, ${p.name}! 오늘의 연습 순서예요. 첫째, 자세 체크. 둘째, 좋아하는 곡 치기. 셋째, 건반이 한마디. 넷째, 오늘의 레슨곡. 다섯째, 게임으로 마무리해요. 약속도 네 가지 있어요. 바른 자세로 앉기, 한 손 곡에서는 다른 손 주차하기, 틀려도 천천히 다시 하기, 다 하면 칭찬 스티커! 약속할 수 있죠?`;
+  sayNow(txt);
+  $('#dHear').onclick=()=>sayNow(txt);
+  $('#dOk').onclick=()=>{rStop();m.hidden=true;sayNow(kid?'좋아, 약속! 자세 체크부터 시작하자!':'좋아요! 그럼 시작해요.');renderHome()};
+}
+function dailyMaybe(){const p=prof();if(!p||!optOn(S.daily,p,12)||p.dShow===dayKey()||view!=='home'||!$('#modal').hidden)return;openDaily(false)}
 // 강의 번호: 준비 강의는 '준비 1', 연습 강의는 '연습 1', 나머지는 1강부터
 function rLab(L){const G=g=>RD.filter(r=>r.g===g);return L.g==='준비'||L.g==='연습'?`${L.g} ${G(L.g).indexOf(L)+1}`:`${RD.filter(r=>r.g!=='준비'&&r.g!=='연습').indexOf(L)+1}강`}
 // 목소리: 기기의 한국어 음성(가능하면 Google 한국어)을 써요.
@@ -3027,7 +3174,7 @@ function rShow(){
   const L=RD.find(x=>x.id===RS.id),n=L.sl.length,m=$('#modal'),num=rLab(L);m.hidden=false;
   const close=()=>{rStop();m.hidden=true;renderHome()};
   if(RS.i>=n){ // 강의 끝
-    rMark(L.id,'s',1);const p=prof(),r=(p&&p.read&&p.read[L.id])||{},nx=RD[RD.indexOf(L)+1],exP=!!L.ex&&!rExDone(p,L),pend=(L.ck&&!r.k)||exP;
+    rMark(L.id,'s',1);dayDo('tip');const p=prof(),r=(p&&p.read&&p.read[L.id])||{},nx=RD[RD.indexOf(L)+1],exP=!!L.ex&&!rExDone(p,L),pend=(L.ck&&!r.k)||exP;
     m.innerHTML=`<form class="rdf" onsubmit="return false"><div style="text-align:center;font-size:54px">${pend?'🎹':'🎉'}</div>
       <h2 style="text-align:center">${num} ${L.ck&&!r.k?'설명 끝! 마지막으로 건반 확인':exP?'설명 끝! 이제 직접 쳐 봐요':'완료!'}</h2>
       <p class="rtx" style="text-align:center">${L.ck?(r.k?'건반 확인까지 통과했어요. 잘했어요!':`이제 <b>${esc(L.ck.t)}</b>를 해 봐요. 악보에 나온 음을 피아노(또는 화면 건반)에서 찾아 눌러요. ${Math.ceil(L.ck.n*.6)}개 이상 맞히면 통과!`):L.ex?(exP?`아래 연습곡을 <b>기다리기 모드</b>로 끝까지 쳐 보세요. 모두 치면 완료!${L.bh?' 양손 연습은 <b>양손</b>으로 쳐야 완료돼요.':''}`:'연습곡까지 모두 쳤어요. 정말 잘했어요!'):'배운 내용을 곡에서 만나면 오늘 배운 걸 떠올려 보세요.'}</p>
