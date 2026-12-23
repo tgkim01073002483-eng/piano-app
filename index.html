@@ -116,6 +116,8 @@ details.lvx .in{padding:0 16px 16px}
 .rctl label{display:flex!important;align-items:center;gap:6px;margin:0}.rctl label select{width:auto;margin:0}
 .rctl small{flex-basis:100%;color:#d0342c}
 .rbar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.rbar i{display:block;height:100%;width:0;background:var(--blue)}
+.rcap{font-family:Jua;font-size:17px;color:var(--mute);text-align:center}
+.phl rect,.phl line{filter:drop-shadow(0 0 6px #ffd84d)}
 .rnav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .rnav .go{min-width:150px}.rnav button:disabled{opacity:.4}
 .lhrow{border-color:#b9c8f5}
@@ -331,7 +333,7 @@ select.ib{appearance:none;padding-inline-end:12px}
         <p style="margin:12px 0 0"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="unlockAll" style="width:22px;height:22px"> 모든 레슨 열기 (보호자용)</label></p>
       </div>
     </section>
-    <footer><b>앱 버전 2026.12.22-6 (퀴즈 건반 범위 고침)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
+    <footer><b>앱 버전 2026.12.23-1 (자세·손 준비 강의)</b><br>화면 건반을 직접 눌러도 연습할 수 있어요. 컴퓨터에서는 키보드 A·W·S·E·D·F·T·G·Y·H·U·J·K 키가 도부터 높은 도까지예요.
       <details style="margin-top:12px"><summary>악보 출처와 라이선스</summary>
         <p>5단계 전체 버전 곡과 그린슬리브스(반주 포함), 첫 번째 노엘은 <a href="https://www.mutopiaproject.org">Mutopia Project</a>의 공개 악보를 앱 형식으로 바꾼 거예요. 곡 자체는 모두 저작권이 끝났고, 악보 입력본의 라이선스는 다음과 같아요.</p>
         <ul>
@@ -2404,17 +2406,17 @@ const RD=[
  ]},
 ];
 window.__RD=RD;window.__QG=()=>({QZ,GAMES,V,P});
-const RDG=[['기초','오선과 오른손 악보','#3daa4c'],['왼손','왼손 악보 집중 (낮은음자리표)','#2c56e0'],['리듬','리듬 — 박 세기','#f27f1b'],['기호','여러 기호','#7350e0'],['마무리','마무리','#e5484d']];
+const RDG=[['준비','준비 — 바른 자세와 손','#e0a21b'],['기초','오선과 오른손 악보','#3daa4c'],['왼손','왼손 악보 집중 (낮은음자리표)','#2c56e0'],['리듬','리듬 — 박 세기','#f27f1b'],['기호','여러 기호','#7350e0'],['마무리','마무리','#e5484d']];
 const rDone=(p,id)=>!!(p&&p.read&&p.read[id]&&p.read[id].d);
 function renderRead(p){
   const el=$('#readS');if(!el)return;
   const done=RD.filter(r=>rDone(p,r.id)).length;$('#tRead').textContent=done?`${done}/${RD.length}`:'';
   const nx=RD.find(r=>!rDone(p,r.id));
   el.innerHTML=`<div class="lvh"><h2>악보 읽기 교실</h2><span class="tag">${done} / ${RD.length}강 완료</span></div>
-    <p class="lvd">피아노를 처음 배운다면 <b>1강부터 차례대로</b> 들어요. 한 강의는 그림 설명 몇 장과 확인 문제로 3~5분이면 끝나요.<br><b>왼손 악보가 어렵다면 6~11강</b>(파란색)을 먼저 들어도 좋아요.</p>
-    ${nx?`<button class="go" data-read="${nx.id}" style="margin-bottom:14px">${nx.i} 이어서 듣기 · ${RD.indexOf(nx)+1}강 ${esc(nx.t)}</button>`:'<p class="lvd">🎉 모든 강의를 끝냈어요! 이제 어떤 악보든 읽을 수 있어요.</p>'}
+    <p class="lvd">피아노를 처음 배운다면 <b>준비 강의(자세·손)</b>부터 차례대로 들어요. 한 강의는 그림 설명 몇 장과 확인 문제로 3~5분이면 끝나요.<br><b>왼손 악보가 어렵다면 6~11강</b>(파란색)을 먼저 들어도 좋아요.</p>
+    ${nx?`<button class="go" data-read="${nx.id}" style="margin-bottom:14px">${nx.i} 이어서 듣기 · ${rLab(nx)} ${esc(nx.t)}</button>`:'<p class="lvd">🎉 모든 강의를 끝냈어요! 이제 어떤 악보든 읽을 수 있어요.</p>'}
     ${RDG.map(([g,gt,c])=>{const ls=RD.filter(r=>r.g===g);return `<div class="lgh"><i style="width:12px;height:12px;border-radius:50%;background:${c}"></i>${esc(gt)} <small>${ls.filter(r=>rDone(p,r.id)).length}/${ls.length}</small></div>
-      <div class="lrows">${ls.map(r=>`<button class="lrow${g==='왼손'?' lhrow':''}" data-read="${r.id}"><i style="background:${c}"></i><b>${RD.indexOf(r)+1}강 · ${esc(r.t)}</b><span style="grid-row:span 2;font-size:22px">${rDone(p,r.id)?'✅':r.i}</span><span>${esc(r.d)}${r.ck?' · 🎹 건반 확인':''}</span></button>`).join('')}</div>`}).join('')}`;
+      <div class="lrows">${ls.map(r=>`<button class="lrow${g==='왼손'?' lhrow':''}" data-read="${r.id}"><i style="background:${c}"></i><b>${rLab(r)} · ${esc(r.t)}</b><span style="grid-row:span 2;font-size:22px">${rDone(p,r.id)?'✅':r.i}</span><span>${esc(r.d)}${r.ck?' · 🎹 건반 확인':''}</span></button>`).join('')}</div>`}).join('')}`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-read]');if(b)openRead(b.dataset.read)});
 function rPlay(seq,bpm=96){
@@ -2646,6 +2648,179 @@ const NARK={
 window.__NARK=NARK;
 // 말투: 직접 고르지 않았으면 9세 이하는 건반이 친구, 그 위는 선생님
 function rKid(){const p=prof();return S.rdStyle?S.rdStyle==='kid':!!(p&&+p.age<=9)}
+// 준비 강의 그림: 앉는 자세, 손 모양(옆에서 본 모습), 두 손 손가락 번호
+const SKIN='#ffd8b5',SKS='#c98d63',CLO='#2c56e0';
+const pLab=(x,y,t,c='#d0342c',a='start',s=15)=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="700" fill="${c}" text-anchor="${a}" font-family="Jua,sans-serif">${esc(t)}</text>`;
+function svgSit(hl){ // 옆에서 본 앉은 자세. hl: 'feet' | 'dist' | 'elbow'
+  const K=150,mk=(k,el)=>hl===k?`<g class="phl">${el}</g>`:el;
+  let h=`<svg class="rsvg" viewBox="0 0 560 326" width="560" role="img" aria-label="피아노 앞에 앉은 자세 그림">`;
+  h+=`<rect x="0" y="282" width="560" height="18" fill="#e9e2d0"/>`;
+  // 피아노
+  h+=`<rect x="395" y="40" width="150" height="${K-40}" rx="6" fill="#3b2a24"/><rect x="372" y="${K-6}" width="173" height="14" rx="3" fill="#fff" stroke="#18203a" stroke-width="1.5"/><rect x="380" y="${K-6}" width="8" height="8" fill="#18203a"/><rect x="395" y="${K+8}" width="150" height="40" fill="#3b2a24"/><rect x="405" y="${K+48}" width="12" height="${282-K-48}" fill="#3b2a24"/><rect x="525" y="${K+48}" width="12" height="${282-K-48}" fill="#3b2a24"/>`;
+  // 의자 + 발받침
+  h+=`<rect x="110" y="188" width="150" height="14" rx="5" fill="#8a5a3c"/><rect x="118" y="202" width="10" height="80" fill="#8a5a3c"/><rect x="242" y="202" width="10" height="80" fill="#8a5a3c"/>`;
+  h+=mk('feet',`<rect x="262" y="250" width="70" height="32" rx="4" fill="#c9a77c" stroke="#8a5a3c" stroke-width="2"/>`);
+  // 몸
+  const L=(a,b,c,d,w=13,col=CLO)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  h+=L(205,184,300,190,14,'#41507a')+L(300,190,300,250,12,'#41507a')+`<ellipse cx="308" cy="252" rx="16" ry="6" fill="#41507a"/>`;
+  h+=L(205,182,222,98,18)+`<circle cx="228" cy="66" r="24" fill="${SKIN}" stroke="${SKS}" stroke-width="2"/><circle cx="238" cy="62" r="2.6" fill="#18203a"/>`;
+  h+=L(222,104,250,K)+L(250,K,366,K-6,11,SKIN)+`<circle cx="370" cy="${K-7}" r="6" fill="${SKIN}"/>`;
+  // 안내선
+  h+=mk('elbow',`<line x1="236" y1="${K}" x2="372" y2="${K}" stroke="#d0342c" stroke-width="2" stroke-dasharray="6 5"/>`+pLab(262,K+24,'팔꿈치 = 건반 높이'));
+  if(hl!=='dist')h+=pLab(150,26,'허리를 쭉!','#2c56e0')+`<path d="M196 40 Q206 70 212 96" fill="none" stroke="#2c56e0" stroke-width="2" marker-end="url(#pa)"/>`;
+  h+=pLab(8,184,'의자 앞쪽 절반 →','#7a4a2a');
+  h+=mk('feet',pLab(297,318,'발은 바닥이나 발받침에','#7a4a2a','middle'));
+  if(hl==='dist')h+=`<line x1="222" y1="40" x2="372" y2="40" stroke="#d0342c" stroke-width="2"/><path d="M222 33v14M372 33v14" stroke="#d0342c" stroke-width="2"/>`+pLab(297,30,'팔을 뻗으면 주먹이 뚜껑에 닿을 거리','#d0342c','middle',14);
+  h+=`<defs><marker id="pa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2c56e0"/></marker></defs>`;
+  return h+'</svg>';
+}
+// 옆에서 본 손: kind 'round' | 'flat' | 'low' | 'high' | 'bent'
+function handSide(x0,kind){
+  const KY=120,sk=`stroke="${SKIN}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+  let h=`<rect x="${x0+40}" y="${KY}" width="170" height="26" fill="#fff" stroke="#18203a" stroke-width="1.4"/><rect x="${x0+40}" y="${KY}" width="170" height="3" fill="#18203a" opacity=".25"/>`;
+  const arm=(wy)=>`<line x1="${x0}" y1="${wy}" x2="${x0+70}" y2="${wy}" stroke="${CLO}" stroke-width="22" stroke-linecap="round"/>`;
+  const P={round:`M${x0+70} ${KY-28} Q${x0+105} ${KY-62} ${x0+132} ${KY-52} Q${x0+155} ${KY-42} ${x0+156} ${KY-6}`,
+    flat:`M${x0+70} ${KY-28} L${x0+132} ${KY-18} L${x0+186} ${KY-8}`,
+    low:`M${x0+70} ${KY+8} Q${x0+100} ${KY-30} ${x0+132} ${KY-36} Q${x0+155} ${KY-34} ${x0+156} ${KY-6}`,
+    high:`M${x0+70} ${KY-70} Q${x0+100} ${KY-64} ${x0+126} ${KY-44} Q${x0+148} ${KY-26} ${x0+150} ${KY-6}`,
+    bent:`M${x0+70} ${KY-28} Q${x0+105} ${KY-62} ${x0+132} ${KY-52} L${x0+156} ${KY-26} L${x0+172} ${KY-8}`}[kind];
+  h+=arm(kind==='low'?KY+8:kind==='high'?KY-70:KY-28);
+  h+=`<path d="${P}" ${sk} stroke-width="22" style="stroke:${SKS}"/><path d="${P}" ${sk} stroke-width="18"/>`;
+  return h;
+}
+function svgHands(kind){ // 손 모양 비교 그림
+  const sets={shape:[['round','⭕ 공을 잡은 둥근 손'],['flat','❌ 납작한 손']],wrist:[['round','⭕ 건반과 나란히'],['low','❌ 손목이 처짐'],['high','❌ 손목이 솟음']],bent:[['round','⭕ 동그란 손가락'],['bent','❌ 무너지는 손가락']]}[kind];
+  const w=sets.length===3?250:300,W=w*sets.length;
+  let h=`<svg class="rsvg" viewBox="0 0 ${W} 190" width="${Math.min(W,760)}" role="img" aria-label="손 모양 비교 그림">`;
+  sets.forEach(([k,t],i)=>{const x=i*w+(w-230)/2;h+=`<g opacity="${i?.92:1}">${handSide(x,k)}</g>`+pLab(i*w+w/2,178,t,i?'#d0342c':'#2a8a3c','middle',16)});
+  if(kind==='shape')h+=`<circle cx="${(300-230)/2+110}" cy="88" r="17" fill="#ff9f43" stroke="#c86b12" stroke-width="2" opacity=".9"/>`;
+  return h+'</svg>';
+}
+function svgTip(){ // 손가락 끝 확대
+  return `<svg class="rsvg" viewBox="0 0 440 220" width="440" role="img" aria-label="손가락 끝으로 건반을 누르는 그림">
+  <rect x="40" y="170" width="340" height="40" fill="#fff" stroke="#18203a" stroke-width="1.5"/>
+  <path d="M120 10 Q120 120 175 166 Q200 182 222 168 Q236 156 226 120 Q204 60 206 10 Z" fill="${SKIN}" stroke="${SKS}" stroke-width="3"/>
+  <path d="M206 60 Q214 100 226 120 Q232 140 228 150 Q214 128 196 100 Z" fill="#fff3ea" stroke="${SKS}" stroke-width="2"/>
+  <ellipse cx="200" cy="170" rx="26" ry="9" fill="#ffd84d" opacity=".85"/>
+  ${pLab(240,160,'← 여기! 손톱 바로 아래','#d0342c','start',15)}${pLab(258,198,'볼록한 살로 눌러요','#d0342c','start',15)}
+  ${pLab(240,104,'← 손톱은 짧게!','#7a4a2a','start',15)}</svg>`;
+}
+function svgPalms(hl){ // 위에서 본 두 손 (손등) + 손가락 번호
+  const fing=[[8,-160],[31,-176],[54,-166],[77,-142]];
+  const one=(ox,mir)=>{const X=x=>mir?ox-x:ox+x;let g='';
+    g+=`<rect x="${mir?ox-102:ox-2}" y="${210-88}" width="104" height="96" rx="34" fill="${SKIN}" stroke="${SKS}" stroke-width="2.5"/>`;
+    for(const [fx,top] of fing)g+=`<rect x="${mir?ox-fx-19:ox+fx}" y="${210+top}" width="19" height="${-top-70}" rx="9.5" fill="${SKIN}" stroke="${SKS}" stroke-width="2.5"/>`;
+    const tx=X(2);g+=`<rect x="${tx-11}" y="${210-112}" width="22" height="66" rx="11" fill="${SKIN}" stroke="${SKS}" stroke-width="2.5" transform="rotate(${mir?28:-28} ${tx} ${210-30})"/>`;
+    const tips=[[X(-24),210-96],...fing.map(([fx,top])=>[X(fx+9.5),210+top+14])];
+    tips.forEach(([x,y],i)=>{const on=!hl||hl.includes(i+1);g+=`<circle cx="${x}" cy="${y}" r="12" fill="${on?'#fff':'#f3efe6'}" stroke="${on?'#d0342c':'#c9c2b3'}" stroke-width="2.5"/><text x="${x}" y="${y+5.5}" font-size="16" font-weight="700" text-anchor="middle" fill="${on?'#d0342c':'#b0a99a'}">${i+1}</text>`});
+    return g};
+  return `<svg class="rsvg" viewBox="0 0 520 300" width="520" role="img" aria-label="두 손 손가락 번호 그림">${one(210,1)}${one(370,0)}${pLab(98,292,'왼손','#2c56e0','middle',18)}${pLab(422,292,'오른손','#d0342c','middle',18)}</svg>`;
+}
+const RDP=[
+ {g:'준비',id:'p1',t:'피아노 앞에 바르게 앉기',i:'🪑',d:'의자 높이 · 거리 · 발 · 몸 가운데',sl:[
+  {h:'피아노 앞에 앉기',v:svgSit('elbow'),t:'의자 <b>앞쪽 절반</b>에 앉고 <b>허리를 쭉</b> 펴요.<br>의자 높이는 <b>팔꿈치가 건반과 같은 높이</b>(또는 살짝 위)가 되게 맞춰요.'},
+  {h:'발은 어디에?',v:svgSit('feet'),t:'발은 <b>바닥에 편하게</b> 놓아요. 7살은 발이 안 닿을 때가 많아요. 그럴 땐 <b>발받침</b>(튼튼한 상자나 두꺼운 책)을 놓아 주세요. 발이 대롱대롱하면 몸이 흔들려요.'},
+  {h:'의자와 피아노 거리',v:svgSit('dist'),t:'팔을 앞으로 쭉 뻗었을 때 <b>주먹이 건반 뚜껑에 닿을 정도</b>가 좋아요. 너무 가까우면 팔이 끼고, 너무 멀면 몸이 앞으로 쏠려요.'},
+  {h:'몸 가운데는 가운데 도',v:svgK(36,84,{hl:{60:HL},lab:{60:'배꼽'}})+'<div class="rcap">⬆ 몸 가운데(배꼽)가 가운데 도 앞에 오게</div>',t:'몸의 가운데(배꼽)가 <b>가운데 도</b> 앞에 오게 앉아요. 그래야 오른손, 왼손이 모두 편하게 닿아요.'},
+  {h:'어깨는 힘 빼고',t:'어깨를 <b>귀 쪽으로 쭉 올렸다가 툭 내려</b> 보세요. 그 편안한 느낌 그대로 쳐요. 숨도 편하게 쉬어요!'},
+  {q:'발이 바닥에 닿지 않으면 어떻게 할까요?',o:['그냥 대롱대롱 둔다','발받침을 놓는다'],a:1,ok:'발받침을 놓으면 몸이 <b>흔들리지 않아요</b>!'},
+  {q:'의자의 어디에 앉을까요?',o:['등받이까지 깊숙이','의자 앞쪽 절반'],a:1,ok:'<b>의자 앞쪽 절반</b>에 앉아야 팔이 자유로워요.'},
+  {q:'몸 가운데(배꼽)는 어느 건반 앞에 올까요?',o:['맨 왼쪽 건반','가운데 도','맨 오른쪽 건반'],a:1,ok:'배꼽은 <b>가운데 도</b> 앞!'},
+ ]},
+ {g:'준비',id:'p2',t:'예쁜 손 모양',i:'🥚',d:'둥근 손 · 손가락 끝 · 손목 높이',sl:[
+  {h:'공을 잡은 둥근 손',v:svgHands('shape'),t:'손바닥 안에 <b>작은 공(또는 달걀)</b>을 쥐고 있다고 생각해요. 손가락이 <b>둥글게</b> 구부러진 그 모양 그대로 건반 위에 올려요.'},
+  {h:'손가락 끝으로 눌러요',v:svgTip(),t:'건반은 <b>손가락 끝</b>(손톱 바로 아래 볼록한 살)으로 눌러요. 손가락을 눕히면 소리가 흐리고 손가락이 꺾여요. 그래서 <b>손톱은 짧게</b> 깎아요.'},
+  {h:'엄지는 옆면으로',v:svgPalms([1]),t:'엄지는 손가락 끝의 <b>바깥쪽 옆면</b>으로 눌러요. 엄지가 건반 아래로 처지지 않게 살짝 세워요.'},
+  {h:'손목은 건반과 나란히',v:svgHands('wrist'),t:'손목은 <b>건반과 같은 높이로 나란히</b> 해요. 손목이 아래로 처지거나 위로 불쑥 솟으면 손가락이 힘들어요.'},
+  {h:'무너지는 손가락 조심',v:svgHands('bent'),t:'손가락 <b>끝 마디가 뒤로 꺾이면</b>(무너지는 손가락) 힘이 빠져요. 처음엔 천천히 치면서 손가락 끝이 <b>동그란 모양</b>을 지키는지 봐 주세요.'},
+  {q:'건반 위의 손 모양은 어떻게 할까요?',o:['손가락을 쫙 편 손','공을 잡은 둥근 손'],a:1,ok:'<b>공을 잡은 둥근 손</b>!'},
+  {q:'건반은 어디로 누를까요?',o:['손가락 끝','손가락을 눕혀 손가락 배로'],a:0,ok:'<b>손가락 끝</b>으로 콕!'},
+  {q:'손목은 어떻게 할까요?',o:['건반과 나란히','아래로 축 처지게','위로 높이 솟게'],a:0,ok:'손목은 <b>건반과 나란히</b>!'},
+ ]},
+ {g:'준비',id:'p3',t:'손가락 번호',i:'🖐️',d:'1~5번 · 왼손은 거꾸로 · 번호 놀이',sl:[
+  {h:'손가락에도 번호가 있어요',v:svgPalms(),t:'양손 모두 <b>엄지 1 · 검지 2 · 가운뎃손가락 3 · 약지 4 · 새끼 5</b>.<br>오른손과 왼손 번호가 <b>똑같아요</b>. 엄지부터 세요!'},
+  {h:'건반 위에서는 거꾸로 보여요',v:svgK(48,67,{hl:{...kHl([48,50,52,53,55],HL2),...kHl([60,62,64,65,67])},lab:{48:'5',50:'4',52:'3',53:'2',55:'1',60:'1',62:'2',64:'3',65:'4',67:'5'}})+'<div class="rcap"><span style="color:#2c56e0">왼손 5 4 3 2 1</span> &nbsp;·&nbsp; <span style="color:#c08a00">오른손 1 2 3 4 5</span></div>',t:'건반 위에 손을 올리면 오른손은 <b>왼쪽부터 1·2·3·4·5</b>, 왼손은 <b>왼쪽부터 5·4·3·2·1</b>이에요. 두 엄지가 서로 <b>가운데를 바라봐요</b>.'},
+  {h:'손가락 번호 놀이',v:svgPalms([3]),t:'엄마·아빠가 <b>"오른손 3번!"</b> 하고 부르면 그 손가락을 꼼지락! 책상 위에서 해도 좋아요.<br>익숙해지면 "왼손 2번!", "양손 5번!"처럼 섞어서 불러 보세요.'},
+  {h:'악보에 적힌 번호',v:T([{n:60,cap:'1'},{n:62,cap:'2'},{n:64,cap:'3'},{n:65,cap:'4'},{n:67,cap:'5'}],{lab:false}),play:[60,62,64,65,67].map(n=>[n,1]),t:'음표 위·아래의 작은 숫자가 손가락 번호예요. <b>번호대로 치면</b> 손이 꼬이지 않고 가장 편하게 칠 수 있어요. 앱 건반 위에도 번호가 나와요!'},
+  {q:'오른손 3번은 어떤 손가락일까요?',o:['검지','가운뎃손가락','약지'],a:1,ok:'3번 = <b>가운뎃손가락</b>!'},
+  {q:'왼손 1번은 어떤 손가락일까요?',o:['엄지','새끼손가락'],a:0,ok:'왼손도 1번은 <b>엄지</b>예요.'},
+  {q:'오른손 엄지를 도에 놓으면, 미는 몇 번 손가락?',v:svgK(60,67,{hl:{60:HL,64:HL2},lab:{60:'1',64:'?'}}),o:['2번','3번','4번'],a:1,ok:'도 1 · 레 2 · <b>미 3</b>!'},
+ ]},
+ {g:'준비',id:'p4',t:'건반 누르는 법',i:'👆',d:'팔 무게 · 힘 빼기 · 바통 넘기기',sl:[
+  {h:'팔 무게로 쏙',v:svgHands('shape'),t:'손가락으로 꾹 찌르지 말고, <b>팔의 무게가 손가락 끝으로 쏙</b> 내려간다고 생각해요. 그러면 소리가 둥글고 예뻐요.'},
+  {h:'누른 뒤엔 힘 빼기',t:'건반이 바닥까지 내려가면 <b>힘을 빼고</b> 가볍게 누르고만 있어요. 계속 꽉 힘주면 손이 금방 아파요.'},
+  {h:'바통 넘기기 (레가토)',v:T(notesOf([60,62,64,65,67],1,{lab:false}).map((x,i)=>({...x,cap:String(i+1)})),{step:70,x0:120,arcs:[[0,4,'up']]}),play:[60,62,64,65,67].map(n=>[n,1]),t:'도→레→미처럼 이어서 칠 때는 <b>다음 손가락이 누르는 순간 앞 손가락을 떼요</b>. 달리기 바통을 넘기듯! 그러면 소리가 끊기지 않고 부드럽게 이어져요.'},
+  {h:'천천히, 고르게',t:'처음엔 <b>아주 천천히</b> 치면서 소리 크기가 <b>고르게</b> 나는지 들어 봐요. 앱의 <b>기다리기 모드</b>와 <b>빠르기 50%</b>를 쓰면 좋아요.'},
+  {h:'쉬는 것도 연습',t:'손이 뻐근하면 손을 <b>털털 털고</b> 쉬어요. 7살은 <b>10분 치고 잠깐 쉬기</b>가 딱 좋아요.'},
+  {q:'건반을 누른 뒤에는 어떻게 할까요?',o:['계속 꽉 힘주기','힘을 빼고 가볍게 누르고 있기'],a:1,ok:'누른 뒤엔 <b>힘 빼기</b>!'},
+  {q:'이어서 칠 때 앞 손가락은 언제 뗄까요?',o:['다음 손가락을 누르는 순간','다음 손가락보다 한참 먼저'],a:0,ok:'<b>바통 넘기듯</b> 다음 손가락이 누를 때!'},
+ ]},
+];
+RD.unshift(...RDP);
+Object.assign(NAR,{
+ p1:["피아노를 치기 전에 먼저 바르게 앉는 법을 알아볼게요. 의자 앞쪽 절반에 앉고, 허리를 쭉 펴요. 의자 높이는 팔꿈치가 건반이랑 같은 높이가 되도록 맞춰 주세요.",
+  "발은 바닥에 편하게 놓아요. 아직 발이 바닥에 닿지 않으면, 튼튼한 상자나 두꺼운 책으로 발받침을 만들어 주세요. 발이 대롱대롱하면 몸이 흔들리거든요.",
+  "의자와 피아노 사이 거리도 중요해요. 팔을 앞으로 쭉 뻗었을 때 주먹이 건반 뚜껑에 닿을 정도면 딱 좋아요.",
+  "몸의 가운데, 배꼽이 가운데 도 앞에 오도록 앉아요. 그래야 오른손도 왼손도 편하게 닿아요.",
+  "마지막으로 어깨! 어깨를 귀 쪽으로 쭉 올렸다가, 툭 내려 보세요. 그 편안한 느낌 그대로 치는 거예요.",
+  ["발이 바닥에 닿지 않으면 어떻게 할까요?","맞아요! 발받침을 놓으면 몸이 흔들리지 않아요."],
+  ["의자의 어디에 앉을까요?","정답! 의자 앞쪽 절반에 앉아야 팔이 자유로워요."],
+  ["몸 가운데, 배꼽은 어느 건반 앞에 올까요?","잘했어요! 배꼽은 가운데 도 앞이에요."]],
+ p2:["이번엔 손 모양이에요. 손바닥 안에 작은 공이나 달걀을 쥐고 있다고 생각해 보세요. 손가락이 둥글게 구부러지죠? 그 모양 그대로 건반 위에 올려요.",
+  "건반은 손가락 끝, 손톱 바로 아래 볼록한 살로 눌러요. 손가락을 눕히면 소리가 흐려져요. 그래서 피아노 치는 사람은 손톱을 짧게 깎는답니다.",
+  "엄지는 조금 달라요. 엄지는 손가락 끝의 바깥쪽 옆면으로 눌러요. 엄지가 건반 아래로 처지지 않게 살짝 세워 주세요.",
+  "손목은 건반이랑 같은 높이로 나란히 해요. 손목이 아래로 축 처지거나, 위로 불쑥 솟으면 손가락이 힘들어요.",
+  "손가락 끝 마디가 뒤로 꺾이는 걸 무너지는 손가락이라고 해요. 처음엔 천천히 치면서, 손가락이 동그란 모양을 잘 지키는지 봐 주세요.",
+  ["건반 위의 손 모양은 어떻게 할까요?","맞아요! 공을 잡은 둥근 손이에요."],
+  ["건반은 어디로 누를까요?","정답! 손가락 끝으로 콕 눌러요."],
+  ["손목은 어떻게 할까요?","잘했어요! 손목은 건반과 나란히 해요."]],
+ p3:["손가락에도 번호가 있어요. 엄지가 일번, 검지가 이번, 가운뎃손가락이 삼번, 약지가 사번, 새끼손가락이 오번이에요. 오른손이랑 왼손 번호가 똑같아요. 엄지부터 세면 돼요.",
+  "그런데 건반 위에 손을 올리면 재미있는 일이 생겨요. 오른손은 왼쪽부터 일, 이, 삼, 사, 오. 왼손은 왼쪽부터 오, 사, 삼, 이, 일. 두 엄지가 서로 가운데를 바라보고 있어서 그래요.",
+  "손가락 번호 놀이를 해 볼까요? 엄마나 아빠가 오른손 삼번! 하고 부르면, 그 손가락을 꼼지락 움직여요. 익숙해지면 왼손 이번, 양손 오번처럼 섞어서 불러 보세요.",
+  "악보 음표 위아래에 작은 숫자가 있죠? 그게 손가락 번호예요. 번호대로 치면 손이 꼬이지 않고 가장 편하게 칠 수 있어요.",
+  ["오른손 삼번은 어떤 손가락일까요?","맞아요! 삼번은 가운뎃손가락이에요."],
+  ["왼손 일번은 어떤 손가락일까요?","정답! 왼손도 일번은 엄지예요."],
+  ["오른손 엄지를 도에 놓으면, 미는 몇 번 손가락일까요?","잘했어요! 도 일번, 레 이번, 미는 삼번이에요."]],
+ p4:["이제 건반 누르는 법을 알아볼게요. 손가락으로 꾹 찌르지 말고, 팔의 무게가 손가락 끝으로 쏙 내려간다고 생각해요. 그러면 소리가 둥글고 예뻐요.",
+  "건반이 바닥까지 내려가면 힘을 빼고 가볍게 누르고만 있어요. 계속 꽉 힘을 주면 손이 금방 아파요.",
+  "도, 레, 미처럼 이어서 칠 때는, 다음 손가락이 누르는 순간 앞 손가락을 떼요. 달리기 바통을 넘겨주듯이요. 그러면 소리가 끊기지 않고 부드럽게 이어져요.",
+  "처음에는 아주 천천히 치면서 소리 크기가 고르게 나는지 들어 보세요. 앱의 기다리기 모드랑 빠르기 오십 퍼센트를 쓰면 좋아요.",
+  "손이 뻐근하면 손을 털털 털고 쉬어요. 십 분 치고 잠깐 쉬는 게 딱 좋아요.",
+  ["건반을 누른 뒤에는 어떻게 할까요?","맞아요! 누른 뒤에는 힘을 빼요."],
+  ["이어서 칠 때 앞 손가락은 언제 뗄까요?","정답! 바통을 넘기듯, 다음 손가락이 누르는 순간 떼요."]]});
+Object.assign(NARK,{
+ p1:["피아노 치기 전에 바르게 앉는 법부터 배워 보자! 의자 앞쪽 절반에 앉고, 허리를 쭉! 의자 높이는 팔꿈치가 건반이랑 같은 높이가 되게 맞추는 거야.",
+  "발은 바닥에 편하게 놓아. 발이 안 닿으면 상자나 두꺼운 책으로 발받침을 만들어 달라고 해. 발이 대롱대롱하면 몸이 흔들흔들해!",
+  "의자랑 피아노 사이 거리도 중요해. 팔을 앞으로 쭉 뻗었을 때 주먹이 건반 뚜껑에 닿으면 딱 좋아!",
+  "배꼽이 가운데 도 앞에 오게 앉아 봐. 그래야 오른손도 왼손도 편하게 닿아.",
+  "어깨를 귀까지 쭉 올렸다가, 툭! 내려 봐. 그 편안한 느낌으로 치는 거야.",
+  ["발이 바닥에 안 닿으면 어떻게 할까?","맞았어! 발받침을 놓으면 몸이 안 흔들려!"],
+  ["의자 어디에 앉을까?","정답! 의자 앞쪽 절반이야!"],
+  ["배꼽은 어느 건반 앞에 올까?","잘했어! 가운데 도 앞이야!"]],
+ p2:["이번엔 예쁜 손 모양! 손 안에 작은 공을 쥐고 있다고 생각해 봐. 손가락이 동글동글 구부러지지? 그 모양 그대로 건반 위에 올리는 거야.",
+  "건반은 손가락 끝으로 콕 눌러. 손톱 바로 아래 볼록한 살 있지? 거기야! 그래서 손톱은 짧게 깎는 거야.",
+  "엄지는 조금 달라. 엄지는 끝의 옆면으로 눌러. 엄지가 축 처지지 않게 살짝 세워 줘.",
+  "손목은 건반이랑 나란히! 손목이 축 처지거나 불쑥 솟으면 손가락이 힘들어해.",
+  "손가락 끝 마디가 뒤로 꺾이면 무너지는 손가락이야. 천천히 치면서 손가락이 동그란지 봐 줘!",
+  ["건반 위 손 모양은 어떻게 할까?","맞았어! 공을 잡은 둥근 손!"],
+  ["건반은 어디로 누를까?","정답! 손가락 끝으로 콕!"],
+  ["손목은 어떻게 할까?","잘했어! 건반이랑 나란히!"]],
+ p3:["손가락에도 번호가 있어! 엄지는 일번, 검지는 이번, 가운뎃손가락은 삼번, 약지는 사번, 새끼손가락은 오번. 양손이 똑같아. 엄지부터 세면 돼!",
+  "그런데 건반 위에 손을 올리면 신기한 일이 생겨. 오른손은 왼쪽부터 일 이 삼 사 오, 왼손은 왼쪽부터 오 사 삼 이 일! 엄지끼리 가운데를 보고 있어서 그래.",
+  "손가락 번호 놀이 하자! 엄마 아빠가 오른손 삼번! 하고 부르면 그 손가락을 꼼지락! 왼손 이번! 양손 오번! 이렇게 섞어서 불러 달라고 해 봐.",
+  "악보 음표 옆에 작은 숫자 있지? 그게 손가락 번호야. 번호대로 치면 손이 꼬이지 않아!",
+  ["오른손 삼번은 어떤 손가락일까?","맞았어! 가운뎃손가락이야!"],
+  ["왼손 일번은 어떤 손가락일까?","정답! 왼손도 일번은 엄지야!"],
+  ["오른손 엄지를 도에 놓으면, 미는 몇 번 손가락일까?","잘했어! 도 일, 레 이, 미는 삼번이야!"]],
+ p4:["이제 건반 누르는 법이야. 손가락으로 꾹 찌르지 말고, 팔 무게가 손가락 끝으로 쏙 내려간다고 생각해 봐. 그러면 소리가 동글동글 예뻐!",
+  "건반이 쑥 내려가면 힘을 빼고 살짝 누르고만 있어. 꽉 힘주면 손이 아파!",
+  "도, 레, 미 이어서 칠 때는, 다음 손가락이 누르는 순간 앞 손가락을 떼. 달리기 바통 넘겨주듯이! 그러면 소리가 부드럽게 이어져.",
+  "처음엔 아주 천천히 쳐 보자. 소리가 고르게 나는지 귀 기울여 봐.",
+  "손이 뻐근하면 손을 털털 털고 쉬자. 십 분 치고 잠깐 쉬는 게 딱 좋아!",
+  ["건반을 누른 다음엔 어떻게 할까?","맞았어! 힘을 빼고 살짝!"],
+  ["이어서 칠 때 앞 손가락은 언제 뗄까?","정답! 바통 넘기듯, 다음 손가락이 누를 때!"]]});
+// 강의 번호: 준비 강의는 '준비 1', 나머지는 1강부터
+function rLab(L){const pre=RD.filter(r=>r.g==='준비');return L.g==='준비'?`준비 ${pre.indexOf(L)+1}`:`${RD.filter(r=>r.g!=='준비').indexOf(L)+1}강`}
 // 목소리: 기기의 한국어 음성(가능하면 Google 한국어)을 써요.
 let RTOK=0;const RVO={};
 function rVoice(){
@@ -2679,36 +2854,36 @@ function rMark(id,k,v){const p=prof();if(!p)return;p.read=p.read||{};const r=p.r
   const L=RD.find(x=>x.id===id);r.d=!!(r.s&&(!L.ck||r.k));save()}
 function rShow(){
   rStop();const tok=RTOK;
-  const L=RD.find(x=>x.id===RS.id),n=L.sl.length,m=$('#modal'),num=RD.indexOf(L)+1;m.hidden=false;
+  const L=RD.find(x=>x.id===RS.id),n=L.sl.length,m=$('#modal'),num=rLab(L);m.hidden=false;
   const close=()=>{rStop();m.hidden=true;renderHome()};
   if(RS.i>=n){ // 강의 끝
     rMark(L.id,'s',1);const p=prof(),r=(p&&p.read&&p.read[L.id])||{},nx=RD[RD.indexOf(L)+1];
     m.innerHTML=`<form class="rdf" onsubmit="return false"><div style="text-align:center;font-size:54px">${L.ck&&!r.k?'🎹':'🎉'}</div>
-      <h2 style="text-align:center">${num}강 ${L.ck&&!r.k?'설명 끝! 마지막으로 건반 확인':'완료!'}</h2>
+      <h2 style="text-align:center">${num} ${L.ck&&!r.k?'설명 끝! 마지막으로 건반 확인':'완료!'}</h2>
       <p class="rtx" style="text-align:center">${L.ck?(r.k?'건반 확인까지 통과했어요. 잘했어요!':`이제 <b>${esc(L.ck.t)}</b>를 해 봐요. 악보에 나온 음을 피아노(또는 화면 건반)에서 찾아 눌러요. ${Math.ceil(L.ck.n*.6)}개 이상 맞히면 통과!`):'배운 내용을 곡에서 만나면 오늘 배운 걸 떠올려 보세요.'}</p>
       ${!p?'<p class="lbl" style="text-align:center">연습할 사람을 등록하면 완료 표시가 저장돼요.</p>':''}
       <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
         <button type="button" class="ghost" id="rAgain">처음부터 다시</button>
         ${L.ck?`<button type="button" class="${r.k?'ghost':'go'}" id="rCk">🎹 ${esc(L.ck.t)}</button>`:''}
         ${L.link?`<button type="button" class="go" id="rLink">${esc(L.link.t)}</button>`:''}
-        ${nx&&(!L.ck||r.k)?`<button type="button" class="go" id="rNext">다음: ${RD.indexOf(nx)+1}강 ${esc(nx.t)} →</button>`:''}
+        ${nx&&(!L.ck||r.k)?`<button type="button" class="go" id="rNext">다음: ${rLab(nx)} ${esc(nx.t)} →</button>`:''}
         <button type="button" class="ghost" id="rClose">닫기</button></div></form>`;
     $('#rAgain').onclick=()=>{RS.i=0;RS.ans={};rShow()};
     $('#rClose').onclick=close;
     if($('#rNext'))$('#rNext').onclick=()=>openRead(nx.id);
     if($('#rCk'))$('#rCk').onclick=()=>{rStop();m.hidden=true;openPlay('free',{quiz:{type:'note',cfg:{...L.ck},read:L.id,i:0,score:0,tries:0}})};
     if($('#rLink'))$('#rLink').onclick=()=>{rStop();m.hidden=true;const X=genExam(L.link.li,L.link.part);X.t=L.link.t.replace(/^\S+\s/,'');delete X.exam;openPlay(X.id)};
-    if(!RS.paused&&S.rdVoice!==false)rSay(rKid()?(L.ck&&!r.k?`${num}강 이야기 끝! 이제 건반으로 확인해 볼까? 아래 노란 버튼을 눌러 봐!`
-      :L.link?`${num}강 끝! 아래 노란 버튼 누르고 직접 쳐 보자!`
-      :`${num}강 끝! 우와, 정말 잘했어!${nx?' 다음 이야기도 같이 들어 볼래?':''}`):L.ck&&!r.k?`${num}강 설명을 다 들었어요! 이제 건반으로 확인해 볼까요? 아래 노란 버튼을 눌러 보세요.`
-      :L.link?`${num}강을 다 들었어요! 이제 아래 노란 버튼을 눌러서 직접 쳐 볼까요?`
-      :`${num}강을 모두 마쳤어요. 정말 잘했어요!${nx?' 다음 강의도 들어 볼까요?':''}`,tok,null);
+    if(!RS.paused&&S.rdVoice!==false)rSay(rKid()?(L.ck&&!r.k?`${num} 이야기 끝! 이제 건반으로 확인해 볼까? 아래 노란 버튼을 눌러 봐!`
+      :L.link?`${num} 끝! 아래 노란 버튼 누르고 직접 쳐 보자!`
+      :`${num} 끝! 우와, 정말 잘했어!${nx?' 다음 이야기도 같이 들어 볼래?':''}`):L.ck&&!r.k?`${num} 설명을 다 들었어요! 이제 건반으로 확인해 볼까요? 아래 노란 버튼을 눌러 보세요.`
+      :L.link?`${num}을 다 들었어요! 이제 아래 노란 버튼을 눌러서 직접 쳐 볼까요?`
+      :`${num}을 모두 마쳤어요. 정말 잘했어요!${nx?' 다음 강의도 들어 볼까요?':''}`,tok,null);
     renderHome();return;
   }
   const kid=rKid(),s=L.sl[RS.i],q=!!s.q,got=RS.ans[RS.i],nar=((kid?NARK:NAR)[L.id]||[])[RS.i],vo=S.rdVoice!==false,au=S.rdAuto!==false;
   const noKo=vo&&rVoice()===null;
   m.innerHTML=`<form class="rdf" onsubmit="return false">
-    <div class="rtop"><b>${L.i} ${num}강 · ${esc(L.t)}</b><span class="rdots">${L.sl.map((_,k)=>`<i class="${k<RS.i?'on':k===RS.i?'cur':''}"></i>`).join('')}</span><button type="button" class="ghost" id="rX" aria-label="닫기">✕</button></div>
+    <div class="rtop"><b>${L.i} ${num} · ${esc(L.t)}</b><span class="rdots">${L.sl.map((_,k)=>`<i class="${k<RS.i?'on':k===RS.i?'cur':''}"></i>`).join('')}</span><button type="button" class="ghost" id="rX" aria-label="닫기">✕</button></div>
     <div class="rctl">
       <button type="button" id="rVo" class="${vo?'on':''}" aria-pressed="${vo}">${vo?'🔊 읽어 주기 켬':'🔇 읽어 주기 끔'}</button>
       <button type="button" id="rAu" class="${au?'on':''}" aria-pressed="${au}">${au?'⏩ 자동 넘김 켬':'⏹ 자동 넘김 끔'}</button>
