@@ -2674,20 +2674,6 @@ function svgSit(hl){ // 옆에서 본 앉은 자세. hl: 'feet' | 'dist' | 'elbo
   h+=`<defs><marker id="pa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2c56e0"/></marker></defs>`;
   return h+'</svg>';
 }
-// 옆에서 본 손: kind 'round' | 'flat' | 'low' | 'high' | 'bent'
-function handSide(x0,kind){
-  const KY=120,sk=`stroke="${SKIN}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
-  let h=`<rect x="${x0+40}" y="${KY}" width="170" height="26" fill="#fff" stroke="#18203a" stroke-width="1.4"/><rect x="${x0+40}" y="${KY}" width="170" height="3" fill="#18203a" opacity=".25"/>`;
-  const arm=(wy)=>`<line x1="${x0}" y1="${wy}" x2="${x0+70}" y2="${wy}" stroke="${CLO}" stroke-width="22" stroke-linecap="round"/>`;
-  const P={round:`M${x0+70} ${KY-28} Q${x0+105} ${KY-62} ${x0+132} ${KY-52} Q${x0+155} ${KY-42} ${x0+156} ${KY-6}`,
-    flat:`M${x0+70} ${KY-28} L${x0+132} ${KY-18} L${x0+186} ${KY-8}`,
-    low:`M${x0+70} ${KY+8} Q${x0+100} ${KY-30} ${x0+132} ${KY-36} Q${x0+155} ${KY-34} ${x0+156} ${KY-6}`,
-    high:`M${x0+70} ${KY-70} Q${x0+100} ${KY-64} ${x0+126} ${KY-44} Q${x0+148} ${KY-26} ${x0+150} ${KY-6}`,
-    bent:`M${x0+70} ${KY-28} Q${x0+105} ${KY-62} ${x0+132} ${KY-52} L${x0+156} ${KY-26} L${x0+172} ${KY-8}`}[kind];
-  h+=arm(kind==='low'?KY+8:kind==='high'?KY-70:KY-28);
-  h+=`<path d="${P}" ${sk} stroke-width="22" style="stroke:${SKS}"/><path d="${P}" ${sk} stroke-width="18"/>`;
-  return h;
-}
 function svgHands(kind){ // 손 모양 비교 그림
   const sets={shape:[['round','⭕ 공을 잡은 둥근 손'],['flat','❌ 납작한 손']],wrist:[['round','⭕ 건반과 나란히'],['low','❌ 손목이 처짐'],['high','❌ 손목이 솟음']],bent:[['round','⭕ 동그란 손가락'],['bent','❌ 무너지는 손가락']]}[kind];
   const w=sets.length===3?250:300,W=w*sets.length;
@@ -2705,16 +2691,48 @@ function svgTip(){ // 손가락 끝 확대
   ${pLab(240,160,'← 여기! 손톱 바로 아래','#d0342c','start',15)}${pLab(258,198,'볼록한 살로 눌러요','#d0342c','start',15)}
   ${pLab(240,104,'← 손톱은 짧게!','#7a4a2a','start',15)}</svg>`;
 }
-function svgPalms(hl){ // 위에서 본 두 손 (손등) + 손가락 번호
-  const fing=[[8,-160],[31,-176],[54,-166],[77,-142]];
-  const one=(ox,mir)=>{const X=x=>mir?ox-x:ox+x;let g='';
-    g+=`<rect x="${mir?ox-102:ox-2}" y="${210-88}" width="104" height="96" rx="34" fill="${SKIN}" stroke="${SKS}" stroke-width="2.5"/>`;
-    for(const [fx,top] of fing)g+=`<rect x="${mir?ox-fx-19:ox+fx}" y="${210+top}" width="19" height="${-top-70}" rx="9.5" fill="${SKIN}" stroke="${SKS}" stroke-width="2.5"/>`;
-    const tx=X(2);g+=`<rect x="${tx-11}" y="${210-112}" width="22" height="66" rx="11" fill="${SKIN}" stroke="${SKS}" stroke-width="2.5" transform="rotate(${mir?28:-28} ${tx} ${210-30})"/>`;
-    const tips=[[X(-24),210-96],...fing.map(([fx,top])=>[X(fx+9.5),210+top+14])];
-    tips.forEach(([x,y],i)=>{const on=!hl||hl.includes(i+1);g+=`<circle cx="${x}" cy="${y}" r="12" fill="${on?'#fff':'#f3efe6'}" stroke="${on?'#d0342c':'#c9c2b3'}" stroke-width="2.5"/><text x="${x}" y="${y+5.5}" font-size="16" font-weight="700" text-anchor="middle" fill="${on?'#d0342c':'#b0a99a'}">${i+1}</text>`});
-    return g};
-  return `<svg class="rsvg" viewBox="0 0 520 300" width="520" role="img" aria-label="두 손 손가락 번호 그림">${one(210,1)}${one(370,0)}${pLab(98,292,'왼손','#2c56e0','middle',18)}${pLab(422,292,'오른손','#d0342c','middle',18)}</svg>`;
+// 사람 손 그림 (위에서 본 손등): 끝이 가늘어지는 손가락, 손톱, 마디 주름
+function fingerPath(len,w){const t=w*.4;return `M${-w/2} 0 C${-w/2} ${-len*.5} ${-t-1} ${-len+w*.6} ${-t} ${-len+w*.45} Q0 ${-len-w*.12} ${t} ${-len+w*.45} C${t+1} ${-len+w*.6} ${w/2} ${-len*.5} ${w/2} 0 Z`}
+const HANDF=[ // [밑동 x, 밑동 y, 길이, 굵기, 기울기] 엄지·검지·중지·약지·새끼 (오른손 손등, 엄지가 왼쪽)
+  [-42,-38,58,25,-36],[-31,-92,72,21,-7],[-10,-97,82,22,-1],[12,-94,76,20,5],[32,-84,58,17,12]];
+function handTop(ox,oy,mir,hl,s=1){
+  const tf=`translate(${ox} ${oy}) scale(${mir?-s:s} ${s})`;
+  const shp=[`<path d="M-35 6 C-42 -26 -52 -62 -47 -92 Q-4 -106 45 -90 C51 -60 45 -26 35 6 Z"/>`,
+    ...HANDF.map(([x,y,l,w,a])=>`<path transform="translate(${x} ${y}) rotate(${a})" d="${fingerPath(l,w)}"/>`)].join('');
+  let g=`<g transform="${tf}"><g fill="${SKS}" stroke="${SKS}" stroke-width="5" stroke-linejoin="round">${shp}</g><g fill="url(#skG)">${shp}</g>`;
+  HANDF.forEach(([x,y,l,w,a],i)=>{g+=`<g transform="translate(${x} ${y}) rotate(${a})">
+    <ellipse cx="0" cy="${-l+w*.62}" rx="${w*.3}" ry="${w*.4}" fill="#ffeee4" stroke="#d9a383" stroke-width="1.4"/>
+    ${i?`<path d="M${-w*.3} ${-l*.36} q${w*.3} ${-3} ${w*.6} 0 M${-w*.26} ${-l*.66} q${w*.26} ${-2.5} ${w*.52} 0" fill="none" stroke="#d9a383" stroke-width="1.4" stroke-linecap="round"/>`:`<path d="M${-w*.3} ${-l*.5} q${w*.3} -3 ${w*.6} 0" fill="none" stroke="#d9a383" stroke-width="1.4" stroke-linecap="round"/>`}</g>`});
+  g+=`<path d="M-26 -78 q4 -4 8 0 M-4 -82 q4 -4 8 0 M17 -79 q4 -4 8 0" fill="none" stroke="#e2b08e" stroke-width="1.5" stroke-linecap="round"/></g>`;
+  // 손가락 끝 번호 (거울 그림이어도 숫자는 바로 보이게 따로 그려요)
+  HANDF.forEach(([x,y,l,w,a],i)=>{const r=a*Math.PI/180,d=l+16,tx=x+Math.sin(r)*d,ty=y-Math.cos(r)*d,X=ox+(mir?-tx:tx)*s,Y=oy+ty*s,on=!hl||hl.includes(i+1);
+    g+=`<circle cx="${X}" cy="${Y}" r="12" fill="${on?'#fff':'#f3efe6'}" stroke="${on?'#d0342c':'#c9c2b3'}" stroke-width="2.5"/><text x="${X}" y="${Y+5.5}" font-size="16" font-weight="700" text-anchor="middle" fill="${on?'#d0342c':'#b0a99a'}">${i+1}</text>`});
+  return g;
+}
+const SKDEF=`<defs><linearGradient id="skG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3c8"/><stop offset="1" stop-color="#f6c7a2"/></linearGradient></defs>`;
+function svgPalms(hl){
+  return `<svg class="rsvg" viewBox="0 0 520 290" width="520" role="img" aria-label="두 손 손가락 번호 그림">${SKDEF}${handTop(135,240,1,hl,1.15)}${handTop(385,240,0,hl,1.15)}${pLab(135,284,'왼손','#2c56e0','middle',18)}${pLab(385,284,'오른손','#d0342c','middle',18)}</svg>`;
+}
+// 옆에서 본 손: 손목 → 손등 → 손가락 세 마디 → 손톱
+function handSide(x0,kind){
+  const KY=120,X=v=>x0+v;
+  const P={round:[[70,-28],[120,-50],[146,-44],[160,-24],[163,-3]],
+    flat:[[70,-28],[120,-26],[148,-19],[170,-12],[190,-6]],
+    low:[[70,6],[118,-36],[144,-34],[158,-18],[161,-3]],
+    high:[[70,-74],[115,-52],[138,-38],[152,-20],[156,-3]],
+    bent:[[70,-28],[120,-50],[147,-44],[160,-21],[176,-8]]}[kind].map(([a,b])=>[X(a),KY+b]);
+  const [W,K,J1,J2,T]=P,ws=[32,20,18,15];
+  let h=`<rect x="${X(40)}" y="${KY}" width="170" height="26" rx="3" fill="#fff" stroke="#18203a" stroke-width="1.4"/><line x1="${X(95)}" x2="${X(95)}" y1="${KY}" y2="${KY+26}" stroke="#18203a" stroke-width="1"/><line x1="${X(150)}" x2="${X(150)}" y1="${KY}" y2="${KY+26}" stroke="#18203a" stroke-width="1"/>`;
+  h+=`<line x1="${X(-6)}" y1="${W[1]+(kind==='low'?-4:4)}" x2="${W[0]-6}" y2="${W[1]}" stroke="${CLO}" stroke-width="30" stroke-linecap="round"/>`;
+  const segs=(col,add)=>[[W,K],[K,J1],[J1,J2],[J2,T]].map(([a,b],i)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="${ws[i]+add}" stroke-linecap="round"/>`).join('');
+  // 뒤쪽 손가락(살짝 어둡게) 하나 더 그려서 진짜 손처럼
+  const back=P.map(([a,b],i)=>[a-(i?9:0),b-(i?4:0)]);const segB=(col,add)=>[[back[1],back[2]],[back[2],back[3]],[back[3],back[4]]].map(([a,b],i)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="${ws[i+1]+add-2}" stroke-linecap="round"/>`).join('');
+  h+=segB(SKS,4)+segB('#f2bf98',0)+segs(SKS,4)+segs(SKIN,0);
+  // 손톱과 마디
+  const ang=Math.atan2(T[1]-J2[1],T[0]-J2[0]),nx=T[0]-Math.cos(ang)*7,ny=T[1]-Math.sin(ang)*7,px=Math.sin(ang)*-4,py=Math.cos(ang)*4;
+  h+=`<ellipse cx="${nx+px*1.3}" cy="${ny+py*-1.3}" rx="7" ry="3.6" transform="rotate(${ang*180/Math.PI} ${nx+px*1.3} ${ny+py*-1.3})" fill="#ffeee4" stroke="#d9a383" stroke-width="1.3"/>`;
+  for(const J of [K,J1,J2])h+=`<circle cx="${J[0]}" cy="${J[1]-2}" r="2" fill="#e2b08e"/>`;
+  return h;
 }
 const RDP=[
  {g:'준비',id:'p1',t:'피아노 앞에 바르게 앉기',i:'🪑',d:'의자 높이 · 거리 · 발 · 몸 가운데',sl:[
